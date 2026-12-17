@@ -3,8 +3,11 @@ name: compose-ui-core
 on:
   push:
     branches: [clr/compose-ui]
-    paths: ['src/Ui/**', 'src/UiSkiko/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml', 'Directory.Build.*', 'eng/**', 'global.json']
+    paths: ['src/Ui/**', 'src/UiSkiko/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml']
   workflow_dispatch:
+concurrency:
+  group: compose-ui-core-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
