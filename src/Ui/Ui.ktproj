@@ -29,7 +29,7 @@
     <ProjectReference Include="../Compiler/Compiler.proj" />
     <ProjectReference Include="../RuntimeSaveable/*.ktproj;../RuntimeRetain/*.ktproj" />
     <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj" />
-    <ProjectReference Include="../UiGraphics/*.ktproj;../UiText/*.ktproj;../Skiko/*.ktproj" />
+    <ProjectReference Include="../UiGraphics/*.ktproj;../UiText/*.ktproj;../UiSkiko/*.ktproj;../Skiko/*.ktproj" />
     <ProjectReference Include="../LifecycleCommon/*.ktproj;../LifecycleRuntime/*.ktproj;../LifecycleRuntimeCompose/*.ktproj;../LifecycleViewModel/*.ktproj;../LifecycleViewModelCompose/*.ktproj" />
     <ProjectReference Include="../SavedState/*.ktproj;../SavedStateCompose/*.ktproj" />
     <ProjectReference Include="../NavigationEvent/*.ktproj;../NavigationEventCompose/*.ktproj" />

@@ -1,0 +1,39 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- androidx.compose.ui:ui-skiko from compose-multiplatform-core v1.13.0: the Skia backend of ui-graphics
+       (SkiaBackedCanvas/Paint/Path, SkiaGraphicsContext, layers) and ui-text (SkikoParagraph, fonts).
+       nonAndroidMain is common; clrMain = nonAndroidExcludingWebMain + nonJvmMain + nativeMain rewritten for
+       the CLR. Hosts call registerSkikoComposeImplementation() once (ClrComposeHost does). -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXUiSkikoName)</AssemblyName>
+    <PackageId>$(DotKtXUiSkikoName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.ui:ui-skiko (compose-multiplatform-core 1.13.0) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.text.ExperimentalTextApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="nonAndroidMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
+    <ProjectReference Include="../UiUnit/UiUnit.ktproj" />
+    <ProjectReference Include="../UiGraphics/UiGraphics.ktproj" />
+    <ProjectReference Include="../UiText/UiText.ktproj" />
+    <ProjectReference Include="../Skiko/*.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

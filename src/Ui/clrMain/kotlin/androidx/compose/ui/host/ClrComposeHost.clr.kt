@@ -28,6 +28,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.FrameRecomposer
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.WindowInfoImpl
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.scene.CanvasLayersComposeScene
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.unit.Density
@@ -63,6 +64,11 @@ class ClrComposeHost(
     platformContext: PlatformContext = PlatformContext.Empty(),
     private val onInvalidate: () -> Unit = {},
 ) : AutoCloseable {
+    init {
+        // ui-skiko: install the Skia backends of ui-graphics and ui-text (idempotent).
+        registerSkikoComposeImplementation()
+    }
+
     val dispatcher: HostUiDispatcher = HostUiDispatcher(post)
 
     private val frameRecomposer = FrameRecomposer(dispatcher, onInvalidate)
