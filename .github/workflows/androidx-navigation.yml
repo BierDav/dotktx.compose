@@ -24,6 +24,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
       - name: Build navigationevent
         run: dotnet build src/NavigationEvent/NavigationEvent.ktproj -c Release --nologo
       - name: Build navigationevent-compose

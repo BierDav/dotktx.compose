@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../RuntimeAnnotation/RuntimeAnnotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
