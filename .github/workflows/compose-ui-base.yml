@@ -18,7 +18,7 @@ on:
 
 concurrency:
   group: compose-ui-base-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: "1"
@@ -56,6 +56,14 @@ jobs:
       - name: tests/ui-base-smoke
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: bash scripts/ci-module.sh smoke ui-base-smoke
+      - name: tests/ui-base-smoke/animation
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && hashFiles('src/AnimationCore/*proj') != '' }}
+        run: |
+          set -o pipefail
+          p=tests/ui-base-smoke/animation/animation-smoke.ktproj
+          dotnet build "$p" --configuration Release --nologo 2>&1 | tee artifacts/ci/build-animation-smoke.log
+          dotnet run --project "$p" --configuration Release --no-build --no-restore | tee artifacts/ci/animation-smoke.txt
+          grep -q '^ALL OK$' artifacts/ci/animation-smoke.txt
       - name: Summary
         if: ${{ always() }}
         run: bash scripts/ci-module.sh summary

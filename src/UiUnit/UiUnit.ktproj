@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../RuntimeAnnotation/RuntimeAnnotation.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
     <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
     <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
