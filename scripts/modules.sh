@@ -12,7 +12,7 @@ MODULE_ORDER=(
   # Skia bindings (skiko-kotlin)
   Skiko
   # androidx.compose.ui (compose-ui*)
-  UiUtil UiGeometry UiUnit AnimationCore UiGraphics UiText UiBackhandler Ui
+  UiUtil UiGeometry UiUnit AnimationCore UiGraphics UiText UiSkiko UiBackhandler Ui
   # lifecycle / savedstate / navigation (androidx-lifecycle, androidx-navigation)
   LifecycleCommon LifecycleRuntime LifecycleViewModel LifecycleRuntimeCompose LifecycleViewModelCompose
   SavedState SavedStateCompose LifecycleViewModelSavedState

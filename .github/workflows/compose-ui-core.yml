@@ -1,9 +1,9 @@
 name: compose-ui-core
-# Workstream compose-ui: builds src/Ui (androidx.compose.ui) and runs tests/ui-smoke.
+# Workstream compose-ui: builds src/UiSkiko (ui-skiko) and src/Ui (androidx.compose.ui), runs tests/ui-smoke.
 on:
   push:
     branches: [clr/compose-ui]
-    paths: ['src/Ui/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml', 'Directory.Build.*', 'eng/**', 'global.json']
+    paths: ['src/Ui/**', 'src/UiSkiko/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml', 'Directory.Build.*', 'eng/**', 'global.json']
   workflow_dispatch:
 jobs:
   build:
@@ -20,6 +20,16 @@ jobs:
           java-version: '21'
       - name: Modules present on the branch
         run: ls src
+      - name: Build src/UiSkiko
+        id: skiko
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          dotnet build src/UiSkiko/UiSkiko.ktproj --configuration Release 2>&1 | tee build-uiskiko.log
+      - name: UiSkiko error summary
+        if: steps.skiko.outcome == 'failure'
+        run: |
+          grep -E ": error|e: " build-uiskiko.log | sed -E 's/^.*src\///' | sort | uniq -c | sort -rn | head -120 || true
       - name: Build src/Ui
         run: |
           set -o pipefail
@@ -27,7 +37,7 @@ jobs:
       - name: Error summary
         if: failure()
         run: |
-          grep -E "error|e: " build-ui.log | sed -E 's/^.*src\/Ui\///' | sort | uniq -c | sort -rn | head -150 || true
+          grep -E ": error|e: " build-ui.log | sed -E 's/^.*src\/Ui\///' | sort | uniq -c | sort -rn | head -150 || true
           echo "--- unresolved references by name"
           grep -oE "Unresolved reference '[^']+'" build-ui.log | sort | uniq -c | sort -rn | head -80 || true
       - name: Run tests/ui-smoke
@@ -36,4 +46,4 @@ jobs:
         if: always()
         with:
           name: compose-ui-build-log
-          path: build-ui.log
+          path: build-*.log
