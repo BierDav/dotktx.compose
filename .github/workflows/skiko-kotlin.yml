@@ -1,5 +1,6 @@
 name: skiko-kotlin
-
+# Workstream skiko-kotlin: builds src/Skiko (DotKtX.JetBrains.Skiko, skiko 0.150.1 Kotlin API over P/Invoke) and,
+# when BierDav/skiko's ci-clr-native-desktop release has a linux-x64 libskiko.so, runs tests/skiko-smoke.
 on:
   push:
     branches: [clr/compose-ui]
@@ -8,64 +9,87 @@ on:
       - 'tests/skiko-smoke/**'
       - 'scripts/skiko-gen.py'
       - '.github/workflows/skiko-kotlin.yml'
-      - 'Directory.Build.props'
+      - 'Directory.Build.*'
+      - 'global.json'
   workflow_dispatch:
+
+concurrency:
+  group: skiko-kotlin-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    env:
-      DOTNET_NOLOGO: 1
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      GH_TOKEN: ${{ github.token }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-      - name: Check generated sources are current
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Generated sources are current (scripts/skiko-gen.py)
         run: |
           curl -sL https://codeload.github.com/JetBrains/skiko/tar.gz/refs/tags/v0.150.1 | tar xz -C "$RUNNER_TEMP" --wildcards '*/skiko/src/*'
           python3 scripts/skiko-gen.py "$RUNNER_TEMP/skiko-0.150.1/skiko/src"
-          git status --porcelain src/Skiko
-          git diff --exit-code --stat src/Skiko
-      - name: Build DotKtX.JetBrains.Skiko
-        run: dotnet build src/Skiko/Skiko.ktproj -c Release 2>&1 | tee build.log | grep -E "error|warning: |Build succeeded|Time Elapsed" | head -300; test "${PIPESTATUS[0]}" -eq 0
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: skiko-build-log
-          path: build.log
-      - name: Fetch libskiko (BierDav/skiko ci-clr-native-desktop)
+          git add -N src/Skiko && git diff --exit-code --stat src/Skiko
+      - name: Skiko
+        id: skiko
+        run: bash scripts/ci-module.sh build Skiko
+      - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
         id: native
+        if: ${{ !cancelled() && steps.skiko.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p tests/skiko-smoke/native
-          if gh release download ci-clr-native-desktop -R BierDav/skiko -D "$RUNNER_TEMP/native" 2>&1; then
-            ls -la "$RUNNER_TEMP/native"
-            f=$(find "$RUNNER_TEMP/native" -name 'libskiko*linux*x64*.so' -o -name 'libskiko.so' | head -1)
-            if [ -z "$f" ]; then
-              for a in "$RUNNER_TEMP"/native/*.{zip,tar.gz,tgz}; do
-                [ -f "$a" ] || continue
-                case "$a" in *.zip) unzip -o -q "$a" -d "$RUNNER_TEMP/native/x";; *) tar xzf "$a" -C "$RUNNER_TEMP/native";; esac
-              done
-              f=$(find "$RUNNER_TEMP/native" -name 'libskiko*.so' | grep -i -v arm | head -1)
-            fi
-            if [ -n "$f" ]; then cp "$f" tests/skiko-smoke/native/libskiko.so; echo "available=true" >> "$GITHUB_OUTPUT"; fi
+          mkdir -p tests/skiko-smoke/native "$RUNNER_TEMP/native"
+          if ! gh release download ci-clr-native-desktop -R BierDav/skiko -D "$RUNNER_TEMP/native"; then
+            echo "::warning::BierDav/skiko release ci-clr-native-desktop not available; smoke test is build-only"
+            exit 0
           fi
-          ls -la tests/skiko-smoke/native
-      - name: Build skiko-smoke
-        run: dotnet build tests/skiko-smoke/skiko-smoke.ktproj -c Release 2>&1 | tee smoke-build.log | grep -E "error|Build succeeded" | head -100; test "${PIPESTATUS[0]}" -eq 0
-      - name: Run skiko-smoke
-        if: steps.native.outputs.available == 'true'
-        run: dotnet run --no-build --project tests/skiko-smoke/skiko-smoke.ktproj -c Release
-      - name: Pack
-        run: dotnet pack src/Skiko/Skiko.ktproj -c Release --no-build -p:Version=0.150.1-clr.1-bierdav.${{ github.run_number }}
+          cd "$RUNNER_TEMP/native"
+          for a in *; do
+            case "$a" in
+              *.zip) unzip -o -q "$a" -d "x-$a" ;;
+              *.tar.gz|*.tgz) mkdir -p "x-$a" && tar xzf "$a" -C "x-$a" ;;
+            esac
+          done
+          find . -type f | head -50
+          f=$(find . -name 'libskiko*.so' | grep -i -E 'x64|x86_64|amd64' | head -1)
+          [ -n "$f" ] || f=$(find . -name 'libskiko*.so' | grep -v -i arm | head -1)
+          if [ -n "$f" ]; then
+            cp "$f" "$GITHUB_WORKSPACE/tests/skiko-smoke/native/libskiko.so"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::no linux-x64 libskiko.so in the release; smoke test is build-only"
+          fi
+      - name: tests/skiko-smoke (build only, no libskiko yet)
+        if: ${{ !cancelled() && steps.skiko.outcome == 'success' && steps.native.outputs.available != 'true' }}
+        run: dotnet build tests/skiko-smoke/skiko-smoke.ktproj --configuration Release --nologo
+      - name: tests/skiko-smoke
+        if: ${{ !cancelled() && steps.skiko.outcome == 'success' && steps.native.outputs.available == 'true' }}
+        run: bash scripts/ci-module.sh smoke skiko-smoke
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          bash scripts/ci-module.sh summary
+          [ -f artifacts/ci/errors.md ] && cat artifacts/ci/errors.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
         with:
-          name: DotKtX.JetBrains.Skiko
-          path: artifacts/packages/*.nupkg
+          name: skiko-logs
+          path: artifacts/ci/
+          if-no-files-found: ignore
