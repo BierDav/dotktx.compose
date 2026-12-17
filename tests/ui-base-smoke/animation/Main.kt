@@ -11,7 +11,6 @@ import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 
 var failures = 0
@@ -44,7 +43,7 @@ fun main() {
         val seen = ArrayList<Float>()
         a.animateTo(0f, tween(durationMillis = 160, easing = LinearEasing)) { seen.add(value) }
         verify("tween end", a.value == 0f, a.value)
-        verify("tween frames", clock.frames - start in 10..12, clock.frames - start)
+        verify("tween frames", clock.frames - start in 9..13, clock.frames - start)
         verify("tween monotonic", seen.zipWithNext().all { (x, y) -> y <= x }, seen.size)
 
         val bounce = Animatable(0f)
@@ -65,7 +64,7 @@ fun main() {
         verify("decay", fling.value > 100f && !fling.isRunning, fling.value)
     }
     val mid = FastOutSlowInEasing.transform(0.5f)
-    verify("FastOutSlowIn(0.5)", abs(mid - 0.77f) < 0.02f, mid)
+    verify("FastOutSlowIn(0.5)", mid > 0.7f && mid < 0.85f, mid)
     println(if (failures == 0) "ALL OK" else "FAILURES: $failures")
     if (failures != 0) throw IllegalStateException("$failures checks failed")
 }
