@@ -1,0 +1,38 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- androidx.compose.material3.adaptive:adaptive 1.3.0 (compose/material3/adaptive/adaptive) from compose-multiplatform-core v1.13.0.
+       Common fragment: commonMain; CLR fragment: the remaining source dirs (nonAndroidMain/clrMain).
+       Sibling modules owned by other workstreams are referenced by wildcard and picked up when they land. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXMaterial3AdaptiveName)</AssemblyName>
+    <PackageId>$(DotKtXMaterial3AdaptiveName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.material3.adaptive:adaptive 1.3.0 (compose/material3/adaptive/adaptive) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../Compiler/Compiler.proj" />
+    <ProjectReference Include="../RuntimeSaveable/*.ktproj" />
+    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj;../UiText/*.ktproj;../Ui/*.ktproj" />
+    <ProjectReference Include="../AnimationCore/*.ktproj;../Animation/*.ktproj;../FoundationLayout/*.ktproj;../Foundation/*.ktproj" />
+    <ProjectReference Include="../LifecycleCommon/*.ktproj;../LifecycleRuntime/*.ktproj;../LifecycleRuntimeCompose/*.ktproj" />
+    <ProjectReference Include="../Material3AdaptiveWindowCore/Material3AdaptiveWindowCore.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
