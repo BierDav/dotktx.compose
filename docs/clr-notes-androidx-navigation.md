@@ -12,7 +12,9 @@ Sources: compose-multiplatform-core tag **v1.13.0** (sha 6bc0ecd7). Upstream ver
 | Navigation3Ui | DotKtX.AndroidX.Navigation3.Ui | commonMain + desktopMain (`defaultTransitionSpec`) as clrMain | sources only, blocked on deps |
 | LifecycleViewModelNavigation3 | DotKtX.AndroidX.Lifecycle.ViewModel.Navigation3 | commonMain | sources only, blocked on deps |
 
-All commonMain sources are unchanged from upstream.
+All commonMain sources are unchanged from upstream. Verified: CI run https://github.com/BierDav/dotktx.compose/actions/runs/50061540459
+(builds both navigationevent modules, runs tests/navigation-smoke and diffs it against expected.txt; the three navigation3
+modules still fail there, as expected).
 
 ## Back key from a host (Tizen remote)
 
