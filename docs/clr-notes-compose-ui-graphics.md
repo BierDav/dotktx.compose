@@ -19,16 +19,16 @@ and a deprecated compat bridge.
 `SkiaImageAsset`, `SkikoGraphics` (the `PlatformGraphics` implementation), `SkikoGraphicsLayer`, …), together
 with Skia text (`SkikoParagraph`, depends on ui-text). Something must call
 `PlatformGraphicsRegistry.register(SkikoGraphics)` (upstream: `registerSkikoComposeImplementation()` in
-ui-skiko) before `Paint()`, `Path()`, `ImageBitmap()` or `Canvas(ImageBitmap)` work. A `src/UiSkiko` module
-(graphics + text) is still unowned; `tests/ui-graphics-smoke/render` compiles ui-skiko's graphics files from
-the upstream checkout in the meantime.
+ui-skiko, now `src/UiSkiko` on this branch) before `Paint()`, `Path()`, `ImageBitmap()` or
+`Canvas(ImageBitmap)` work.
 
 ## Tests
 
 - `tests/ui-graphics-smoke/compile`: all ui-graphics sources (referencing `src/UiUtil`, `src/UiGeometry`,
   `src/UiUnit`) against a 3-class stub of `org.jetbrains.skia`; runs backend-free code (colors, color
   spaces, matrices, path parsing). Lets ui-graphics be checked on DotKt before `src/Skiko` exists.
-- `tests/ui-graphics-smoke/render`: needs `src/Skiko` and a `libskiko.so`; draws through
+- `tests/ui-graphics-smoke/render`: consumes the built UiGraphics, UiSkiko and Skiko modules and needs a
+  `libskiko.so` (BierDav/skiko release `ci-clr-native-desktop`); draws through
   `SkCanvas.asComposeCanvas()`, `CanvasDrawScope` and `Canvas(ImageBitmap)` into a raster surface and
   checks pixels.
 

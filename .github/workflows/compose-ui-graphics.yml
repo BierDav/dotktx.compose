@@ -11,6 +11,8 @@ on:
       - src/UiGeometry/**
       - src/UiUnit/**
       - src/Skiko/**
+      - src/UiText/**
+      - src/UiSkiko/**
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +22,6 @@ concurrency:
 env:
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
-  CMP_TAG: v1.13.0
 
 jobs:
   build:
@@ -37,13 +38,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Fetch compose-multiplatform-core ${{ env.CMP_TAG }} (ui-skiko sources)
-        run: |
-          git clone --quiet --depth 1 --branch "$CMP_TAG" --filter=blob:none --sparse \
-            https://github.com/BierDav/compose-multiplatform-core.git artifacts/cmp
-          git -C artifacts/cmp sparse-checkout set compose/ui/ui-skiko
-          git -C artifacts/cmp log --oneline -1
-
       - name: Compile ui-graphics (stub org.jetbrains.skia)
         run: dotnet build tests/ui-graphics-smoke/compile/compile.ktproj -c Release
       - name: Run backend-free smoke
@@ -57,18 +51,16 @@ jobs:
 
       - name: Render smoke (Skia raster surface through the Compose Canvas)
         run: |
-          if [ ! -f src/Skiko/Skiko.ktproj ]; then echo "src/Skiko missing; skipping render smoke"; exit 0; fi
+          for m in Skiko UiText UiSkiko; do [ -f src/$m/$m.ktproj ] || { echo "src/$m missing; skipping render smoke"; exit 0; }; done
           dotnet build tests/ui-graphics-smoke/render/render.ktproj -c Release
           out=artifacts/bin/render/Release/net10.0
           # libskiko for linux-x64 from the skiko fork's rolling CI release (rule 6), if any.
           mkdir -p artifacts/native
-          for tag in ci-clr-compose-ui ci-clr-dotkt ci-main; do
-            gh release download "$tag" -R BierDav/skiko -D artifacts/native -p '*linux*x64*' --clobber 2>/dev/null && break || true
-          done
+          gh release download ci-clr-native-desktop -R BierDav/skiko -D artifacts/native --clobber || true
           ls -la artifacts/native || true
           find artifacts/native -name '*.zip' -exec unzip -o -q {} -d artifacts/native \; || true
           find artifacts/native -name '*.tar*' -exec tar -xf {} -C artifacts/native \; || true
-          so=$(find artifacts/native "$out" -name 'libskiko*.so' | head -1)
+          so=$(find artifacts/native "$out" -name 'libskiko*.so' | grep -i -v arm | head -1)
           if [ -z "$so" ]; then echo "::warning::no libskiko.so found; render smoke compiled but not run"; exit 0; fi
           cp "$so" "$out/libskiko.so"
           LD_LIBRARY_PATH="$out" dotnet "$out/render.dll"
