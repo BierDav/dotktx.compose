@@ -11,6 +11,9 @@ import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.*
 
+/** DotKt prints a Boolean in a string template as .NET's "True"/"False"; see docs/clr-notes-androidx-navigation.md. */
+val Boolean.kt: String get() = if (this) "true" else "false"
+
 /** Quay's TvBackInput (client/ui/shared/.../tv/TvRemoteScope.kt), unchanged: the remote's Back key. */
 class TvBackInput : NavigationEventInput() {
     private var canGoBack = false
@@ -46,7 +49,7 @@ fun plainDispatcher() {
     val dispatcher = NavigationEventDispatcher()
     val input = TvBackInput()
     dispatcher.addInput(input)
-    println("plain: back at root=${input.back()}")
+    println("plain: back at root=${input.back().kt}")
     var backs = 0
     val handler = object : NavigationEventHandler<NavigationEventInfo>(
         initialInfo = NavigationEventInfo.None,
@@ -55,9 +58,9 @@ fun plainDispatcher() {
         override fun onBackCompleted() { backs++ }
     }
     dispatcher.addHandler(handler)
-    println("plain: back with handler=${input.back()} backs=$backs")
+    println("plain: back with handler=${input.back().kt} backs=$backs")
     handler.isBackEnabled = false
-    println("plain: back disabled=${input.back()} backs=$backs")
+    println("plain: back disabled=${input.back().kt} backs=$backs")
     handler.remove()
     dispatcher.removeInput(input)
 }
@@ -104,7 +107,7 @@ fun main() = runBlocking {
     repeat(3) {
         if (!input.back()) exited = true
         frame()
-        println("compose: pages=$pages exited=$exited")
+        println("compose: pages=$pages exited=${exited.kt}")
     }
 
     composition.dispose()
