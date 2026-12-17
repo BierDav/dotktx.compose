@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(DotKtXResourcesWithUi)' != 'true'">
-    <KotlinCompile Remove="$(_ResUiFiles);skikoMain/**/*.kt" />
+    <KotlinCompile Remove="$(_ResUiFiles);skikoMain/**/*.kt;clrUiMain/**/*.kt" />
     <DotKtCommon Include="commonMain/kotlin/**/*.kt" Exclude="$(_ResUiFiles)" />
   </ItemGroup>
   <ItemGroup Condition="'$(DotKtXResourcesWithUi)' == 'true'">
