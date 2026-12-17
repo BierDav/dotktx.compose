@@ -28,11 +28,12 @@
 
   <ItemGroup Condition="'$(DotKtXResourcesWithUi)' != 'true'">
     <KotlinCompile Remove="$(_ResUiFiles);skikoMain/**/*.kt;clrUiMain/**/*.kt" />
-    <DotKtCommon Include="commonMain/kotlin/**/*.kt" Exclude="$(_ResUiFiles)" />
+    <!-- The shims are pure Kotlin and must be in the common fragment: common ResourceEnvironment.kt uses them. -->
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt;noUiShims/kotlin/**/*.kt" Exclude="$(_ResUiFiles)" />
   </ItemGroup>
   <ItemGroup Condition="'$(DotKtXResourcesWithUi)' == 'true'">
-    <KotlinCompile Remove="noUiShims/**/*.kt" />
-    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Remove="noUiShims/**/*.kt;noUiShimsClr/**/*.kt" />
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt;skikoMain/kotlin/**/*.kt" Exclude="skikoMain/kotlin/org/jetbrains/compose/resources/ResourceReader.skiko.kt" />
   </ItemGroup>
 
   <Import Project="../../eng/ComposeCompilerPlugin.targets" />
