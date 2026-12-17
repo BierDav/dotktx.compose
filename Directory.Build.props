@@ -24,6 +24,7 @@
     <DotKtXUiUtilName>DotKtX.AndroidX.Compose.Ui.Util</DotKtXUiUtilName>
     <DotKtXUiGeometryName>DotKtX.AndroidX.Compose.Ui.Geometry</DotKtXUiGeometryName>
     <DotKtXUiUnitName>DotKtX.AndroidX.Compose.Ui.Unit</DotKtXUiUnitName>
+    <DotKtXUiGraphicsName>DotKtX.AndroidX.Compose.Ui.Graphics</DotKtXUiGraphicsName>
     <DotKtXAnimationCoreName>DotKtX.AndroidX.Compose.Animation.Core</DotKtXAnimationCoreName>
     <DotKtXUiSkikoName>DotKtX.AndroidX.Compose.Ui.Skiko</DotKtXUiSkikoName>
     <DotKtXUiName>DotKtX.AndroidX.Compose.Ui</DotKtXUiName>
