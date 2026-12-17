@@ -49,5 +49,6 @@ ui-skiko, now `src/UiSkiko` on this branch) before `Paint()`, `Path()`, `ImageBi
   common `expect class BlurEffect/OffsetEffect : RenderEffect` against abstract members only the actual
   `RenderEffect` declares (RenderEffect.kt(62,15)/(82,15)). Minimal repro:
   `docs/repros/expect-actual-abstract-member/`.
-- Not verified by a compile before the 15:00 stop; the next ui-graphics CI run / local
-  `tests/ui-graphics-smoke/compile` build confirms it and shows the next errors.
+- Verified 14:54 with a local `dotnet build` of `tests/ui-graphics-smoke/compile` (stub skia,
+  dotnet-sdk_10 + jdk21 from nix): Build succeeded, 0 errors, 11 warnings, 2m42s. Not yet run
+  (`compile` is a compile check only) and not yet confirmed in CI.
