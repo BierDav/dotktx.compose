@@ -149,6 +149,19 @@ resolve to Skia; a host that builds scenes itself must call it once.
 - DotKt globs project-directory `*.kt` into `KotlinCompile` by default, so conditional source files
   (stubs, fallbacks) need `<KotlinCompile Remove=…/>` first.
 
-## Status
+## Status (2026-12-17 14:35)
 
-See the latest `compose-ui-core` run's summary.
+- Pushed: sources and CLR actuals of Ui, UiSkiko, RuntimeRetain and UiBackhandler, ClrComposeHost,
+  tests/ui-smoke, tests/ui-compile and the compose-ui-core workflow.
+- **Not compiled yet.** Every compose-ui-core run so far either sat queued (the account's runners
+  were saturated by ~25 workstreams) or was superseded. The first run (50060056897, before Skiko,
+  UiGraphics and UiText were on the branch) failed on missing modules. The latest run's job summary
+  lists per-module outcomes and error digests.
+- Still missing on the branch for `src/Ui` itself: LifecycleCommon, LifecycleRuntime,
+  LifecycleRuntimeCompose, LifecycleViewModel, LifecycleViewModelCompose, LifecycleViewModelSavedState,
+  SavedState and SavedStateCompose (owned by androidx-lifecycle). `tests/ui-compile` stubs exactly that
+  surface, so the ui sources can be checked before those modules land.
+
+Next steps: read the ui-compile digest and fix CLR or DotKt issues in the 68k lines of ui; run
+ui-smoke (headless focus and keys); then add a render smoke that draws a scene into a skia raster
+surface (needs the skiko native library from skiko-native-desktop's release).
