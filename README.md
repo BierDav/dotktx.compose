@@ -20,6 +20,10 @@ are set in `Directory.Build.props` (`DotKtX*Name`).
 | `src/Runtime` | `compose/runtime/runtime` | `DotKtX.AndroidX.Compose.Runtime` |
 | `src/RuntimeRetain` | `compose/runtime/runtime-retain` | `DotKtX.AndroidX.Compose.Runtime.Retain` |
 | `src/RuntimeSaveable` | `compose/runtime/runtime-saveable` (without `SaveableStateHolder`, `rememberSerializable` until `src/SavedStateCompose` and `src/LifecycleRuntime` exist) | `DotKtX.AndroidX.Compose.Runtime.Saveable` |
+| `src/UiUtil` | `compose/ui/ui-util` | `DotKtX.AndroidX.Compose.Ui.Util` |
+| `src/UiGeometry` | `compose/ui/ui-geometry` | `DotKtX.AndroidX.Compose.Ui.Geometry` |
+| `src/UiUnit` | `compose/ui/ui-unit` | `DotKtX.AndroidX.Compose.Ui.Unit` |
+| `src/AnimationCore` | `compose/animation/animation-core` (internal ui/ui-graphics bridge, no `PathEasing`, until `src/Ui` and `src/UiGraphics` build; see `docs/clr-notes-compose-ui-base.md`) | `DotKtX.AndroidX.Compose.Animation.Core` |
 | `src/ComponentsResources` | `components/resources/library` of JetBrains/compose-multiplatform v1.13.0 (no-UI stage until ui/foundation build; see `docs/clr-notes-compose-adaptive-resources.md`) | `DotKtX.JetBrains.Compose.Components.Resources` |
 | `src/Material3AdaptiveWindowCore` | `window/window-core` | `DotKtX.AndroidX.Window.Core` |
 | `src/Material3Adaptive` | `compose/material3/adaptive/adaptive` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive` |
