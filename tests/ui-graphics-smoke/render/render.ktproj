@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Draws through the Compose Canvas / DrawScope API into a Skia raster surface and checks pixels.
+       Needs src/Skiko (skiko-kotlin) and libskiko on the loader path. ui-skiko's graphics backend
+       (SkiaBackedCanvas, SkikoGraphics, ...) is compiled in from upstream until a src/UiSkiko module exists. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <Import Project="../Sources.props" />
+  <ItemGroup>
+    <_UiSkikoGraphics Include="$(_CmpUi)ui-skiko/src/nonAndroidMain/kotlin/androidx/compose/ui/graphics/**/*.kt;$(_CmpUi)ui-skiko/src/nonAndroidExcludingWebMain/kotlin/androidx/compose/ui/graphics/**/*.kt" />
+    <KotlinCompile Include="@(_UiSkikoGraphics)" />
+    <ProjectReference Include="$(_Repo)src/Skiko/Skiko.ktproj" />
+  </ItemGroup>
+</Project>
