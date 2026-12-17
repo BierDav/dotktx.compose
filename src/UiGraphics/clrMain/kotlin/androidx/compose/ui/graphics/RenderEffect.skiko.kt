@@ -31,8 +31,16 @@ import org.jetbrains.skia.ImageFilter
 @Immutable
 actual sealed class RenderEffect actual constructor() {
 
+    // CLR deviation: upstream declares this `abstract`. DotKt 0.9.37 checks the common
+    // `expect class BlurEffect/OffsetEffect : RenderEffect` against abstract members that only
+    // this actual declares and rejects them ("is not abstract and does not implement abstract
+    // base class member"). An open member with a throwing default sidesteps that; every
+    // subclass in this file overrides it. See docs/clr-notes-compose-ui-graphics.md.
     @InternalComposeUiApi
-    abstract val platformRenderEffect: PlatformRenderEffect
+    open val platformRenderEffect: PlatformRenderEffect
+        get() = throw UnsupportedOperationException(
+            "${this::class.simpleName} does not provide a platformRenderEffect"
+        )
 
     @Deprecated(
         message = "Use [RenderEffect.skiaImageFilter] extension instead",
