@@ -1,0 +1,46 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- androidx.compose.foundation from compose-multiplatform-core v1.13.0 (compose/foundation/foundation).
+       Common fragment: commonMain (+ skikoMain/v2/Scrollbar.skiko.kt, which declares an expect).
+       CLR fragment: skikoMain, nonJvmMain, nativeMain, macosMain (desktop-style mouse/keyboard behavior)
+       copied unchanged, plus clrMain for the files that used Kotlin/Native or AppKit APIs. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>DotKtX.AndroidX.Compose.Foundation</AssemblyName>
+    <PackageId>DotKtX.AndroidX.Compose.Foundation</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-1.13.0</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.foundation (compose-multiplatform-core 1.13.0) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.foundation.ExperimentalFoundationApi -opt-in=androidx.compose.foundation.InternalFoundationApi -opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Use androidx.graphics.shapes (graphics-shapes 1.0.1); compiled once src/GraphicsShapes lands. -->
+    <_FoundationExcluded Condition="!Exists('../GraphicsShapes/GraphicsShapes.ktproj')" Include="commonMain/kotlin/androidx/compose/foundation/shape/PolygonShape.kt;commonMain/kotlin/androidx/compose/foundation/shape/MorphPolygonShape.kt" />
+    <KotlinCompile Remove="@(_FoundationExcluded)" />
+    <Compile Remove="@(_FoundationExcluded)" />
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt;skikoMain/kotlin/androidx/compose/foundation/v2/Scrollbar.skiko.kt"
+                 Exclude="@(_FoundationExcluded)" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <!-- Sibling modules on clr/compose-ui owned by other workstreams. Wildcards match nothing until a
+       module lands, so this project picks each one up as soon as it is on the branch. -->
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/*.ktproj" />
+    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj;../UiText/*.ktproj" />
+    <ProjectReference Include="../Ui/*.ktproj;../AnimationCore/*.ktproj;../Animation/*.ktproj;../FoundationLayout/*.ktproj" />
+    <ProjectReference Include="../GraphicsShapes/*.ktproj" />
+    <ProjectReference Include="../Compiler/Compiler.proj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
