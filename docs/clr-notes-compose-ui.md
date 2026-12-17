@@ -153,10 +153,13 @@ resolve to Skia; a host that builds scenes itself must call it once.
 
 - Pushed: sources and CLR actuals of Ui, UiSkiko, RuntimeRetain and UiBackhandler, ClrComposeHost,
   tests/ui-smoke, tests/ui-compile and the compose-ui-core workflow.
-- **Not compiled yet.** Every compose-ui-core run so far either sat queued (the account's runners
-  were saturated by ~25 workstreams) or was superseded. The first run (50060056897, before Skiko,
-  UiGraphics and UiText were on the branch) failed on missing modules. The latest run's job summary
-  lists per-module outcomes and error digests.
+- CI run https://github.com/BierDav/dotktx.compose/actions/runs/50063885723 (head 24b8566):
+  **RuntimeRetain and UiBackhandler build** (`Build succeeded`). UiSkiko, ui-compile and Ui did not reach
+  their own sources: their dependency `src/Skiko` (skiko-kotlin) fails with
+  `clrMain/kotlin/org/jetbrains/skia/Actuals.clr.kt(7,5): unresolved reference 'synchronized'` and
+  `org/jetbrains/skiko/Actuals.clr.kt(7,103): cannot inline 'block'… add crossinline`
+  (`kotlin.synchronized` is JVM-only; on the CLR it needs AtomicFU's `synchronized` or `System.Threading.Monitor`).
+  Rerun compose-ui-core once Skiko builds.
 - Still missing on the branch for `src/Ui` itself: LifecycleCommon, LifecycleRuntime,
   LifecycleRuntimeCompose, LifecycleViewModel, LifecycleViewModelCompose, LifecycleViewModelSavedState,
   SavedState and SavedStateCompose (owned by androidx-lifecycle). `tests/ui-compile` stubs exactly that
