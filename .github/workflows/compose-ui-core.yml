@@ -3,7 +3,7 @@ name: compose-ui-core
 on:
   push:
     branches: [clr/compose-ui]
-    paths: ['src/Ui/**', 'src/UiSkiko/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml']
+    paths: ['src/Ui/**', 'src/UiSkiko/**', 'src/RuntimeRetain/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml']
   workflow_dispatch:
 concurrency:
   group: compose-ui-core-${{ github.ref }}
@@ -23,6 +23,10 @@ jobs:
           java-version: '21'
       - name: Modules present on the branch
         run: ls src
+      - name: Build src/RuntimeRetain
+        id: retain
+        continue-on-error: true
+        run: dotnet build src/RuntimeRetain/RuntimeRetain.ktproj --configuration Release 2>&1 | tail -60
       - name: Build src/UiSkiko
         id: skiko
         continue-on-error: true
