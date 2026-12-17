@@ -94,3 +94,9 @@ pass-through like wasmJs.
 - `identityHashCode` for adaptive-layout uses `RuntimeHelpers.GetHashCode` (same as the runtime port).
 - `PaneExpansionDragHandle.skiko.kt` / `Strings.skiko.kt` / `l10n/*` compile as part of the common fragment
   (skikoMain); unverified until ui/foundation build.
+- DotKt.Sdk.Mpp: declarations used by `DotKtCommon` sources must themselves be in the common fragment; a stub placed
+  only in the CLR fragment is invisible to common code (first CI failure here). Stubs that need CLR APIs therefore
+  split into a pure-Kotlin common part with an `expect` and a CLR `actual` (`noUiShims/` + `noUiShimsClr/`).
+- CI logs: with ~25 agents on one account the REST Actions API (run view, job logs) hits secondary rate limits.
+  GraphQL (`checkSuites`/`checkRuns` with `steps` and `annotations`) still works, so `tests/resources-smoke/ci-build.sh`
+  turns compiler errors into a GitHub annotation.
