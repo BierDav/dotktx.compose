@@ -9,13 +9,13 @@ on:
       - 'tests/skiko-smoke/**'
       - 'scripts/skiko-gen.py'
       - '.github/workflows/skiko-kotlin.yml'
-      - 'Directory.Build.*'
       - 'global.json'
   workflow_dispatch:
 
 concurrency:
   group: skiko-kotlin-${{ github.ref }}
-  cancel-in-progress: true
+  # The shared branch gets many pushes; let a started run finish (queued ones still collapse).
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: "1"
