@@ -4,7 +4,14 @@ import System.Runtime.InteropServices.Architecture
 import System.Runtime.InteropServices.OSPlatform
 import System.Runtime.InteropServices.RuntimeInformation
 
-internal actual inline fun <R> maybeSynchronized(lock: Any, block: () -> R): R = synchronized(lock) { block() }
+internal actual inline fun <R> maybeSynchronized(lock: Any, block: () -> R): R {
+    System.Threading.Monitor.Enter(lock)
+    try {
+        return block()
+    } finally {
+        System.Threading.Monitor.Exit(lock)
+    }
+}
 
 private val stopwatch = System.Diagnostics.Stopwatch.StartNew()
 
