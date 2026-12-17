@@ -18,6 +18,8 @@ are set in `Directory.Build.props` (`DotKtX*Name`).
 | `src/Collection` | `collection/collection` | `DotKtX.AndroidX.Collection` |
 | `src/RuntimeAnnotation` | `compose/runtime/runtime-annotation` | `DotKtX.AndroidX.Compose.Runtime.Annotation` |
 | `src/Runtime` | `compose/runtime/runtime` | `DotKtX.AndroidX.Compose.Runtime` |
+| `src/RuntimeRetain` | `compose/runtime/runtime-retain` | `DotKtX.AndroidX.Compose.Runtime.Retain` |
+| `src/RuntimeSaveable` | `compose/runtime/runtime-saveable` (without `SaveableStateHolder`, `rememberSerializable` until `src/SavedStateCompose` and `src/LifecycleRuntime` exist) | `DotKtX.AndroidX.Compose.Runtime.Saveable` |
 | `src/Compiler` | Kotlin Compose compiler plugin | `DotKtX.AndroidX.Compose.Compiler` |
 
 `DotKtX.AndroidX.Compose.Compiler` ships the unmodified plugin JAR with `buildTransitive` targets that
