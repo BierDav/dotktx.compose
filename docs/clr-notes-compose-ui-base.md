@@ -58,16 +58,13 @@ restores `PathEasing.kt`), and delete `uiBridge/`.
   Shape (upstream `AnimationSpec.kt`): `interface AnimationSpec<T> { fun <V : AnimationVector> vectorize(c: TwoWayConverter<T, V>): VectorizedAnimationSpec<V> }`,
   `interface FiniteAnimationSpec<T> : AnimationSpec<T> { override fun <V : AnimationVector> vectorize(…): VectorizedFiniteAnimationSpec<V> }`,
   `class SpringSpec<T> : FiniteAnimationSpec<T> { override fun <V : AnimationVector> vectorize(…): VectorizedSpringSpec<V> }`.
-  The class narrows the return type of a *generic* method twice; DotKt apparently emits no bridge/`.override`
-  for one of the interface slots (`AnimationSpec.vectorize` or `FiniteAnimationSpec.vectorize`). Probable
-  minimal repro (not yet run separately):
-  ```kotlin
-  interface R; interface FR : R; class SR : FR
-  interface A<T> { fun <V : Any> f(x: V): R }
-  interface F<T> : A<T> { override fun <V : Any> f(x: V): FR }
-  class S<T> : F<T> { override fun <V : Any> f(x: V): SR = SR() }
-  fun main() { val a: A<Int> = S(); println(a.f(1)) }
-  ```
+  The class narrows the return type of a *generic* method twice, yet the runtime finds no implementation for
+  one interface slot. **Not reduced yet:** two single-assembly repros of this shape (plain `DotKt.Sdk` exe:
+  `A<T>.f<V>(): R` → `F<T> : A<T>` narrowing to `FR` → `S<T>` narrowing to `SR`, also with
+  `Conv<T, V : Vec>` parameters and generic `VR<V>`/`VFR<V>`/`VSR<V>` returns) run correctly. Remaining
+  differences to try next: the Compose compiler plugin (animation-core is compiled with it), the
+  `DotKtCommon` (expect/actual, common-sources) compile path, the default arguments / `T?` property on
+  `SpringSpec`, and the interface living in a referenced assembly. Inspect the emitted `SpringSpec`1`
+  method table (`MethodImpl` rows for `vectorize`) with `System.Reflection.Metadata` first.
   Every `AnimationSpec` (tween, keyframes, snap, repeatable, infiniteRepeatable) has the same shape, so
-  animation-core cannot run any animation until this is fixed in DotKt (bridge method generation for
-  covariant overrides of generic methods). Non-animation parts were not reached by the smoke test.
+  animation-core cannot run any animation until this is fixed. The smoke test did not get past it.
