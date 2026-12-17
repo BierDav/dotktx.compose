@@ -1,0 +1,37 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXAnimationName)</AssemblyName>
+    <PackageId>$(DotKtXAnimationName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.animation (compose-multiplatform-core $(ComposeUpstreamVersion)) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <!-- Upstream commonMain is compiled unchanged as common sources; the nonJvm/nonAndroid/skiko
+       actuals (also unchanged) and clrMain (CLR-only actuals, if any) are the platform sources. -->
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../Compiler/Compiler.proj" />
+    <ProjectReference Include="../Ui/Ui.ktproj" />
+    <!-- Sibling modules owned by other workstreams: wildcards match nothing until a module lands. -->
+    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj" />
+    <ProjectReference Include="../UiText/*.ktproj;../AnimationCore/*.ktproj" />
+    <ProjectReference Include="../FoundationLayout/FoundationLayout.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

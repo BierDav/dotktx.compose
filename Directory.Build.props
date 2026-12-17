@@ -25,6 +25,8 @@
     <DotKtXUiUnitName>DotKtX.AndroidX.Compose.Ui.Unit</DotKtXUiUnitName>
     <DotKtXAnimationCoreName>DotKtX.AndroidX.Compose.Animation.Core</DotKtXAnimationCoreName>
     <DotKtXUiName>DotKtX.AndroidX.Compose.Ui</DotKtXUiName>
+    <DotKtXAnimationName>DotKtX.AndroidX.Compose.Animation</DotKtXAnimationName>
+    <DotKtXFoundationLayoutName>DotKtX.AndroidX.Compose.Foundation.Layout</DotKtXFoundationLayoutName>
 
     <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=bierdav.<run number>
          (rolling prerelease ci-clr-compose-ui); local builds have no suffix. -->
