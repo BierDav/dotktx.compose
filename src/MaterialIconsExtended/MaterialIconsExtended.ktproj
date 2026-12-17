@@ -1,0 +1,44 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!--
+    CLR port of androidx.compose.material:material-icons-extended (subset) (compose-multiplatform-core v1.13.0 unless noted), workstream compose-material3.
+    SUBSET: only the 31 extended icons Quay imports (see README.md here), unchanged from
+    org.jetbrains.compose.material:material-icons-extended:1.7.3-sources.jar. The full artifact is ~11k generated files.
+    Source sets: upstream commonMain is the DotKt common fragment. DotKt has no intermediate source sets,
+    so the other copied upstream directories (nonAndroidMain/nonJvmMain/skikoMain) and clrMain compile
+    together as the platform fragment. See ../../docs/clr-notes-compose-material3.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <DotKtXMaterialIconsExtendedName>DotKtX.AndroidX.Compose.Material.Icons.Extended</DotKtXMaterialIconsExtendedName>
+    <AssemblyName>$(DotKtXMaterialIconsExtendedName)</AssemblyName>
+    <PackageId>$(DotKtXMaterialIconsExtendedName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-1.7.3</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.material:material-icons-extended (subset) (1.7.3) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../Compiler/Compiler.proj" />
+    <!-- Owned by other workstreams on clr/compose-ui: wildcards match nothing until a module lands. -->
+    <ProjectReference Include="../UiUtil/*.ktproj;../UiGeometry/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj;../UiText/*.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/*.ktproj;../UiBackhandler/*.ktproj;../Ui/*.ktproj;../AnimationCore/*.ktproj;../Animation/*.ktproj" />
+    <ProjectReference Include="../FoundationLayout/*.ktproj;../Foundation/*.ktproj" />
+    <ProjectReference Include="../MaterialIconsCore/MaterialIconsCore.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
