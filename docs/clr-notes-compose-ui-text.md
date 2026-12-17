@@ -58,3 +58,10 @@ Tizen host, since the TV has no fontconfig set the Skia `FontMgr` can rely on.
 so the reference takes over). It references `RuntimeSaveable`, `UiUtil`, `UiGeometry`, `UiUnit`, `UiGraphics` projects owned by
 other workstreams on `clr/compose-ui`; the CI workflow `.github/workflows/compose-ui-text.yml` warns about the
 missing ones and builds once they land.
+
+## CI state (14:45)
+
+Run 17 (https://github.com/BierDav/dotktx.compose/actions/runs/50064020228): `ci-module.sh build UiText` failed in a
+referenced project, `src/Skiko/Skiko.ktproj` (8 error lines), before UiText's own Kotlin sources were reported, so
+UiText compile status is still unknown. Next: rerun once skiko-kotlin is green; the step now prints module-prefixed
+errors as a public annotation (the Actions API was rate-limited for this account during the session).

@@ -52,7 +52,7 @@ jobs:
           # Errors also go out as an annotation: they are readable on the public run page without the API.
           if ! bash scripts/ci-module.sh build UiText; then
             log=artifacts/ci/build-UiText.log
-            msg=$(grep -E ': error |^e: |error [A-Z]+[0-9]+' "$log" | sed -E 's#^.*/src/##; s/ \[[^]]*\]$//' | sort | uniq -c | sort -rn | head -n 70 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            msg=$(grep -E ': error |^e: |error [A-Z]+[0-9]+' "$log" | sed -E 's/ \[[^]]*\]$//; s#^[^ ]*/src/##' | sort | uniq -c | sort -rn | head -n 70 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=UiText build errors::${msg:-no error lines matched; see artifact}"
             exit 1
           fi
