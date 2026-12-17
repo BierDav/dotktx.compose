@@ -1,0 +1,37 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Compile check for src/Ui before all its dependencies are on clr/compose-ui: compiles the ui sources
+       into one library together with minimal API stubs for the lifecycle / savedstate modules that are
+       still missing (each stub file drops out as soon as its module directory exists). Never shipped. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+    <_Ui>../../src/Ui/</_Ui>
+    <_Src>$(MSBuildThisFileDirectory)../../src/</_Src>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(_Ui)commonMain/kotlin/**/*.kt;$(_Ui)skikoMain/kotlin/**/*.kt;$(_Ui)clrMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(_Ui)commonMain/kotlin/**/*.kt;$(_Ui)skikoMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="stubs/Lifecycle.kt" Condition="!Exists('$(_Src)LifecycleCommon')" />
+    <KotlinCompile Include="stubs/LifecycleRuntime.kt" Condition="!Exists('$(_Src)LifecycleRuntime')" />
+    <KotlinCompile Include="stubs/LifecycleViewModel.kt;stubs/LifecycleViewModelExtras.kt" Condition="!Exists('$(_Src)LifecycleViewModel')" />
+    <KotlinCompile Include="stubs/LifecycleViewModelSavedState.kt" Condition="!Exists('$(_Src)LifecycleViewModelSavedState')" />
+    <KotlinCompile Include="stubs/LifecycleRuntimeCompose.kt" Condition="!Exists('$(_Src)LifecycleRuntimeCompose')" />
+    <KotlinCompile Include="stubs/LifecycleViewModelCompose.kt" Condition="!Exists('$(_Src)LifecycleViewModelCompose')" />
+    <KotlinCompile Include="stubs/SavedState.kt" Condition="!Exists('$(_Src)SavedState')" />
+    <KotlinCompile Include="stubs/SavedStateCompose.kt" Condition="!Exists('$(_Src)SavedStateCompose')" />
+  </ItemGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../../src/Collection/Collection.ktproj" />
+    <ProjectReference Include="../../src/Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../../src/RuntimeSaveable/*.ktproj;../../src/RuntimeRetain/*.ktproj" />
+    <ProjectReference Include="../../src/UiGeometry/*.ktproj;../../src/UiUtil/*.ktproj;../../src/UiUnit/*.ktproj" />
+    <ProjectReference Include="../../src/UiGraphics/*.ktproj;../../src/UiText/*.ktproj;../../src/UiSkiko/*.ktproj;../../src/Skiko/*.ktproj" />
+    <ProjectReference Include="../../src/LifecycleCommon/*.ktproj;../../src/LifecycleRuntime/*.ktproj;../../src/LifecycleRuntimeCompose/*.ktproj;../../src/LifecycleViewModel/*.ktproj;../../src/LifecycleViewModelCompose/*.ktproj;../../src/LifecycleViewModelSavedState/*.ktproj" />
+    <ProjectReference Include="../../src/SavedState/*.ktproj;../../src/SavedStateCompose/*.ktproj" />
+    <ProjectReference Include="../../src/NavigationEvent/*.ktproj;../../src/NavigationEventCompose/*.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
