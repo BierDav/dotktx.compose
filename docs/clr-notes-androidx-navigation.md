@@ -40,3 +40,16 @@ The ktprojs reference each sibling project only if it exists (`Condition="Exists
 - lifecycle-viewmodel-navigation3: navigation3-runtime + lifecycle-viewmodel(-compose, -savedstate).
 
 The CI job `androidx-navigation` tries these three with `continue-on-error` and reports a warning per module.
+
+## DotKt limitations found
+
+- **Boolean in a string template prints .NET's `True`/`False`** (DotKt SDK 0.9.37, CI run
+  https://github.com/BierDav/dotktx.compose/actions/runs/50060328934). Kotlin prints `true`/`false`. Minimal repro:
+  ```kotlin
+  fun main() { val b = 1 > 0; println("b=$b") }   // DotKt: "b=True", Kotlin: "b=true"
+  ```
+  Likely the string-template lowering calls `System.Boolean.ToString()` instead of Kotlin's `Boolean.toString()`.
+  Anything that serializes booleans with templates (logs, keys, URLs) differs from the other targets.
+  `tests/navigation-smoke` formats booleans explicitly until this is fixed.
+- navigationevent's commonMain uses `androidx.compose.runtime.Immutable`, so the non-compose module needs
+  `RuntimeAnnotation` (upstream: `compose.runtime:runtime-annotation`).
