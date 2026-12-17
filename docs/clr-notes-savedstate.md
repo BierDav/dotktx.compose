@@ -31,3 +31,16 @@ done
 
 ## Status
 
+- **Builds locally** (14:56, DotKt SDK 0.9.37, net10.0):
+  `nix shell nixpkgs#dotnet-sdk_10 nixpkgs#jdk21 -c dotnet build src/SavedState/SavedState.ktproj` →
+  `DotKtX.AndroidX.SavedState.dll`, 0 errors, no source changes to upstream needed. The serialization
+  plugin ran in kotc (29 .kt files → 25 BIR files lowered). About 65 s including Annotation, Collection,
+  LifecycleCommon.
+- Not done: no CI workflow (the Actions API was exhausted in wave 2), no smoke test, no runtime check of
+  the plugin-generated serializers (`SavedStateSerializer`, `MutableStateFlowSerializer`, `encodeToSavedState`),
+  no `DotKtX.Kotlinx.Serialization.Json` reference (savedstate itself does not need it).
+- Next: add `tests/savedstate-smoke` (register a provider, `encodeToSavedState`/`decodeFromSavedState` of a
+  `@Serializable` data class, round-trip through `SavedStateRegistryController`) and a
+  `.github/workflows/w2-savedstate.yml` that downloads the three packages into `local-feed/` first.
+  Lifecycle ViewModel's `SavedStateHandle` and navigation3/navigationevent savedstate users can now
+  reference `src/SavedState`.
