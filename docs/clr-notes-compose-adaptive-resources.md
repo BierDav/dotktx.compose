@@ -100,3 +100,9 @@ pass-through like wasmJs.
 - CI logs: with ~25 agents on one account the REST Actions API (run view, job logs) hits secondary rate limits.
   GraphQL (`checkSuites`/`checkRuns` with `steps` and `annotations`) still works, so `tests/resources-smoke/ci-build.sh`
   turns compiler errors into a GitHub annotation.
+- DotKt has two fragments (common + CLR). An upstream intermediate source set that declares an `expect`
+  (resources' `blockingMain`: `expect fun runResourceBlocking`) fails with "'expect' and corresponding 'actual' are
+  declared in the same module"; the file is folded into `clrMain/ResourceState.clr.kt` with the function implemented.
+- CI state at 14:45: window-core builds (run 50063698731). Resources failed on that run only for the blockingMain
+  expect above, fixed in 3d4af9c (unverified). Adaptive modules fail in AnimationCore (`computeCubicVerticalBounds`)
+  and Skiko (`synchronized`), both other workstreams' modules.
