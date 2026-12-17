@@ -22,4 +22,18 @@ DotKt-compiled Compose runtime (this repo) runs there, measured in CI by `.githu
 
 ## Results
 
-RESULTS_PLACEHOLDER
+**No measurements yet (14:50 time box).** Run 50059940535 (commit 9abde52) built the libraries and
+`compose-smoke` with `scripts/verify.sh --build-only` on .NET 10 + Java 21. Nothing after that step
+could be read: the GitHub API was rate-limited (403) for the shared account for the whole session. Run
+for 0c1e734 adds a `report` job that force-pushes every target's output to the branch
+`clr/arm32-results` (read it with `git fetch origin clr/arm32-results`). That branch did not appear
+within 30 minutes. The run is either still queued or running (the account's runners are shared by
+~25 workstreams, and qemu armv7 is slow), or the report push failed.
+
+Open questions this run answers once it finishes:
+- Does DotKt IL run on armv7 .NET 10 at all (JIT, `kotlin.time`, coroutines, Compose snapshots)?
+- Does a net10.0 DotKt build load on the .NET 8 runtime with the runtimeconfig rewritten to 8.0.0?
+  Probably not, because the assemblies reference System.Runtime 10.0.0.0. The x64-docker-net8 job separates
+  "net8" failures from "arm32" failures.
+- Recomposition cost per frame for 199 restartable groups on x64, arm64 and arm32 (qemu), with
+  tiered JIT on and off.
