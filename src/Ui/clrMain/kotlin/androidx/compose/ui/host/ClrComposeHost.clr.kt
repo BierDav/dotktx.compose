@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.FrameRecomposer
 import androidx.compose.ui.platform.PlatformContext
+import androidx.compose.ui.platform.WindowInfoImpl
 import androidx.compose.ui.scene.CanvasLayersComposeScene
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.unit.Density
@@ -66,6 +67,8 @@ class ClrComposeHost(
 
     private val frameRecomposer = FrameRecomposer(dispatcher, onInvalidate)
 
+    private val context: PlatformContext = platformContext
+
     val scene: ComposeScene = CanvasLayersComposeScene(
         frameRecomposer = frameRecomposer,
         density = Density(density),
@@ -75,15 +78,31 @@ class ClrComposeHost(
         invalidateDraw = onInvalidate,
     )
 
+    init {
+        updateContainerSize(widthPx, heightPx)
+    }
+
+    private fun updateContainerSize(widthPx: Int, heightPx: Int) {
+        // PlatformContext.Empty uses WindowInfoImpl; custom contexts keep their own WindowInfo.
+        (context.windowInfo as? WindowInfoImpl)?.containerSize = IntSize(widthPx, heightPx)
+    }
+
     fun setContent(content: @Composable () -> Unit) {
         scene.setContent(content)
     }
 
     fun resize(widthPx: Int, heightPx: Int) {
         scene.size = IntSize(widthPx, heightPx)
+        updateContainerSize(widthPx, heightPx)
     }
 
-    /** Runs recomposition, effects and animations for [nanoTime], then draws into [canvas]. */
+    /** Runs recomposition, effects, animations, measure and layout for [nanoTime] without drawing. */
+    fun frame(nanoTime: Long) {
+        frameRecomposer.performFrame(nanoTime)
+        scene.measureAndLayout()
+    }
+
+    /** [frame], then draws into [canvas] (wrap a skia canvas with `androidx.compose.ui.graphics.asComposeCanvas()`). */
     fun render(canvas: Canvas, nanoTime: Long) {
         frameRecomposer.performFrame(nanoTime)
         scene.draw(canvas)
