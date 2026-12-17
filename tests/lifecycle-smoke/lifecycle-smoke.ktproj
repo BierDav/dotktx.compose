@@ -1,9 +1,12 @@
-<Project Sdk="DotKt.Sdk.Mpp">
+<Project Sdk="DotKt.Sdk">
   <!-- Consumes the separately built lifecycle assemblies, as an app would. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+    <DotKtKotcOptions>-opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
   </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="Main.kt" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Annotation/Annotation.ktproj" />
     <ProjectReference Include="../../src/Collection/Collection.ktproj" />

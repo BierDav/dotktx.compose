@@ -73,7 +73,7 @@ fun main() {
     println("state: ${owner.registry.currentState}")
 
     // 2. The host installs Dispatchers.Main.
-    ClrMainDispatcher.install(post = Loop::post, isMainThread = { System.Environment.CurrentManagedThreadId == Loop.mainThreadId })
+    ClrMainDispatcher.install(post = { block -> Loop.post(block) }, isMainThread = { System.Environment.CurrentManagedThreadId == Loop.mainThreadId })
     println("installed: ${ClrMainDispatcher.dispatcher} / ${ClrMainDispatcher.dispatcher?.immediate}")
 
     // 3. ViewModel with viewModelScope on Dispatchers.Main.immediate.
