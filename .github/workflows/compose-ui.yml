@@ -2,7 +2,7 @@
 # publishes the packages of the modules that built to the rolling prerelease ci-clr-compose-ui.
 # The runtime modules must build; every other module is its own continue-on-error step, so the job
 # summary shows which modules compile while other workstreams' ports are still in progress.
-# Generated from scripts/modules.sh MODULE_ORDER; a module missing here is still built by "Unlisted modules".
+# Generated from scripts/modules.sh MODULE_ORDER; a module without a step here is still built by "Remaining modules".
 name: compose-ui
 
 on:
@@ -186,10 +186,10 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/ComponentsResources/*proj') != '' }}
         continue-on-error: true
         run: bash scripts/ci-module.sh build ComponentsResources
-      - name: Unlisted modules
+      - name: Remaining modules (no step above, or not in MODULE_ORDER)
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         continue-on-error: true
-        run: bash scripts/ci-module.sh unlisted
+        run: bash scripts/ci-module.sh remaining
       - name: Other smoke tests (tests/*-smoke)
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         continue-on-error: true

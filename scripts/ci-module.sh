@@ -2,7 +2,8 @@
 # CI helper: build one module (or run one smoke test) and record the result in artifacts/ci/results.tsv.
 #   ci-module.sh build <Module>        build src/<Module>
 #   ci-module.sh smoke <tests dir>     build and run tests/<dir> (diffed against expected.txt if present)
-#   ci-module.sh unlisted              build present modules missing from scripts/modules.sh
+#   ci-module.sh remaining             build present modules that no earlier step built (modules added
+#                                      to scripts/modules.sh without a workflow step, or not listed at all)
 #   ci-module.sh summary               write the results table (to $GITHUB_STEP_SUMMARY when set)
 # Exits non-zero when the build or test fails, after recording it.
 set -uo pipefail
@@ -53,11 +54,14 @@ run_smoke() {
 case "${1:-}" in
   build) build_module "$2" ;;
   smoke) run_smoke "$2" ;;
-  unlisted)
+  remaining)
     listed=" ${MODULE_ORDER[*]} "; rc=0
     while IFS= read -r m; do
-      case "$listed" in *" $m "*) continue ;; esac
-      echo "::warning::src/$m is not listed in scripts/modules.sh MODULE_ORDER; built last"
+      [ -f "$RESULTS" ] && awk -F'\t' -v m="$m" '$1=="build" && $2==m {f=1} END {exit !f}' "$RESULTS" && continue
+      case "$listed" in
+        *" $m "*) echo "::warning::src/$m has no step in .github/workflows/compose-ui.yml; built here" ;;
+        *) echo "::warning::src/$m is not listed in scripts/modules.sh MODULE_ORDER; built last" ;;
+      esac
       build_module "$m" || rc=1
     done < <(present_modules "$REPO")
     exit $rc ;;
@@ -77,5 +81,5 @@ case "${1:-}" in
       echo
       [ -f "$CI_DIR/errors.md" ] && cat "$CI_DIR/errors.md"
     } >>"$out" ;;
-  *) echo "usage: $0 build <Module> | smoke <tests dir> | unlisted | summary" >&2; exit 2 ;;
+  *) echo "usage: $0 build <Module> | smoke <tests dir> | remaining | summary" >&2; exit 2 ;;
 esac
