@@ -5,15 +5,14 @@
        (SkiaBackedCanvas, SkikoGraphics, ...) lives upstream in compose/ui/ui-skiko. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <DotKtXUiGraphicsName Condition="'$(DotKtXUiGraphicsName)' == ''">DotKtX.AndroidX.Compose.UI.Graphics</DotKtXUiGraphicsName>
     <AssemblyName>$(DotKtXUiGraphicsName)</AssemblyName>
     <PackageId>$(DotKtXUiGraphicsName)</PackageId>
     <IsPackable>true</IsPackable>
-    <Version>$(DotKtXComposeVersion)+cmp-1.13.0</Version>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
     <Authors>The Android Open Source Project,JetBrains</Authors>
     <Description>CLR port of androidx.compose.ui:ui-graphics (compose-multiplatform-core 1.13.0) for DotKt.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,12 +26,11 @@
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
-    <!-- compose-ui-base -->
+    <!-- skiko-kotlin (DotKtX.JetBrains.Skiko, org.jetbrains.skia) is globbed so the project loads before it lands. -->
     <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
     <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
     <ProjectReference Include="../UiUnit/UiUnit.ktproj" />
-    <!-- skiko-kotlin: DotKtX.JetBrains.Skiko (org.jetbrains.skia) -->
-    <ProjectReference Include="../Skiko/Skiko.ktproj" />
+    <ProjectReference Include="../Skiko/*.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />

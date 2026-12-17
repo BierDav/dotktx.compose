@@ -7,13 +7,15 @@ on:
       - src/UiGraphics/**
       - tests/ui-graphics-smoke/**
       - .github/workflows/compose-ui-graphics.yml
-      - Directory.Build.*
-      - global.json
+      - src/UiUtil/**
+      - src/UiGeometry/**
+      - src/UiUnit/**
+      - src/Skiko/**
   workflow_dispatch:
 
 concurrency:
   group: compose-ui-graphics-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: "1"
@@ -35,11 +37,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Fetch compose-multiplatform-core ${{ env.CMP_TAG }} (ui-util/geometry/unit/skiko sources)
+      - name: Fetch compose-multiplatform-core ${{ env.CMP_TAG }} (ui-skiko sources)
         run: |
           git clone --quiet --depth 1 --branch "$CMP_TAG" --filter=blob:none --sparse \
             https://github.com/BierDav/compose-multiplatform-core.git artifacts/cmp
-          git -C artifacts/cmp sparse-checkout set compose/ui/ui-util compose/ui/ui-geometry compose/ui/ui-unit compose/ui/ui-skiko
+          git -C artifacts/cmp sparse-checkout set compose/ui/ui-skiko
           git -C artifacts/cmp log --oneline -1
 
       - name: Compile ui-graphics (stub org.jetbrains.skia)
@@ -47,12 +49,10 @@ jobs:
       - name: Run backend-free smoke
         run: dotnet artifacts/bin/compile/Release/net10.0/compile.dll
 
-      - name: Build src/UiGraphics module (needs UiUtil/UiGeometry/UiUnit/Skiko on the branch)
+      - name: Build src/UiGraphics module (needs src/Skiko)
         id: module
         run: |
-          for m in UiUtil UiGeometry UiUnit Skiko; do
-            if [ ! -d "src/$m" ]; then echo "src/$m missing; skipping module build"; exit 0; fi
-          done
+          if [ ! -f src/Skiko/Skiko.ktproj ]; then echo "src/Skiko missing; skipping module build"; exit 0; fi
           dotnet build src/UiGraphics/UiGraphics.ktproj -c Release
 
       - name: Render smoke (Skia raster surface through the Compose Canvas)
