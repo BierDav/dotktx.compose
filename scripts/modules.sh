@@ -19,7 +19,7 @@ MODULE_ORDER=(
   NavigationEvent NavigationEventCompose
   # foundation / material (compose-foundation*, compose-material3)
   FoundationLayout Animation Foundation MaterialRipple MaterialIconsCore Material3
-  Navigation3Runtime Navigation3Ui Material3AdaptiveCore Material3Adaptive Material3AdaptiveLayout
+  Navigation3Runtime Navigation3Ui Material3AdaptiveWindowCore Material3AdaptiveCore Material3Adaptive Material3AdaptiveLayout
   Material3AdaptiveNavigation Material3AdaptiveNavigation3 Material3NavigationSuite
   ComponentsResources
 )

@@ -15,6 +15,7 @@
     <DotKtXRuntimeAnnotationName>DotKtX.AndroidX.Compose.Runtime.Annotation</DotKtXRuntimeAnnotationName>
     <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
     <DotKtXComponentsResourcesName>DotKtX.JetBrains.Compose.Components.Resources</DotKtXComponentsResourcesName>
+    <DotKtXMaterial3AdaptiveWindowCoreName>DotKtX.AndroidX.Window.Core</DotKtXMaterial3AdaptiveWindowCoreName>
     <DotKtXMaterial3AdaptiveName>DotKtX.AndroidX.Compose.Material3.Adaptive</DotKtXMaterial3AdaptiveName>
     <DotKtXMaterial3AdaptiveLayoutName>DotKtX.AndroidX.Compose.Material3.Adaptive.Layout</DotKtXMaterial3AdaptiveLayoutName>
     <DotKtXMaterial3AdaptiveNavigationName>DotKtX.AndroidX.Compose.Material3.Adaptive.Navigation</DotKtXMaterial3AdaptiveNavigationName>
