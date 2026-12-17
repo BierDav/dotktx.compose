@@ -1,0 +1,55 @@
+name: compose-ui-text
+
+# Builds the androidx.compose.ui:ui-text CLR port (src/UiText) and runs tests/ui-text-smoke.
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths:
+      - src/UiText/**
+      - tests/ui-text-smoke/**
+      - .github/workflows/compose-ui-text.yml
+      - Directory.Build.*
+      - global.json
+  workflow_dispatch:
+
+concurrency:
+  group: compose-ui-text-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Report missing dependency projects
+        run: |
+          for p in Runtime RuntimeSaveable UiUtil UiGeometry UiUnit UiGraphics; do
+            if [ -f "src/$p/$p.ktproj" ]; then echo "found src/$p"; else echo "::warning::src/$p/$p.ktproj is not on the branch yet"; fi
+          done
+      - name: Build UiText
+        run: dotnet build src/UiText/UiText.ktproj --configuration Release -v:m 2>&1 | tee build.log
+      - name: Kotlin diagnostics summary
+        if: always()
+        run: |
+          grep -E "error|e: " build.log | sort | uniq -c | sort -rn | head -80 || true
+      - name: Run smoke
+        run: |
+          dotnet build tests/ui-text-smoke/ui-text-smoke.ktproj --configuration Release
+          dotnet run --no-build --project tests/ui-text-smoke/ui-text-smoke.ktproj --configuration Release | tee actual.txt
+          diff -u tests/ui-text-smoke/expected.txt actual.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-ui-text-logs
+          path: |
+            build.log
+            actual.txt
+          if-no-files-found: ignore
