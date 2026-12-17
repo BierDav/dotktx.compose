@@ -48,7 +48,14 @@ jobs:
           done
       - name: ui-text (builds referenced modules)
         id: text
-        run: bash scripts/ci-module.sh build UiText
+        run: |
+          # Errors also go out as an annotation: they are readable on the public run page without the API.
+          if ! bash scripts/ci-module.sh build UiText; then
+            log=artifacts/ci/build-UiText.log
+            msg=$(grep -E ': error |^e: |error [A-Z]+[0-9]+' "$log" | sed -E 's#^.*/src/##; s/ \[[^]]*\]$//' | sort | uniq -c | sort -rn | head -n 70 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=UiText build errors::${msg:-no error lines matched; see artifact}"
+            exit 1
+          fi
       - name: tests/ui-text-smoke
         if: ${{ !cancelled() && steps.text.outcome == 'success' }}
         run: bash scripts/ci-module.sh smoke ui-text-smoke
