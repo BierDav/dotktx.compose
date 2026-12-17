@@ -30,6 +30,7 @@ are set in `Directory.Build.props` (`DotKtX*Name`).
 | `src/Material3AdaptiveLayout` | `compose/material3/adaptive/adaptive-layout` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive.Layout` |
 | `src/Material3AdaptiveNavigation` | `compose/material3/adaptive/adaptive-navigation` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive.Navigation` |
 | `src/Material3NavigationSuite` | `compose/material3/material3-adaptive-navigation-suite` | `DotKtX.AndroidX.Compose.Material3.Adaptive.NavigationSuite` |
+| `src/Foundation` | `compose/foundation/foundation` (commonMain + skiko/nonJvm/native/macos actuals; see `docs/clr-notes-foundation.md`) | `DotKtX.AndroidX.Compose.Foundation` |
 | `src/GraphicsShapes` | `graphics/graphics-shapes` | `DotKtX.AndroidX.Graphics.Shapes` |
 | `src/MaterialRipple` | `compose/material/material-ripple` | `DotKtX.AndroidX.Compose.Material.Ripple` |
 | `src/Material3Ripple` | `compose/material3/material3-ripple` | `DotKtX.AndroidX.Compose.Material3.Ripple` |
