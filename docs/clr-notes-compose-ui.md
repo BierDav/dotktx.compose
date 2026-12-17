@@ -1,8 +1,24 @@
 # androidx.compose.ui on the CLR (workstream compose-ui)
 
-`src/Ui` is `compose/ui/ui` from compose-multiplatform-core **v1.13.0**, assembly
-`DotKtX.AndroidX.Compose.Ui`. CI: `.github/workflows/compose-ui-core.yml` (builds `src/Ui`, runs
-`tests/ui-smoke`).
+Modules of this workstream (all from compose-multiplatform-core **v1.13.0**):
+
+| Directory | Upstream | Assembly |
+|---|---|---|
+| `src/Ui` | `compose/ui/ui` | `DotKtX.AndroidX.Compose.Ui` |
+| `src/UiSkiko` | `compose/ui/ui-skiko` (Skia backend of ui-graphics + ui-text: SkiaBackedCanvas, SkiaGraphicsContext, SkikoParagraph, fonts) | `DotKtX.AndroidX.Compose.Ui.Skiko` |
+| `src/RuntimeRetain` | `compose/runtime/runtime-retain` (ui's `LocalRetainedValuesStore`) | `DotKtX.AndroidX.Compose.Runtime.Retain` |
+| `src/UiBackhandler` | `compose/ui/ui-backhandler` (`BackHandler` over navigationevent) | `DotKtX.JetBrains.Compose.Ui.Backhandler` |
+
+UiSkiko and RuntimeRetain were not owned by any workstream but sit on ui's critical path, so this
+workstream took them.
+
+Tests: `tests/ui-smoke` (headless scene: focus + D-pad + Enter, no drawing) and `tests/ui-compile`
+(compiles the ui sources with API stubs for lifecycle / savedstate modules that are not on the branch
+yet; each stub drops out once its `src/<Module>` exists).
+
+CI: `.github/workflows/compose-ui-core.yml` builds RuntimeRetain, UiSkiko, UiBackhandler, ui-compile
+and Ui as separate steps and writes per-step error digests to the **job summary** (readable on the
+public run page without the API, which is often rate-limited with ~25 agents on one account).
 
 ## Source sets
 
@@ -108,6 +124,29 @@ UiGraphics, UiText, Skiko, Lifecycle*, SavedState*, NavigationEvent*. Upstream `
 `androidx.lifecycle` (LocalLifecycleOwner, ViewModelStoreOwner), `savedstate`, and
 `navigationevent` in skikoMain.
 
-## Status and DotKt notes
+### UiSkiko CLR actuals
 
-See the CI runs of `compose-ui-core` and the section at the end of this file, updated as runs finish.
+| File | Replaces | Implementation |
+|---|---|---|
+| `text/Cache.clr.kt` | `Cache.native.kt` | `WeakKeysCache` keys on `System.WeakReference` |
+| `graphics/ImageAsset.clr.kt` | `NativeImageAsset.native.kt` (`memcpy` via cinterop) | little-endian byte packing loop |
+| `text/platform/Font.clr.kt` | `NativeFont.native.kt` | `FontMgr.default` as upstream; `currentPlatform()` from `System.OperatingSystem` (Tizen → `Linux`) |
+| `text/platform/ParagraphLayouter.clr.kt` | same | unchanged (`null` registry) |
+| `graphics/Actuals.skikoExcludingWeb.kt`, `text/CharHelpers.nonJvm.kt` | — | unchanged |
+
+`ClrComposeHost` calls `registerSkikoComposeImplementation()` (idempotent) so Paint/Path/Paragraph
+resolve to Skia; a host that builds scenes itself must call it once.
+
+## Porting notes
+
+- Kotlin/Native-only APIs in copied actuals: `kotlin.native.identityHashCode`, `kotlin.native.ref.WeakReference`,
+  `@ThreadLocal` counters, `kotlin.native.Platform.osFamily`, `kotlinx.cinterop` `usePinned`/`memcpy`.
+  Each was replaced by its `System.*` equivalent (see tables).
+- An `expect class` cannot be actualized by a typealias to an `object` (class-kind mismatch):
+  `NativeClipboard` is a typealias to the class `ClrNativeClipboard`.
+- DotKt globs project-directory `*.kt` into `KotlinCompile` by default, so conditional source files
+  (stubs, fallbacks) need `<KotlinCompile Remove=…/>` first.
+
+## Status
+
+See the latest `compose-ui-core` run's summary.
