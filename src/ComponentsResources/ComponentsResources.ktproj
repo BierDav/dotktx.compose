@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <!-- Upstream skiko actual of currentOrPreview is replaced by clrMain. -->
-    <KotlinCompile Remove="skikoMain/kotlin/org/jetbrains/compose/resources/ResourceReader.skiko.kt" />
+    <KotlinCompile Remove="skikoMain/kotlin/org/jetbrains/compose/resources/ResourceReader.skiko.kt;blockingMain/kotlin/org/jetbrains/compose/resources/ResourceState.blocking.kt" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(DotKtXResourcesWithUi)' != 'true'">
