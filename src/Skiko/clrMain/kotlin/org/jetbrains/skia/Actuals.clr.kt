@@ -4,7 +4,12 @@ import org.jetbrains.skia.impl.Stats
 import org.jetbrains.skia.impl.interopScope
 
 internal actual fun <R> commonSynchronized(lock: Any, block: () -> R) {
-    synchronized(lock) { block() }
+    System.Threading.Monitor.Enter(lock)
+    try {
+        block()
+    } finally {
+        System.Threading.Monitor.Exit(lock)
+    }
 }
 
 actual class Pattern constructor(regex: String) {
