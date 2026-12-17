@@ -73,6 +73,7 @@ jobs:
           [ -f "$font" ] || font=$(fc-list -f '%{file}\n' | grep -i '\.ttf$' | head -1)
           LD_LIBRARY_PATH="$out" dotnet "$out/paragraph.dll" "$font" | tee artifacts/ci/paragraph.actual.txt
           grep -q '^ok$' artifacts/ci/paragraph.actual.txt
+      - name: Summary
         if: ${{ always() }}
         run: |
           bash scripts/ci-module.sh summary
