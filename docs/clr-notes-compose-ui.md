@@ -63,7 +63,6 @@ Everything runs on one UI thread (the Tizen EFL main loop).
 
 ```kotlin
 import androidx.compose.ui.host.ClrComposeHost
-import androidx.compose.ui.graphics.asComposeCanvas      // ui-graphics (skiko)
 
 val host = ClrComposeHost(
     post = { block -> mainLoop.post(block) },   // run block later on the UI thread
@@ -74,7 +73,7 @@ val host = ClrComposeHost(
 host.setContent { App() }
 
 // vsync / timer callback:
-host.render(skiaSurface.canvas.asComposeCanvas(), frameTimeNanos)
+host.render(skiaSurface.canvas, frameTimeNanos)   // org.jetbrains.skia.Canvas overload
 skiaSurface.flushAndSubmit(); eglSwapBuffers(...)
 if (host.needsFrame()) requestVsyncFrame()         // keep animating
 
