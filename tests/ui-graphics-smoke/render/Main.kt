@@ -6,10 +6,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SkikoGraphics
 import androidx.compose.ui.graphics.asComposeCanvas
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.platform.PlatformGraphicsRegistry
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
@@ -27,7 +26,7 @@ fun check(name: String, actual: Int, expected: Color) {
 
 @OptIn(InternalComposeUiApi::class)
 fun main() {
-    PlatformGraphicsRegistry.register(SkikoGraphics)
+    registerSkikoComposeImplementation()
 
     // 1. Skia raster surface, drawn through the Compose Canvas wrapper and a DrawScope.
     val surface = Surface.makeRasterN32Premul(64, 64)
