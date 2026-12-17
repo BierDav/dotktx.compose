@@ -3,7 +3,7 @@ name: compose-ui-core
 on:
   push:
     branches: [clr/compose-ui]
-    paths: ['src/Ui/**', 'src/UiSkiko/**', 'src/RuntimeRetain/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml']
+    paths: ['src/Ui/**', 'src/UiSkiko/**', 'src/RuntimeRetain/**', 'src/UiBackhandler/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml']
   workflow_dispatch:
 concurrency:
   group: compose-ui-core-${{ github.ref }}
@@ -49,7 +49,13 @@ jobs:
           grep -E ": error|e: " build-ui.log | sed -E 's/^.*src\/Ui\///' | sort | uniq -c | sort -rn | head -150 || true
           echo "--- unresolved references by name"
           grep -oE "Unresolved reference '[^']+'" build-ui.log | sort | uniq -c | sort -rn | head -80 || true
+      - name: Build src/UiBackhandler
+        if: always()
+        run: |
+          set -o pipefail
+          dotnet build src/UiBackhandler/UiBackhandler.ktproj --configuration Release 2>&1 | tail -60
       - name: Run tests/ui-smoke
+        if: success()
         run: dotnet run --project tests/ui-smoke/ui-smoke.ktproj --configuration Release
       - uses: actions/upload-artifact@v4
         if: always()
