@@ -15,8 +15,8 @@ on:
       - src/Material3/**
       - tests/material3-smoke/**
       - .github/workflows/compose-material3.yml
-      - Directory.Build.*
-      - global.json
+      # Not Directory.Build.* / global.json: other workstreams push those often, and cancel-in-progress
+      # would keep cancelling queued runs. Use workflow_dispatch after a shared-file change.
   workflow_dispatch:
 
 concurrency:
