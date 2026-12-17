@@ -11,9 +11,7 @@ on:
       - 'src/AnimationCore/**'
       - 'tests/ui-base-smoke/**'
       - '.github/workflows/compose-ui-base.yml'
-      - 'Directory.Build.*'
-      - 'eng/**'
-      - 'global.json'
+      # Not Directory.Build.* / eng / global.json: every workstream edits them, and compose-ui.yml covers those.
   workflow_dispatch:
 
 # No concurrency group: the shared branch gets pushes every minute, and a queued run would keep being replaced.
