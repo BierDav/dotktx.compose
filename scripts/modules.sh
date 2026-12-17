@@ -14,7 +14,7 @@ MODULE_ORDER=(
   LifecycleCommon LifecycleRuntime LifecycleViewModel SavedState LifecycleViewModelSavedState
   LifecycleRuntimeCompose SavedStateCompose
   # runtime-saveable needs savedstate-compose and lifecycle-runtime-compose; ui needs runtime-saveable
-  RuntimeSaveable
+  RuntimeSaveable RuntimeRetain
   NavigationEvent NavigationEventCompose
   # Skia bindings (skiko-kotlin)
   Skiko
