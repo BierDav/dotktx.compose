@@ -28,8 +28,8 @@ internal fun CharSequence.codePointsAt(index: Int) = sequence {
     }
 }
 
-internal val CharSequence.codePointsAsIntArray: IntArray
-    get() = codePoints.toList().toIntArray()
+internal fun CharSequence.codePointsAsIntArray(): IntArray =
+    codePointsAt(0).toList().toIntArray() // CLR: ilemit cannot find get_codePoints (DotKt 0.9.37)
 
 /**
  * Returns the character (Unicode code point) at the specified index.
