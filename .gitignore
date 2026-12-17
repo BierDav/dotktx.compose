@@ -9,3 +9,4 @@ dist/
 
 # Optional reference checkout; never required by build, test, or pack
 upstream/
+local-feed/*.nupkg
