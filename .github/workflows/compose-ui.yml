@@ -79,6 +79,10 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/SavedStateCompose/*proj') != '' }}
         continue-on-error: true
         run: bash scripts/ci-module.sh build SavedStateCompose
+      - name: "Module RuntimeRetain"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/RuntimeRetain/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build RuntimeRetain
       - name: "Module RuntimeSaveable"
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/RuntimeSaveable/*proj') != '' }}
         continue-on-error: true
