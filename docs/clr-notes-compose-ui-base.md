@@ -39,3 +39,14 @@ restores `PathEasing.kt`), and delete `uiBridge/`.
   `compose-ui.yml` loop only runs `tests/*-smoke`, so `compose-ui-base.yml` runs it.
 
 ## DotKt observations
+
+- **Float/Double `toString()` drops `.0` (DotKt 0.9.37).** `3f.toString()` gives `"3"` where Kotlin on
+  every other target gives `"3.0"`, so upstream `Offset(3f, 4f).toString()` prints `Offset(3, 4)` instead of
+  `Offset(3.0, 4.0)` (`toStringAsFixed` ends in `Float.toString()`). Repro: `fun main() = println(3f)`.
+  Likely the stdlib maps `Float.toString()` to CLR `Single.ToString()`; Kotlin semantics need a `.0` suffix
+  for finite whole values. Only string output is affected; math is fine. `tests/ui-base-smoke` prints
+  this as `KNOWN` instead of failing.
+- Locally (macOS arm64, `nix shell nixpkgs#dotnet-sdk_10`, 2026-12-17 14:32), Annotation, RuntimeAnnotation,
+  Collection, UiUtil, UiGeometry, UiUnit and `tests/ui-base-smoke` built and ran: all other checks passed
+  (inline value classes `Offset`/`Size`/`Dp`/`Constraints` across assemblies, packFloats bit tricks, Density
+  sp/dp conversions). CI on the shared branch was queued behind the other workstreams until the deadline.
