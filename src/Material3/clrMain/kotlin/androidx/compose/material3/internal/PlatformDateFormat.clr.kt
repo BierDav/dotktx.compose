@@ -48,22 +48,22 @@ internal class PlatformDateFormat(private val locale: CalendarLocale) {
             val narrow = formatInfo.ShortestDayNames
             return List(DaysInWeek) { i ->
                 val index = (i + 1) % DaysInWeek // Monday first, like the other actuals
-                full[index] to narrow[index]
+                full[index].orEmpty() to narrow[index].orEmpty()
             }
         }
 
     fun formatWithPattern(utcTimeMillis: Long, pattern: String, cache: MutableMap<String, Any>): String =
-        toDateTime(utcTimeMillis).ToString(icuToDotNetPattern(pattern), culture)
+        toDateTime(utcTimeMillis).ToString(icuToDotNetPattern(pattern), culture).orEmpty()
 
     fun formatWithSkeleton(utcTimeMillis: Long, skeleton: String, cache: MutableMap<String, Any>): String {
         val pattern =
             when (skeleton) {
                 DatePickerDefaults.YearAbbrMonthDaySkeleton -> abbreviatedLongDatePattern()
-                DatePickerDefaults.YearMonthWeekdayDaySkeleton -> formatInfo.LongDatePattern
-                DatePickerDefaults.YearMonthSkeleton -> formatInfo.YearMonthPattern
+                DatePickerDefaults.YearMonthWeekdayDaySkeleton -> formatInfo.LongDatePattern.orEmpty()
+                DatePickerDefaults.YearMonthSkeleton -> formatInfo.YearMonthPattern.orEmpty()
                 else -> icuToDotNetPattern(skeleton)
             }
-        return toDateTime(utcTimeMillis).ToString(pattern, culture)
+        return toDateTime(utcTimeMillis).ToString(pattern, culture).orEmpty()
     }
 
     fun parse(
@@ -79,13 +79,13 @@ internal class PlatformDateFormat(private val locale: CalendarLocale) {
             null
         }
 
-    fun getDateInputFormat(): DateInputFormat = datePatternAsInputFormat(formatInfo.ShortDatePattern)
+    fun getDateInputFormat(): DateInputFormat = datePatternAsInputFormat(formatInfo.ShortDatePattern.orEmpty())
 
-    fun is24HourFormat(): Boolean = 'H' in formatInfo.ShortTimePattern
+    fun is24HourFormat(): Boolean = 'H' in formatInfo.ShortTimePattern.orEmpty()
 
     /** The long date pattern without the weekday, with an abbreviated month ("MMM d, yyyy"). */
     private fun abbreviatedLongDatePattern(): String =
-        formatInfo.LongDatePattern
+        formatInfo.LongDatePattern.orEmpty()
             .replace(Regex("d{3,4}[^dMy]*"), "")
             .replace("MMMM", "MMM")
             .trim(' ', ',')
