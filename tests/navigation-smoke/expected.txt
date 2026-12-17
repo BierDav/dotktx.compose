@@ -1,0 +1,8 @@
+plain: back at root=false
+plain: back with handler=true backs=1
+plain: back disabled=false backs=1
+compose: pages=[home, details, player]
+compose: pages=[home, details] exited=false
+compose: pages=[home] exited=false
+compose: pages=[home] exited=true
+OK
