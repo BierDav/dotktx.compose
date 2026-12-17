@@ -24,17 +24,18 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Build window-core (dependency of material3 adaptive)
+        run: tests/resources-smoke/ci-build.sh src/Material3AdaptiveWindowCore/Material3AdaptiveWindowCore.ktproj
       - name: Build components-resources (no-UI stage)
-        run: dotnet build src/ComponentsResources/ComponentsResources.ktproj -c Release --nologo
+        if: always()
+        run: tests/resources-smoke/ci-build.sh src/ComponentsResources/ComponentsResources.ktproj
       - name: Build resources-smoke
-        run: dotnet build tests/resources-smoke/resources-smoke.ktproj -c Release --nologo
+        run: tests/resources-smoke/ci-build.sh tests/resources-smoke/resources-smoke.ktproj
       - name: Run resources-smoke
         run: |
           mkdir -p artifacts/verification
           dotnet run --project tests/resources-smoke/resources-smoke.ktproj -c Release --no-build --no-restore | tee artifacts/verification/resources-smoke.actual.txt
           diff -u tests/resources-smoke/expected.txt artifacts/verification/resources-smoke.actual.txt
-      - name: Build window-core (dependency of material3 adaptive)
-        run: dotnet build src/Material3AdaptiveWindowCore/Material3AdaptiveWindowCore.ktproj -c Release --nologo
       - name: Pack components-resources
         run: dotnet pack src/ComponentsResources/ComponentsResources.ktproj -c Release --nologo --no-build
       - uses: actions/upload-artifact@v4
@@ -62,7 +63,7 @@ jobs:
           for p in Material3Adaptive Material3AdaptiveLayout Material3AdaptiveNavigation Material3NavigationSuite; do
             [ -f src/$p/$p.ktproj ] || continue
             echo "::group::$p"
-            dotnet build src/$p/$p.ktproj -c Release --nologo || { echo "::warning::$p does not build yet"; rc=1; }
+            tests/resources-smoke/ci-build.sh src/$p/$p.ktproj || { echo "::warning::$p does not build yet"; rc=1; }
             echo "::endgroup::"
           done
           exit $rc
