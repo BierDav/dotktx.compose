@@ -1,0 +1,15 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Backend-independent Material 3 smoke: color schemes, typography/shapes defaults, icon vectors from
+       material-icons-core/-extended, graphics-shapes polygon math. Rendering needs the Skia-backed ui host. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.material3.ExperimentalMaterial3Api</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/Material3/Material3.ktproj" />
+    <ProjectReference Include="../../src/MaterialIconsCore/MaterialIconsCore.ktproj" />
+    <ProjectReference Include="../../src/MaterialIconsExtended/MaterialIconsExtended.ktproj" />
+    <ProjectReference Include="../../src/GraphicsShapes/GraphicsShapes.ktproj" />
+  </ItemGroup>
+</Project>

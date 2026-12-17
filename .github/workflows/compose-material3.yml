@@ -1,0 +1,97 @@
+name: compose-material3
+
+# Builds the Material 3 CLR ports (src/GraphicsShapes, MaterialRipple, Material3Ripple, MaterialIconsCore,
+# MaterialIconsExtended, Material3) and runs tests/material3-smoke. Each module is its own continue-on-error
+# step (dependencies build through ProjectReference), so the summary shows which modules compile while the
+# ui/foundation ports they depend on are still landing.
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths:
+      - src/GraphicsShapes/**
+      - src/MaterialRipple/**
+      - src/Material3Ripple/**
+      - src/MaterialIcons*/**
+      - src/Material3/**
+      - tests/material3-smoke/**
+      - .github/workflows/compose-material3.yml
+      - Directory.Build.*
+      - global.json
+  workflow_dispatch:
+
+concurrency:
+  group: compose-material3-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Report dependency projects on the branch
+        run: |
+          for p in Runtime RuntimeSaveable UiUtil UiGeometry UiUnit AnimationCore UiGraphics UiText UiBackhandler Ui Animation FoundationLayout Foundation; do
+            if ls src/$p/*.ktproj >/dev/null 2>&1; then echo "found src/$p"; else echo "::warning::src/$p is not on the branch yet"; fi
+          done
+      - name: Module GraphicsShapes
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build GraphicsShapes
+      - name: Module MaterialRipple
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build MaterialRipple
+      - name: Module Material3Ripple
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3Ripple
+      - name: Module MaterialIconsCore
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build MaterialIconsCore
+      - name: Module MaterialIconsExtended
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build MaterialIconsExtended
+      - name: Module Material3
+        id: material3
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3
+      - name: tests/material3-smoke
+        if: ${{ !cancelled() && steps.material3.outcome == 'success' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh smoke material3-smoke
+      - name: Kotlin diagnostics summary
+        if: always()
+        run: |
+          for f in artifacts/ci/build-*.log; do
+            [ -f "$f" ] || continue
+            echo "== $f"; grep -E "^e: |error [A-Z]+[0-9]*:" "$f" | sed -E 's/^.*(e: |error )/\1/' | sort | uniq -c | sort -rn | head -60 || true
+          done
+      - name: Summary
+        if: always()
+        run: bash scripts/ci-module.sh summary
+      - name: Fail when a module failed
+        if: always()
+        run: |
+          if grep -vP '\tok\t' artifacts/ci/results.tsv; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-material3-logs
+          path: artifacts/ci/
+          if-no-files-found: ignore

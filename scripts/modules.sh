@@ -22,7 +22,7 @@ MODULE_ORDER=(
   UiUtil UiGeometry UiUnit AnimationCore UiGraphics UiText UiSkiko UiBackhandler Ui
   LifecycleViewModelCompose
   # foundation / material (compose-foundation*, compose-material3)
-  FoundationLayout Animation Foundation MaterialRipple MaterialIconsCore Material3
+  GraphicsShapes FoundationLayout Animation Foundation MaterialRipple Material3Ripple MaterialIconsCore MaterialIconsExtended Material3
   Navigation3Runtime Navigation3Ui Material3AdaptiveWindowCore Material3AdaptiveCore Material3Adaptive Material3AdaptiveLayout
   Material3AdaptiveNavigation Material3AdaptiveNavigation3 Material3NavigationSuite
   ComponentsResources
