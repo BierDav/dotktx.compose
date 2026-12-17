@@ -1,7 +1,7 @@
 # DotKtX Compose (experimental)
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
-Sources come from `JetBrains/compose-multiplatform-core` tag **v1.11.1** (`73ac8497`), built with
+Sources come from `JetBrains/compose-multiplatform-core` tag **v1.13.0** (`81dc2711`, the version Quay uses), built with
 `DotKt.Sdk.Mpp` **0.9.37**. The stock Kotlin Compose compiler plugin
 (`kotlin-compose-compiler-plugin-embeddable` **2.4.21**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
@@ -73,16 +73,39 @@ Update it whenever a component, its version, or its bundling changes.
 
 `commonMain` sources match upstream unchanged.
 
+## Branch `clr/compose-ui`: more modules
+
+On `clr/compose-ui`, workstreams port further androidx and Compose modules from compose-multiplatform-core
+**v1.13.0**: skiko, ui, foundation, material3, lifecycle and navigation. They follow the same pattern:
+`commonMain` unchanged, `clrMain` actuals. Each module lives in `src/<Module>/<Module>.ktproj`.
+
+- `scripts/modules.sh` declares the build order (`MODULE_ORDER`). Add a new module after everything it
+  references. Listed modules that are not present are skipped. Present modules that are not listed build
+  last, with a warning in CI.
+- Each module sets `<Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>` and adds
+  its `DotKtX<Module>Name` to `Directory.Build.props`.
+- `.github/workflows/compose-ui.yml` builds the runtime, which must pass, and runs `tests/compose-smoke`.
+  It then builds every other module as its own `continue-on-error` step and runs the other
+  `tests/*-smoke` tests. The job summary lists which modules compile, with their first errors.
+- The packages of the modules that built go to the rolling prerelease
+  [`ci-clr-compose-ui`](../../releases/tag/ci-clr-compose-ui), with versions
+  `$(DotKtXComposeVersionPrefix)-bierdav.<run number>`. To consume them:
+  `gh release download ci-clr-compose-ui -R BierDav/dotktx.compose -p 'DotKtX.*.nupkg' -D feed`,
+  then add `feed` as a local NuGet source.
+
 ## Build and verify
 
 Requires .NET SDK 10 or 11, Java 21+ on `PATH`, and network access to Maven Central
 for the first build.
 
 ```bash
-bash scripts/build.sh                 # the four libraries
+bash scripts/build.sh                 # every module in src/, in scripts/modules.sh order
+bash scripts/build.sh --list          # the present modules, in build order
+bash scripts/build.sh --keep-going    # build all; list the failing modules at the end
+bash scripts/build.sh Runtime         # one module, with its project references
 bash scripts/verify.sh --build-only   # + single-assembly compose-smoke
 bash scripts/verify.sh                # + run
-bash scripts/pack.sh                  # rebuild and pack all five packages into artifacts/packages
+bash scripts/pack.sh                  # rebuild and pack every module into artifacts/packages
 bash scripts/verify-packages.sh       # compose-smoke against the packages, from a fresh package cache
 ```
 
