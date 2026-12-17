@@ -15,6 +15,10 @@
     <DotKtXRuntimeAnnotationName>DotKtX.AndroidX.Compose.Runtime.Annotation</DotKtXRuntimeAnnotationName>
     <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
     <!-- Other modules on clr/compose-ui: add DotKtX<Module>Name here, one line each, in scripts/modules.sh order. -->
+    <DotKtXUiUtilName>DotKtX.AndroidX.Compose.Ui.Util</DotKtXUiUtilName>
+    <DotKtXUiGeometryName>DotKtX.AndroidX.Compose.Ui.Geometry</DotKtXUiGeometryName>
+    <DotKtXUiUnitName>DotKtX.AndroidX.Compose.Ui.Unit</DotKtXUiUnitName>
+    <DotKtXAnimationCoreName>DotKtX.AndroidX.Compose.Animation.Core</DotKtXAnimationCoreName>
 
     <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=bierdav.<run number>
          (rolling prerelease ci-clr-compose-ui); local builds have no suffix. -->

@@ -1,0 +1,26 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXUiUtilName)</AssemblyName>
+    <PackageId>$(DotKtXUiUtilName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.ui.util (compose-multiplatform-core 1.13.0) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
