@@ -1,0 +1,177 @@
+name: arm32
+
+# Validates the DotKt + Compose runtime stack on 32-bit ARM Linux (Samsung Tizen TVs are armv7l)
+# and compares a recomposition benchmark across x64, arm64 (native) and arm32 (qemu).
+# The IL is built once on x64; the framework-dependent output is copied to every runtime.
+
+on:
+  push:
+    branches: [clr/arm32-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build libraries and compose-smoke (upstream scripts)
+        run: |
+          set -o pipefail
+          mkdir -p results
+          bash scripts/verify.sh --build-only 2>&1 | tee results/build.log
+      - name: Build compose-bench
+        run: |
+          set -o pipefail
+          dotnet build tests/compose-bench/compose-bench.ktproj --configuration Release --nologo 2>&1 | tee results/bench-build.log
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-build
+          path: results/
+      - name: Collect outputs
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for p in compose-smoke compose-bench; do
+            dll=$(find artifacts/bin/$p -name "$p.dll" -path '*Release*' | head -n1)
+            echo "$p -> $dll"
+            cp -r "$(dirname "$dll")" "out/$p"
+          done
+          cp tests/compose-smoke/expected.txt out/compose-smoke.expected.txt
+          ls -la out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compose-il
+          path: out/
+
+  x64:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: compose-il
+          path: out
+      - name: Run smoke + bench (x64 native, .NET 10)
+        run: |
+          mkdir -p results
+          bash .github/run-on-target.sh out x64-net10 | tee results/x64-net10.md
+      - if: always()
+        run: cat results/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-x64-net10
+          path: results/
+
+  arm64:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: compose-il
+          path: out
+      - name: Run smoke + bench (arm64 native, .NET 10)
+        run: |
+          mkdir -p results
+          bash .github/run-on-target.sh out arm64-net10 | tee results/arm64-net10.md
+      - if: always()
+        run: cat results/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-arm64-net10
+          path: results/
+
+  docker:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # .NET 8 is what Tizen 9 ships; DotKt targets net10.0, so this is an experiment.
+    continue-on-error: ${{ matrix.runtime == '8.0' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux/arm/v7, runtime: '10.0', label: arm32-qemu-net10 }
+          - { platform: linux/arm/v7, runtime: '8.0',  label: arm32-qemu-net8 }
+          - { platform: linux/amd64,  runtime: '8.0',  label: x64-docker-net8 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
+      - uses: actions/download-artifact@v4
+        with:
+          name: compose-il
+          path: out
+      - name: Run smoke + bench (${{ matrix.label }})
+        run: |
+          set -o pipefail
+          mkdir -p results
+          cp .github/run-on-target.sh out/
+          docker run --rm --platform ${{ matrix.platform }} -v "$PWD/out:/work" -w /work \
+            -e FORCE_RUNTIME=${{ matrix.runtime }} \
+            mcr.microsoft.com/dotnet/runtime:${{ matrix.runtime }} \
+            bash /work/run-on-target.sh /work ${{ matrix.label }} | tee results/${{ matrix.label }}.md
+      - if: always()
+        run: cat results/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.label }}
+          path: results/
+
+  # Publish all results to the branch clr/arm32-results so they can be read with plain git (the
+  # GitHub API is heavily rate-limited for the agents sharing this account).
+  report:
+    needs: [build, x64, arm64, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: results
+        continue-on-error: true
+      - name: Push results branch
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          {
+            echo "# arm32 run ${{ github.run_id }} (${{ github.sha }})"
+            echo "build=${{ needs.build.result }} x64=${{ needs.x64.result }} arm64=${{ needs.arm64.result }} docker=${{ needs.docker.result }}"
+          } > results/README.md
+          cp -r results /tmp/results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan clr/arm32-results
+          git rm -rfq .
+          cp -r /tmp/results/. .
+          git add -A
+          git commit -qm "arm32 results for run ${{ github.run_id }}"
+          git push -f origin HEAD:clr/arm32-results

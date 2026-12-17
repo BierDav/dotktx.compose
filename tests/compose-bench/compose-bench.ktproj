@@ -1,0 +1,20 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Recomposition benchmark; single-assembly build like compose-smoke. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+    <_RuntimeSrc>../../src/Runtime/</_RuntimeSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(_RuntimeSrc)commonMain/kotlin/**/*.kt;$(_RuntimeSrc)clrMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(_RuntimeSrc)commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../../src/RuntimeAnnotation/RuntimeAnnotation.ktproj" />
+    <ProjectReference Include="../../src/Collection/Collection.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
