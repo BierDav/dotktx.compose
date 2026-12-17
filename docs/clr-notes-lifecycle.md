@@ -77,5 +77,8 @@ runs immediately on the main thread, resumes after `yield()` through the host's 
   beyond the `clrMain` actuals above. No DotKt compiler bug hit so far.
 - The first smoke project (`DotKt.Sdk.Mpp` without `KotlinCompile`/`DotKtCommon` items) failed to build; switched to
   plain `DotKt.Sdk` with `<KotlinCompile Include="Main.kt" />` like `tests/navigation-smoke`. Not yet verified.
+- Run https://github.com/BierDav/dotktx.compose/actions/runs/50065724634 (`wip/androidx-lifecycle`, ddee84a): the three
+  libraries build again, but **`lifecycle-smoke` still fails to build** and **`LifecycleRuntimeCompose` fails to build**.
+  The cause is unknown: the job logs were unreadable (API rate limit). Read those two job logs first.
 - GitHub's Actions API was rate-limited (secondary limit shared by all agents), so job logs could not be read;
   the public run page still shows per-step status.
