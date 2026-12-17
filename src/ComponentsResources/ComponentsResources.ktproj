@@ -1,0 +1,50 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- org.jetbrains.compose.components:components-resources 1.13.0 (JetBrains/compose-multiplatform,
+       components/resources/library). Two stages:
+       - DotKtXResourcesWithUi=false (default until compose.ui/foundation exist on the CLR): commonMain without
+         the five files that need compose.ui graphics/text, plus noUiShims/ (DrawableResource/FontResource and
+         minimal stand-ins for Locale, Density, LocalDensity, isSystemInDarkTheme). Strings, plurals, string
+         arrays, raw bytes, qualifiers and the resource reader work.
+       - DotKtXResourcesWithUi=true: full commonMain + skikoMain (painterResource, Font, SVG), referencing the
+         UI/Foundation/Skiko projects of the other workstreams. Not buildable yet. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXComponentsResourcesName)</AssemblyName>
+    <PackageId>$(DotKtXComponentsResourcesName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>JetBrains</Authors>
+    <Description>CLR port of org.jetbrains.compose.components:components-resources 1.13.0 for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtXResourcesWithUi Condition="'$(DotKtXResourcesWithUi)' == ''">false</DotKtXResourcesWithUi>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=org.jetbrains.compose.resources.InternalResourceApi -opt-in=org.jetbrains.compose.resources.ExperimentalResourceApi</DotKtKotcOptions>
+    <_ResUiFiles>commonMain/kotlin/org/jetbrains/compose/resources/FontResources.kt;commonMain/kotlin/org/jetbrains/compose/resources/ImageDecoders.kt;commonMain/kotlin/org/jetbrains/compose/resources/ImageResources.kt;commonMain/kotlin/org/jetbrains/compose/resources/vector/ValueParsers.kt;commonMain/kotlin/org/jetbrains/compose/resources/vector/XmlVectorParser.kt;blockingMain/kotlin/org/jetbrains/compose/resources/ImageResources.blocking.kt</_ResUiFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Upstream skiko actual of currentOrPreview is replaced by clrMain. -->
+    <KotlinCompile Remove="skikoMain/kotlin/org/jetbrains/compose/resources/ResourceReader.skiko.kt;blockingMain/kotlin/org/jetbrains/compose/resources/ResourceState.blocking.kt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DotKtXResourcesWithUi)' != 'true'">
+    <KotlinCompile Remove="$(_ResUiFiles);skikoMain/**/*.kt;clrUiMain/**/*.kt" />
+    <!-- The shims are pure Kotlin and must be in the common fragment: common ResourceEnvironment.kt uses them. -->
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt;noUiShims/kotlin/**/*.kt" Exclude="$(_ResUiFiles)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DotKtXResourcesWithUi)' == 'true'">
+    <KotlinCompile Remove="noUiShims/**/*.kt;noUiShimsClr/**/*.kt" />
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt;skikoMain/kotlin/**/*.kt" Exclude="skikoMain/kotlin/org/jetbrains/compose/resources/ResourceReader.skiko.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- TODO(compose-ui workstreams): reference src/Ui, src/Foundation, src/Skiko once they exist. -->
+</Project>

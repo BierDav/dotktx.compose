@@ -1,0 +1,13 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=org.jetbrains.skiko.InternalSkikoApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Skiko/Skiko.ktproj" />
+  </ItemGroup>
+  <!-- CI drops libskiko.so / libskiko.dylib next to the test (from BierDav/skiko release ci-clr-native-desktop). -->
+  <ItemGroup>
+    <None Include="native/*" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

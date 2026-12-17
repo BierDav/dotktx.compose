@@ -1,0 +1,71 @@
+name: compose-ui-base
+# Workstream compose-ui-base: builds src/UiUtil, UiGeometry, UiUnit, AnimationCore (cmp v1.13.0) and runs
+# tests/ui-base-smoke. The branch-wide compose-ui.yml builds and publishes them too; this is the fast loop.
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths:
+      - 'src/UiUtil/**'
+      - 'src/UiGeometry/**'
+      - 'src/UiUnit/**'
+      - 'src/AnimationCore/**'
+      - 'tests/ui-base-smoke/**'
+      - '.github/workflows/compose-ui-base.yml'
+      # Not Directory.Build.* / eng / global.json: every workstream edits them, and compose-ui.yml covers those.
+  workflow_dispatch:
+
+# No concurrency group: the shared branch gets pushes every minute, and a queued run would keep being replaced.
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: ui-util, ui-geometry, ui-unit
+        id: base
+        run: |
+          set -e
+          for m in UiUtil UiGeometry UiUnit; do bash scripts/ci-module.sh build "$m"; done
+      - name: animation-core
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && hashFiles('src/AnimationCore/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build AnimationCore
+      - name: tests/ui-base-smoke
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: bash scripts/ci-module.sh smoke ui-base-smoke
+      - name: tests/ui-base-smoke/animation
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && hashFiles('src/AnimationCore/*proj') != '' }}
+        run: |
+          set -o pipefail
+          p=tests/ui-base-smoke/animation/animation-smoke.ktproj
+          dotnet build "$p" --configuration Release --nologo 2>&1 | tee artifacts/ci/build-animation-smoke.log
+          dotnet run --project "$p" --configuration Release --no-build --no-restore | tee artifacts/ci/animation-smoke.txt
+          grep -q '^ALL OK$' artifacts/ci/animation-smoke.txt
+      - name: Summary
+        if: ${{ always() }}
+        run: bash scripts/ci-module.sh summary
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ui-base-logs
+          path: artifacts/ci/
+          if-no-files-found: ignore

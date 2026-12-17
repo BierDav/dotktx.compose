@@ -1,0 +1,93 @@
+name: compose-ui-text
+# Workstream compose-ui-text: builds src/UiText (androidx.compose.ui:ui-text, cmp v1.13.0) with the modules it
+# references and runs tests/ui-text-smoke. The branch-wide compose-ui.yml builds and publishes it too.
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths:
+      - 'src/UiText/**'
+      - 'tests/ui-text-smoke/**'
+      - 'src/UiSkiko/**'
+      - '.github/workflows/compose-ui-text.yml'
+      - 'global.json'
+  workflow_dispatch:
+
+# Many workstreams push to this branch; one run per commit so unrelated pushes don't cancel ours.
+concurrency:
+  group: compose-ui-text-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Dependencies present on the branch
+        run: |
+          for p in RuntimeSaveable Skiko UiUtil UiGeometry UiUnit UiGraphics; do
+            if [ -d "src/$p" ]; then echo "found src/$p"; else echo "::warning::src/$p is not on the branch yet"; fi
+          done
+      - name: ui-text (builds referenced modules)
+        id: text
+        run: |
+          # Errors also go out as an annotation: they are readable on the public run page without the API.
+          if ! bash scripts/ci-module.sh build UiText; then
+            log=artifacts/ci/build-UiText.log
+            msg=$(grep -E ': error |^e: |error [A-Z]+[0-9]+' "$log" | sed -E 's/ \[[^]]*\]$//; s#^[^ ]*/src/##' | sort | uniq -c | sort -rn | head -n 70 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=UiText build errors::${msg:-no error lines matched; see artifact}"
+            exit 1
+          fi
+      - name: tests/ui-text-smoke
+        if: ${{ !cancelled() && steps.text.outcome == 'success' }}
+        run: bash scripts/ci-module.sh smoke ui-text-smoke
+      - name: tests/ui-text-smoke/paragraph (Skia layout, font from bytes)
+        if: ${{ !cancelled() && steps.text.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          dotnet build tests/ui-text-smoke/paragraph/paragraph.ktproj -c Release 2>&1 | tee artifacts/ci/build-paragraph.log
+          out=artifacts/bin/paragraph/Release/net10.0
+          mkdir -p artifacts/native
+          for tag in ci-clr-compose-ui ci-clr-dotkt ci-main; do
+            gh release download "$tag" -R BierDav/skiko -D artifacts/native -p '*linux*x64*' --clobber 2>/dev/null && break || true
+          done
+          find artifacts/native -name '*.zip' -exec unzip -o -q {} -d artifacts/native \; || true
+          find artifacts/native -name '*.tar*' -exec tar -xf {} -C artifacts/native \; || true
+          so=$(find artifacts/native "$out" -name 'libskiko*.so' | head -1)
+          if [ -z "$so" ]; then echo "::warning::no libskiko.so on BierDav/skiko releases yet; paragraph smoke compiled but not run"; exit 0; fi
+          cp "$so" "$out/libskiko.so"
+          font=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          [ -f "$font" ] || font=$(fc-list -f '%{file}\n' | grep -i '\.ttf$' | head -1)
+          LD_LIBRARY_PATH="$out" dotnet "$out/paragraph.dll" "$font" | tee artifacts/ci/paragraph.actual.txt
+          grep -q '^ok$' artifacts/ci/paragraph.actual.txt
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          bash scripts/ci-module.sh summary
+          [ -f artifacts/ci/errors.md ] && cat artifacts/ci/errors.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ui-text-logs
+          path: artifacts/ci/
+          if-no-files-found: ignore

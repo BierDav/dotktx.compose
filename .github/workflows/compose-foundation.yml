@@ -1,0 +1,56 @@
+name: compose-foundation
+# Workstream compose-foundation: builds src/Foundation (androidx.compose.foundation, cmp v1.13.0) with the
+# sibling modules it references, then runs tests/foundation-smoke.
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths: ['src/Foundation/**', 'tests/foundation-smoke/**', '.github/workflows/compose-foundation.yml', 'Directory.Build.*', 'eng/**', 'global.json']
+  workflow_dispatch:
+concurrency:
+  group: compose-foundation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Modules present on the branch
+        run: |
+          ls src
+          for m in RuntimeSaveable UiUtil UiGeometry UiUnit UiGraphics UiText Ui AnimationCore Animation FoundationLayout GraphicsShapes; do
+            ls src/$m/*.ktproj >/dev/null 2>&1 && echo "present: $m" || echo "::warning::Foundation dependency missing: $m"
+          done
+      - name: Build src/Foundation (and its references)
+        run: |
+          set -o pipefail
+          dotnet build src/Foundation/Foundation.ktproj --configuration Release --nologo 2>&1 | tee build-foundation.log
+      - name: Error summary
+        if: failure()
+        run: |
+          grep -E ": error |^e: |error [A-Z]+[0-9]+" build-foundation.log | sed -E 's/^.*src\///' | sort | uniq -c | sort -rn | head -200 || true
+      - name: tests/foundation-smoke
+        run: |
+          set -o pipefail
+          dotnet build tests/foundation-smoke/foundation-smoke.ktproj --configuration Release --nologo 2>&1 | tee build-smoke.log
+          dotnet run --project tests/foundation-smoke/foundation-smoke.ktproj --configuration Release --no-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundation-logs
+          path: '*.log'
+          if-no-files-found: ignore

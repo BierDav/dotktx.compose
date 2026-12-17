@@ -1,0 +1,24 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Draws through the Compose Canvas / DrawScope API into a Skia raster surface and checks pixels.
+       Consumes the built modules: UiGraphics (this workstream), UiSkiko (Skia backend), Skiko (org.jetbrains.skia).
+       Running needs libskiko.so on the loader path. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <_Repo>$(MSBuildThisFileDirectory)../../../</_Repo>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_Repo)src/Annotation/Annotation.ktproj" />
+    <ProjectReference Include="$(_Repo)src/Collection/Collection.ktproj" />
+    <ProjectReference Include="$(_Repo)src/Runtime/Runtime.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiUtil/UiUtil.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiGeometry/UiGeometry.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiUnit/UiUnit.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiGraphics/UiGraphics.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiText/UiText.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiSkiko/UiSkiko.ktproj" />
+    <ProjectReference Include="$(_Repo)src/Skiko/Skiko.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,69 @@
+name: compose-adaptive-resources
+
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths:
+      - 'src/ComponentsResources/**'
+      - 'src/Material3Adaptive*/**'
+      - 'src/Material3NavigationSuite/**'
+      - 'tests/resources-smoke/**'
+      - '.github/workflows/compose-adaptive-resources.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: compose-adaptive-resources-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build window-core (dependency of material3 adaptive)
+        run: tests/resources-smoke/ci-build.sh src/Material3AdaptiveWindowCore/Material3AdaptiveWindowCore.ktproj
+      - name: Build components-resources (no-UI stage)
+        if: always()
+        run: tests/resources-smoke/ci-build.sh src/ComponentsResources/ComponentsResources.ktproj
+      - name: Build resources-smoke
+        run: tests/resources-smoke/ci-build.sh tests/resources-smoke/resources-smoke.ktproj
+      - name: Run resources-smoke
+        run: |
+          mkdir -p artifacts/verification
+          dotnet run --project tests/resources-smoke/resources-smoke.ktproj -c Release --no-build --no-restore | tee artifacts/verification/resources-smoke.actual.txt
+          diff -u tests/resources-smoke/expected.txt artifacts/verification/resources-smoke.actual.txt
+      - name: Pack components-resources
+        run: dotnet pack src/ComponentsResources/ComponentsResources.ktproj -c Release --nologo --no-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-adaptive-resources
+          path: |
+            artifacts/verification/
+            artifacts/packages/*.nupkg
+          if-no-files-found: ignore
+
+  adaptive:
+    # Material3 adaptive / navigation-suite need ui, foundation and material3 from other workstreams.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Try adaptive modules
+        run: |
+          rc=0
+          for p in Material3Adaptive Material3AdaptiveLayout Material3AdaptiveNavigation Material3NavigationSuite; do
+            [ -f src/$p/$p.ktproj ] || continue
+            echo "::group::$p"
+            tests/resources-smoke/ci-build.sh src/$p/$p.ktproj || { echo "::warning::$p does not build yet"; rc=1; }
+            echo "::endgroup::"
+          done
+          exit $rc

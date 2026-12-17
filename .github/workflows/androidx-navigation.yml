@@ -1,0 +1,52 @@
+name: androidx-navigation
+
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths:
+      - 'src/NavigationEvent*/**'
+      - 'src/Navigation3*/**'
+      - 'src/LifecycleViewModelNavigation3/**'
+      - 'tests/navigation-smoke/**'
+      - '.github/workflows/androidx-navigation.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: androidx-navigation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  navigationevent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build navigationevent
+        run: dotnet build src/NavigationEvent/NavigationEvent.ktproj -c Release --nologo
+      - name: Build navigationevent-compose
+        run: dotnet build src/NavigationEventCompose/NavigationEventCompose.ktproj -c Release --nologo
+      - name: Build navigation-smoke
+        run: dotnet build tests/navigation-smoke/navigation-smoke.ktproj -c Release --nologo
+      - name: Run navigation-smoke
+        run: |
+          mkdir -p artifacts/verification
+          dotnet run --project tests/navigation-smoke/navigation-smoke.ktproj -c Release --no-build --no-restore | tee artifacts/verification/navigation-smoke.actual.txt
+          diff -u tests/navigation-smoke/expected.txt artifacts/verification/navigation-smoke.actual.txt
+      - name: Try navigation3 / lifecycle-viewmodel-navigation3 (depends on other workstreams)
+        continue-on-error: true
+        run: |
+          for p in Navigation3Runtime Navigation3Ui LifecycleViewModelNavigation3; do
+            echo "::group::$p"
+            dotnet build src/$p/$p.ktproj -c Release --nologo || echo "::warning::$p does not build yet"
+            echo "::endgroup::"
+          done

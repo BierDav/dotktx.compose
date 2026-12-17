@@ -1,0 +1,8 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Compile check of ui-graphics (all of upstream's commonMain + nonAndroid/nonJvm/skiko actuals) against a
+       stub org.jetbrains.skia. Runs without src/Skiko. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <Import Project="../Sources.props" />
+</Project>

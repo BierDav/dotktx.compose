@@ -1,0 +1,50 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXAnimationCoreName)</AssemblyName>
+    <PackageId>$(DotKtXAnimationCoreName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.animation.core (compose-multiplatform-core 1.13.0) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+    <!-- Upstream animation-core depends on compose ui (MotionDurationScale, InfiniteAnimationPolicy) and ui-graphics
+         (Bezier math, Path for PathEasing). Until src/Ui and src/UiGraphics build, it compiles internal copies of
+         those few declarations from uiBridge/ and leaves out PathEasing.kt. Set to false to use the real modules. -->
+    <AnimationCoreUiBridge Condition="'$(AnimationCoreUiBridge)' == ''">true</AnimationCoreUiBridge>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AnimationCoreUiBridge)' == 'true'">
+    <!-- Common, not CLR-only: commonMain code can only see declarations from common sources. -->
+    <DotKtCommon Include="uiBridge/kotlin/**/*.kt" />
+    <KotlinCompile Remove="commonMain/kotlin/androidx/compose/animation/core/PathEasing.kt" />
+    <DotKtCommon Remove="commonMain/kotlin/androidx/compose/animation/core/PathEasing.kt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AnimationCoreUiBridge)' != 'true'">
+    <KotlinCompile Remove="uiBridge/**/*.kt" />
+    <ProjectReference Include="../UiGraphics/UiGraphics.ktproj" />
+    <ProjectReference Include="../Ui/Ui.ktproj" />
+  </ItemGroup>
+
+  <!-- animation-core declares @Composable functions (animate*AsState, Transition, InfiniteTransition). -->
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../RuntimeAnnotation/RuntimeAnnotation.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../Compiler/Compiler.proj" />
+    <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
+    <ProjectReference Include="../UiUnit/UiUnit.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

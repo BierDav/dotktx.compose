@@ -1,0 +1,34 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>DotKtX.AndroidX.SavedState</AssemblyName>
+    <PackageId>DotKtX.AndroidX.SavedState</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+savedstate-1.13.0</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.savedstate:savedstate (compose-multiplatform-core 1.13.0) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+    <DotKtXSerializationVersion Condition="'$(DotKtXSerializationVersion)' == ''">1.13.0-bierdav.4</DotKtXSerializationVersion>
+    <DotKtXSerializationCompilerVersion Condition="'$(DotKtXSerializationCompilerVersion)' == ''">2.4.21-bierdav.4</DotKtXSerializationCompilerVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <!-- From BierDav/kotlinx.serialization release ci-clr-dotkt; see docs/clr-notes-savedstate.md. -->
+    <PackageReference Include="DotKtX.Kotlinx.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
+    <PackageReference Include="DotKtX.Kotlinx.Serialization.Compiler" Version="$(DotKtXSerializationCompilerVersion)" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
