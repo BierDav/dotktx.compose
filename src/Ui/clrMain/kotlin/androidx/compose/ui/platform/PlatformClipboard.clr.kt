@@ -20,38 +20,38 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.text.AnnotatedString
 
 /**
- * TVs have no system clipboard, so the CLR clipboard keeps text in process ([ClrPlatform.clipboardText]).
+ * TVs have no system clipboard, so the CLR clipboard keeps text in process ([ClrPlatform.clipboard.text]).
  */
-actual typealias NativeClipboard = ClrPlatform
+actual typealias NativeClipboard = ClrNativeClipboard
 
 @Suppress("DEPRECATION")
 private class ClrPlatformClipboardManager : ClipboardManager {
-    override fun getText(): AnnotatedString? = ClrPlatform.clipboardText?.let { AnnotatedString(it) }
+    override fun getText(): AnnotatedString? = ClrPlatform.clipboard.text?.let { AnnotatedString(it) }
 
     override fun setText(annotatedString: AnnotatedString) {
-        ClrPlatform.clipboardText = annotatedString.text
+        ClrPlatform.clipboard.text = annotatedString.text
     }
 
-    override fun hasText(): Boolean = !ClrPlatform.clipboardText.isNullOrEmpty()
+    override fun hasText(): Boolean = !ClrPlatform.clipboard.text.isNullOrEmpty()
 
-    override fun getClip(): ClipEntry? = ClrPlatform.clipboardText?.let { ClipEntry.withPlainText(it) }
+    override fun getClip(): ClipEntry? = ClrPlatform.clipboard.text?.let { ClipEntry.withPlainText(it) }
 
     @Suppress("GetterSetterNames")
     override fun setClip(clipEntry: ClipEntry?) {
-        ClrPlatform.clipboardText = clipEntry?.plainText
+        ClrPlatform.clipboard.text = clipEntry?.plainText
     }
 }
 
 internal class ClrPlatformClipboard : Clipboard {
     override suspend fun getClipEntry(): ClipEntry? =
-        ClrPlatform.clipboardText?.takeIf { it.isNotEmpty() }?.let { ClipEntry.withPlainText(it) }
+        ClrPlatform.clipboard.text?.takeIf { it.isNotEmpty() }?.let { ClipEntry.withPlainText(it) }
 
     override suspend fun setClipEntry(clipEntry: ClipEntry?) {
-        ClrPlatform.clipboardText = clipEntry?.plainText
+        ClrPlatform.clipboard.text = clipEntry?.plainText
     }
 
     override val nativeClipboard: NativeClipboard
-        get() = ClrPlatform
+        get() = ClrPlatform.clipboard
 }
 
 @Suppress("DEPRECATION")

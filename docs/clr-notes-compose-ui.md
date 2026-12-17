@@ -29,7 +29,7 @@ a platform set. The CLR plays the role of that platform set. `commonMain` and `s
 | `focus/Focusability.clr.kt` | `systemDefinedCanFocus = true` (like web/macOS) |
 | `input/pointer/util/PlatformVelocityTracker.clr.kt` | `Lsq2VelocityTracker` (like macOS) |
 | `input/pointer/PointerIcon.clr.kt` | `ClrCursor(name)` placeholders; TVs have no cursor |
-| `platform/PlatformClipboard.clr.kt` | in-process text clipboard (`ClrPlatform.clipboardText`), `NativeClipboard = ClrPlatform` |
+| `platform/PlatformClipboard.clr.kt` | in-process text clipboard (`ClrPlatform.clipboard`), `NativeClipboard = ClrNativeClipboard` |
 | `platform/PlatformUriHandler.clr.kt` | delegates to `ClrPlatform.uriOpener` (host installs it; throws otherwise) |
 | `draganddrop/DragAndDrop.clr.kt`, `viewinterop/InteropView.clr.kt` | macOS stubs (`InteropView = Any`) |
 | `host/ClrComposeHost.clr.kt` | the host-facing wrapper below |
