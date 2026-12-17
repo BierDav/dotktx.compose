@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.asComposeCanvas
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -108,10 +109,15 @@ class ClrComposeHost(
         scene.measureAndLayout()
     }
 
-    /** [frame], then draws into [canvas] (wrap a skia canvas with `androidx.compose.ui.graphics.asComposeCanvas()`). */
+    /** [frame], then draws into [canvas] (a skia canvas wrapped with `asComposeCanvas()` from ui-skiko). */
     fun render(canvas: Canvas, nanoTime: Long) {
         frameRecomposer.performFrame(nanoTime)
         scene.draw(canvas)
+    }
+
+    /** [render] into a skia canvas, e.g. `Surface.makeFromBackendRenderTarget(...).canvas` on the EGL surface. */
+    fun render(skiaCanvas: org.jetbrains.skia.Canvas, nanoTime: Long) {
+        render(skiaCanvas.asComposeCanvas(), nanoTime)
     }
 
     /** True when another frame should be rendered (pending recomposition, layout, draw or animation). */
