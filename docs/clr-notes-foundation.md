@@ -18,7 +18,7 @@ Port of `compose/foundation/foundation` from compose-multiplatform-core **v1.13.
 | File | Replaces | CLR implementation |
 |---|---|---|
 | `internal/System.clr.kt` | `nativeMain/internal/System.native.kt` | `RuntimeHelpers.GetHashCode` |
-| `internal/ClipboardUtils.clr.kt` | `macosMain/internal/ClipboardUtils.macos.kt` | `NativeClipboard` is `ClrPlatform` (src/Ui), text check via `clipboardText` instead of `NSPasteboard` |
+| `internal/ClipboardUtils.clr.kt` | `macosMain/internal/ClipboardUtils.macos.kt` | `NativeClipboard` is `ClrNativeClipboard` (src/Ui), text check via its `text` instead of `NSPasteboard` |
 | `gestures/ClrScrollable.clr.kt` | `macosMain/gestures/MacosScrollable.macos.kt` | wheel delta from `PointerInputChange.scrollDelta` (×64 dp per line, like desktop Linux), no `NSEvent` |
 
 `shape/PolygonShape.kt` and `shape/MorphPolygonShape.kt` need `androidx.graphics.shapes`; they are left out
