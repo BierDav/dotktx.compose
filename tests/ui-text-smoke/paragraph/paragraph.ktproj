@@ -1,0 +1,13 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Lays out a paragraph through the Skia text backend (src/UiSkiko) with a font loaded from bytes, the way
+       the Tizen host loads Quay's bundled Google Sans. Needs libskiko next to the program at run time. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.text.ExperimentalTextApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../../src/UiText/UiText.ktproj" />
+    <ProjectReference Include="../../../src/UiSkiko/UiSkiko.ktproj" />
+  </ItemGroup>
+</Project>

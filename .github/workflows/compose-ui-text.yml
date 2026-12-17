@@ -7,6 +7,7 @@ on:
     paths:
       - 'src/UiText/**'
       - 'tests/ui-text-smoke/**'
+      - 'src/UiSkiko/**'
       - '.github/workflows/compose-ui-text.yml'
       - 'Directory.Build.*'
       - 'eng/**'
@@ -52,7 +53,27 @@ jobs:
       - name: tests/ui-text-smoke
         if: ${{ !cancelled() && steps.text.outcome == 'success' }}
         run: bash scripts/ci-module.sh smoke ui-text-smoke
-      - name: Summary
+      - name: tests/ui-text-smoke/paragraph (Skia layout, font from bytes)
+        if: ${{ !cancelled() && steps.text.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          dotnet build tests/ui-text-smoke/paragraph/paragraph.ktproj -c Release 2>&1 | tee artifacts/ci/build-paragraph.log
+          out=artifacts/bin/paragraph/Release/net10.0
+          mkdir -p artifacts/native
+          for tag in ci-clr-compose-ui ci-clr-dotkt ci-main; do
+            gh release download "$tag" -R BierDav/skiko -D artifacts/native -p '*linux*x64*' --clobber 2>/dev/null && break || true
+          done
+          find artifacts/native -name '*.zip' -exec unzip -o -q {} -d artifacts/native \; || true
+          find artifacts/native -name '*.tar*' -exec tar -xf {} -C artifacts/native \; || true
+          so=$(find artifacts/native "$out" -name 'libskiko*.so' | head -1)
+          if [ -z "$so" ]; then echo "::warning::no libskiko.so on BierDav/skiko releases yet; paragraph smoke compiled but not run"; exit 0; fi
+          cp "$so" "$out/libskiko.so"
+          font=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          [ -f "$font" ] || font=$(fc-list -f '%{file}\n' | grep -i '\.ttf$' | head -1)
+          LD_LIBRARY_PATH="$out" dotnet "$out/paragraph.dll" "$font" | tee artifacts/ci/paragraph.actual.txt
+          grep -q '^ok$' artifacts/ci/paragraph.actual.txt
         if: ${{ always() }}
         run: |
           bash scripts/ci-module.sh summary
