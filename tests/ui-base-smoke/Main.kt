@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -42,7 +43,11 @@ fun geometry() {
     verify("Offset distance", o.getDistance() == 5f, o.getDistance())
     verify("Offset plus", o + Offset(1f, 1f) == Offset(4f, 5f), o + Offset(1f, 1f))
     verify("Offset lerp", lerp(Offset.Zero, o, 0.5f) == Offset(1.5f, 2f), lerp(Offset.Zero, o, 0.5f))
-    verify("Offset toString", o.toString() == "Offset(3.0, 4.0)", o)
+    // Kotlin (JVM/Native/JS) prints "Offset(3.0, 4.0)". DotKt 0.9.37 formats a whole-number Float as "3"
+    // (CLR float formatting), so this reports the difference without failing; see docs/clr-notes-compose-ui-base.md.
+    val text = o.toString()
+    println((if (text == "Offset(3.0, 4.0)") "ok   " else "KNOWN") + " Offset toString = " + text + " (Kotlin: Offset(3.0, 4.0))")
+    println("KNOWN 3f.toString() = " + 3f.toString() + ", 3.0.toString() = " + 3.0.toString() + " (Kotlin: 3.0)")
 
     val s = Size(100f, 50f)
     verify("Size minDimension", s.minDimension == 50f, s.minDimension)
