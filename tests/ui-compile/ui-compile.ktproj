@@ -9,6 +9,9 @@
     <_Src>$(MSBuildThisFileDirectory)../../src/</_Src>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Project-dir sources are globbed by default; the stubs are added back one by one below. -->
+    <Compile Remove="stubs/**" />
+    <KotlinCompile Remove="stubs/**" />
     <KotlinCompile Include="$(_Ui)commonMain/kotlin/**/*.kt;$(_Ui)skikoMain/kotlin/**/*.kt;$(_Ui)clrMain/kotlin/**/*.kt" />
     <DotKtCommon Include="$(_Ui)commonMain/kotlin/**/*.kt;$(_Ui)skikoMain/kotlin/**/*.kt" />
     <KotlinCompile Include="stubs/Lifecycle.kt" Condition="!Exists('$(_Src)LifecycleCommon')" />
