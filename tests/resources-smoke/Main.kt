@@ -15,6 +15,9 @@ fun main() = runBlocking {
     println("episodes(3)=" + getPluralString(en, Res.plurals.episodes, 3, 3))
     println("qualities=" + getStringArray(en, Res.array.qualities).joinToString(","))
 
+    // Composable accessors (shim Locale.current reads the same CultureInfo).
+    for (line in composeStrings()) println(line)
+
     // Qualifier selection from the CLR culture.
     System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo("de-AT")
     val de = getSystemResourceEnvironment()
