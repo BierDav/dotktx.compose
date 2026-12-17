@@ -1,55 +1,65 @@
 name: compose-ui-text
-
-# Builds the androidx.compose.ui:ui-text CLR port (src/UiText) and runs tests/ui-text-smoke.
+# Workstream compose-ui-text: builds src/UiText (androidx.compose.ui:ui-text, cmp v1.13.0) with the modules it
+# references and runs tests/ui-text-smoke. The branch-wide compose-ui.yml builds and publishes it too.
 on:
   push:
     branches: [clr/compose-ui]
     paths:
-      - src/UiText/**
-      - tests/ui-text-smoke/**
-      - .github/workflows/compose-ui-text.yml
-      - Directory.Build.*
-      - global.json
+      - 'src/UiText/**'
+      - 'tests/ui-text-smoke/**'
+      - '.github/workflows/compose-ui-text.yml'
+      - 'Directory.Build.*'
+      - 'eng/**'
+      - 'global.json'
   workflow_dispatch:
 
 concurrency:
   group: compose-ui-text-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: "10.0.x"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-      - name: Report missing dependency projects
-        run: |
-          for p in Runtime RuntimeSaveable UiUtil UiGeometry UiUnit UiGraphics; do
-            if [ -f "src/$p/$p.ktproj" ]; then echo "found src/$p"; else echo "::warning::src/$p/$p.ktproj is not on the branch yet"; fi
-          done
-      - name: Build UiText
-        run: dotnet build src/UiText/UiText.ktproj --configuration Release -v:m 2>&1 | tee build.log
-      - name: Kotlin diagnostics summary
-        if: always()
-        run: |
-          grep -E "error|e: " build.log | sort | uniq -c | sort -rn | head -80 || true
-      - name: Run smoke
-        run: |
-          dotnet build tests/ui-text-smoke/ui-text-smoke.ktproj --configuration Release
-          dotnet run --no-build --project tests/ui-text-smoke/ui-text-smoke.ktproj --configuration Release | tee actual.txt
-          diff -u tests/ui-text-smoke/expected.txt actual.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
+          java-version: "21"
+      - uses: actions/cache@v4
         with:
-          name: compose-ui-text-logs
           path: |
-            build.log
-            actual.txt
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Dependencies present on the branch
+        run: |
+          for p in RuntimeSaveable Skiko UiUtil UiGeometry UiUnit UiGraphics; do
+            if [ -d "src/$p" ]; then echo "found src/$p"; else echo "::warning::src/$p is not on the branch yet"; fi
+          done
+      - name: ui-text (builds referenced modules)
+        id: text
+        run: bash scripts/ci-module.sh build UiText
+      - name: tests/ui-text-smoke
+        if: ${{ !cancelled() && steps.text.outcome == 'success' }}
+        run: bash scripts/ci-module.sh smoke ui-text-smoke
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          bash scripts/ci-module.sh summary
+          [ -f artifacts/ci/errors.md ] && cat artifacts/ci/errors.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ui-text-logs
+          path: artifacts/ci/
           if-no-files-found: ignore
