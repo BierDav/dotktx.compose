@@ -1,0 +1,10 @@
+app_name=Quay
+greeting=Hello, TV!
+episodes(1)=1 episode
+episodes(3)=3 episodes
+qualities=SD,HD,4K
+de.app_name=Quay (de)
+de.episodes(2)=2 Folgen
+de.greeting=Hello, TV!
+embedded=embedded bytes
+missing=MissingResourceException
