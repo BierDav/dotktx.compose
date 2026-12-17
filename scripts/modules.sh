@@ -18,7 +18,7 @@ MODULE_ORDER=(
   SavedState SavedStateCompose LifecycleViewModelSavedState
   NavigationEvent NavigationEventCompose
   # foundation / material (compose-foundation*, compose-material3)
-  Animation FoundationLayout Foundation MaterialRipple MaterialIconsCore Material3
+  FoundationLayout Animation Foundation MaterialRipple MaterialIconsCore Material3
   Navigation3Runtime Navigation3Ui Material3AdaptiveCore Material3Adaptive Material3AdaptiveLayout
   Material3AdaptiveNavigation Material3AdaptiveNavigation3 Material3NavigationSuite
   ComponentsResources
