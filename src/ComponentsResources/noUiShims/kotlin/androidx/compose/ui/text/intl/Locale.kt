@@ -11,6 +11,9 @@ class Locale internal constructor(private val tag: String) {
     override fun toString(): String = tag
 
     companion object {
-        val current: Locale get() = Locale(System.Globalization.CultureInfo.CurrentUICulture.Name)
+        val current: Locale get() = Locale(platformLocaleTag())
     }
 }
+
+// Actual in noUiShimsClr/ (CLR fragment): CultureInfo.CurrentUICulture.Name.
+internal expect fun platformLocaleTag(): String
