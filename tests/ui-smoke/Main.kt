@@ -20,14 +20,13 @@ import androidx.compose.runtime.LaunchedEffect
 
 val queue = ArrayDeque<() -> Unit>()
 val log = mutableListOf<String>()
+var frameTime = 0L
 
 fun drain(host: ClrComposeHost, frames: Int = 3) {
-    var t = 0L
     repeat(frames) {
         while (queue.isNotEmpty()) queue.removeFirst()()
-        host.scene.measureAndLayout()
-        t += 16_000_000L
-        // render() without a canvas: run the frame only.
+        frameTime += 16_000_000L
+        host.frame(frameTime)
     }
 }
 
