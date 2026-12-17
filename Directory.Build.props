@@ -14,8 +14,15 @@
     <DotKtXCollectionName>DotKtX.AndroidX.Collection</DotKtXCollectionName>
     <DotKtXRuntimeAnnotationName>DotKtX.AndroidX.Compose.Runtime.Annotation</DotKtXRuntimeAnnotationName>
     <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
+    <!-- Other modules on clr/compose-ui: add DotKtX<Module>Name here, one line each, in scripts/modules.sh order. -->
 
-    <DotKtXComposeVersion>0.1.4</DotKtXComposeVersion>
+    <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=bierdav.<run number>
+         (rolling prerelease ci-clr-compose-ui); local builds have no suffix. -->
+    <DotKtXComposeVersionPrefix>0.2.0</DotKtXComposeVersionPrefix>
+    <DotKtXComposeVersion>$(DotKtXComposeVersionPrefix)</DotKtXComposeVersion>
+    <DotKtXComposeVersion Condition="'$(DotKtXVersionSuffix)' != ''">$(DotKtXComposeVersionPrefix)-$(DotKtXVersionSuffix)</DotKtXComposeVersion>
+    <!-- compose-multiplatform-core tag the sources come from; modules use Version=$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion). -->
+    <ComposeUpstreamVersion>1.13.0</ComposeUpstreamVersion>
     <DotKtXAtomicFUVersion>[0.9.17]</DotKtXAtomicFUVersion>
     <DotKtXCoroutinesVersion>[0.9.16]</DotKtXCoroutinesVersion>
   </PropertyGroup>
