@@ -111,8 +111,11 @@ translates EFL key names once:
 | `XF86AudioRewind`/`Forward` | `Key.MediaRewind` / `MediaFastForward` |
 | digits | `Key.Zero`…`Key.Nine` (48–57) |
 
-D-pad focus traversal is the stock `FocusOwner` two-dimensional search: an unconsumed arrow
-`KeyDown` that reaches the root becomes `moveFocus(FocusDirection.Up/…)`. The initial input mode of
+D-pad focus traversal: skiko's `RootNodeOwner.getFocusDirection` maps only Tab, DirectionCenter
+(→ `FocusDirection.Enter`) and Back (→ `Exit`); arrow keys are left to components (desktop behaviour).
+Android TV gets arrow traversal from ViewRootImpl. `ClrComposeHost.sendKey` does the same: an arrow
+`KeyDown` that no node consumed calls `LocalFocusManager.moveFocus(Up/Down/Left/Right)` (the stock
+two-dimensional focus search). Turn it off with `dpadFocusNavigation = false`. The initial input mode of
 `PlatformContext.Empty` is `InputMode.Keyboard`, which is what TVs want.
 
 ## Dependencies

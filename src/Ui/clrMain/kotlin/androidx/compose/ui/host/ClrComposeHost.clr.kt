@@ -17,6 +17,9 @@
 package androidx.compose.ui.host
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas
@@ -94,8 +97,19 @@ class ClrComposeHost(
         (context.windowInfo as? WindowInfoImpl)?.containerSize = IntSize(widthPx, heightPx)
     }
 
+    /**
+     * Like Android's ViewRootImpl: arrow keys that no node consumed move focus in that direction
+     * (skiko's root owner only maps Tab / DirectionCenter / Back). Needed for TV remotes.
+     */
+    var dpadFocusNavigation: Boolean = true
+
+    private var focusManager: FocusManager? = null
+
     fun setContent(content: @Composable () -> Unit) {
-        scene.setContent(content)
+        scene.setContent {
+            focusManager = LocalFocusManager.current
+            content()
+        }
     }
 
     fun resize(widthPx: Int, heightPx: Int) {
@@ -128,14 +142,27 @@ class ClrComposeHost(
      * Sends a key with a DOM keyCode ([Key.keyCode]; arrows 37..40, Enter 13). Hosts map platform
      * keys first; Tizen remote Back (XF86Back / 10009) maps to [Key.Back]. Returns true if consumed.
      */
-    fun sendKey(keyCode: Long, down: Boolean, codePoint: Int = 0): Boolean =
-        scene.sendKeyEvent(
+    fun sendKey(keyCode: Long, down: Boolean, codePoint: Int = 0): Boolean {
+        val key = Key(keyCode)
+        val consumed = scene.sendKeyEvent(
             KeyEvent(
-                key = Key(keyCode),
+                key = key,
                 type = if (down) KeyEventType.KeyDown else KeyEventType.KeyUp,
                 codePoint = codePoint,
             )
         )
+        if (consumed || !down || !dpadFocusNavigation) return consumed
+        val direction = when (key) {
+            Key.DirectionUp -> FocusDirection.Up
+            Key.DirectionDown -> FocusDirection.Down
+            Key.DirectionLeft -> FocusDirection.Left
+            Key.DirectionRight -> FocusDirection.Right
+            else -> return false
+        }
+        val manager = focusManager ?: return false
+        scene.measureAndLayout()
+        return manager.moveFocus(direction)
+    }
 
     fun sendPointer(type: PointerEventType, x: Float, y: Float, timeMillis: Long, pointerType: PointerType = PointerType.Mouse) {
         scene.sendPointerEvent(eventType = type, position = Offset(x, y), timeMillis = timeMillis, type = pointerType)
