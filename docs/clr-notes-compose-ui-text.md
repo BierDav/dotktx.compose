@@ -11,7 +11,8 @@ to DotKt, in `src/UiText` (assembly/package `DotKtX.AndroidX.Compose.Ui.Text`).
 - The Skia implementation (`SkiaParagraph`, `SkikoParagraphBuilder`, `SkiaFontLoader` on `FontMgr`/`Typeface`,
   `ParagraphLayouter`) moved to **`compose/ui/ui-skiko`** (`nonAndroidMain/kotlin/androidx/compose/ui/text/**`,
   ~4k lines), which also holds `SkiaGraphicsContext`. It depends on ui-graphics, ui-text and skiko.
-  Porting it is the next step for this workstream (or a `UiSkiko` module shared with compose-ui-graphics).
+  On `clr/compose-ui` it is ported as `src/UiSkiko` (compose-ui workstream); hosts call
+  `registerSkikoComposeImplementation()`, which registers `SkikoText` in `PlatformTextRegistry`.
 
 ## Source-set mapping
 
@@ -43,8 +44,17 @@ and resolve through `createPlatformFontFamilyResolver(PlatformTypefacesLoader)` 
 (`SkiaFontLoader` → `FontMgr.makeFromData`). `FontFamily.Default` must map to the bundled family in the
 Tizen host, since the TV has no fontconfig set the Skia `FontMgr` can rely on.
 
+## Smoke tests
+
+- `tests/ui-text-smoke`: backend-independent (AnnotatedString, TextStyle merge, Locale via CultureInfo, case mapping,
+  FontFamily of a `LoadedFont`).
+- `tests/ui-text-smoke/paragraph`: registers the Skiko backend, loads a TTF from bytes (`Font(identity, ByteArray)`),
+  lays out a paragraph unconstrained and wrapped at 150 px and prints line count/width/height/offsets. Needs
+  `libskiko.so` from a `BierDav/skiko` CI release; the workflow skips the run (with a warning) when there is none.
+
 ## Status / dependencies
 
-`UiText.ktproj` references `RuntimeSaveable`, `UiUtil`, `UiGeometry`, `UiUnit`, `UiGraphics` projects owned by
+`UiText.ktproj` compiles upstream `Saver.kt` itself only while `src/RuntimeSaveable` is absent (it has since landed,
+so the reference takes over). It references `RuntimeSaveable`, `UiUtil`, `UiGeometry`, `UiUnit`, `UiGraphics` projects owned by
 other workstreams on `clr/compose-ui`; the CI workflow `.github/workflows/compose-ui-text.yml` warns about the
 missing ones and builds once they land.
