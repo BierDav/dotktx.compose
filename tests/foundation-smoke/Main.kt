@@ -22,10 +22,13 @@ val log = mutableListOf<String>()
 var listState: LazyListState? = null
 var scope: CoroutineScope? = null
 
+var frameTime = 0L
+
 fun drain(host: ClrComposeHost, frames: Int = 3) {
     repeat(frames) {
         while (queue.isNotEmpty()) queue.removeFirst()()
-        host.scene.measureAndLayout()
+        frameTime += 16_000_000L
+        host.frame(frameTime)
     }
 }
 

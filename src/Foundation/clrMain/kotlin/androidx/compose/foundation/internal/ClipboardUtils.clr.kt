@@ -14,7 +14,7 @@
  * limitations under the License.
  *
  * CLR actual for DotKtX Compose: macosMain/internal/ClipboardUtils.macos.kt with the AppKit
- * pasteboard check replaced by the in-process CLR clipboard (NativeClipboard = ClrPlatform).
+ * pasteboard check replaced by the in-process CLR clipboard (NativeClipboard = ClrNativeClipboard).
  */
 @file:OptIn(ExperimentalComposeUiApi::class)
 
@@ -44,4 +44,4 @@ internal actual fun ClipEntry?.hasText(): Boolean = this?.getPlainText() != null
 internal actual fun Clipboard.isReadSupported(): Boolean = true
 internal actual fun Clipboard.isWriteSupported(): Boolean = true
 
-internal fun NativeClipboard.hasText(): Boolean = !this.clipboardText.isNullOrEmpty()
+internal fun NativeClipboard.hasText(): Boolean = !this.text.isNullOrEmpty()

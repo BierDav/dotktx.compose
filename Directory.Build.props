@@ -33,6 +33,7 @@
     <DotKtXUiName>DotKtX.AndroidX.Compose.Ui</DotKtXUiName>
     <DotKtXAnimationName>DotKtX.AndroidX.Compose.Animation</DotKtXAnimationName>
     <DotKtXFoundationLayoutName>DotKtX.AndroidX.Compose.Foundation.Layout</DotKtXFoundationLayoutName>
+    <DotKtXFoundationName>DotKtX.AndroidX.Compose.Foundation</DotKtXFoundationName>
     <DotKtXSkikoName>DotKtX.JetBrains.Skiko</DotKtXSkikoName>
 
     <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=bierdav.<run number>
