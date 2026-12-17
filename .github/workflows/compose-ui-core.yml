@@ -26,7 +26,9 @@ jobs:
       - name: Build src/RuntimeRetain
         id: retain
         continue-on-error: true
-        run: dotnet build src/RuntimeRetain/RuntimeRetain.ktproj --configuration Release 2>&1 | tail -60
+        run: |
+          set -o pipefail
+          dotnet build src/RuntimeRetain/RuntimeRetain.ktproj --configuration Release 2>&1 | tail -60
       - name: Build src/UiSkiko
         id: skiko
         continue-on-error: true
