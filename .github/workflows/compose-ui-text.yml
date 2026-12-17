@@ -9,14 +9,13 @@ on:
       - 'tests/ui-text-smoke/**'
       - 'src/UiSkiko/**'
       - '.github/workflows/compose-ui-text.yml'
-      - 'Directory.Build.*'
-      - 'eng/**'
       - 'global.json'
   workflow_dispatch:
 
+# Many workstreams push to this branch; one run per commit so unrelated pushes don't cancel ours.
 concurrency:
-  group: compose-ui-text-${{ github.ref }}
-  cancel-in-progress: true
+  group: compose-ui-text-${{ github.sha }}
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: "1"
