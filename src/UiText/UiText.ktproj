@@ -1,0 +1,49 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!--
+    CLR port of androidx.compose.ui:ui-text (compose-multiplatform-core v1.13.0).
+
+    Source sets: upstream commonMain is the DotKt common fragment. DotKt has no intermediate source sets
+    (flat -Xcommon-sources split), so upstream nonAndroidMain and nonJvmMain compile as *platform* sources
+    together with clrMain. The four nonAndroidMain files that declared their own `expect`s
+    (WeakReference, PlatformFont, isRtl, createPlatformResolveInterceptor) are replaced by concrete copies
+    in clrMain.
+
+    In 1.13.0 ui-text itself is Skia-free: the Skia paragraph/font backend (SkiaParagraph, SkiaFontLoader,
+    FontMgr/Typeface) lives in compose/ui/ui-skiko and registers itself through PlatformParagraph /
+    PlatformTypefacesLoader. See ../../docs/clr-notes-compose-ui-text.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <DotKtXUiTextName>DotKtX.AndroidX.Compose.Ui.Text</DotKtXUiTextName>
+    <AssemblyName>$(DotKtXUiTextName)</AssemblyName>
+    <PackageId>$(DotKtXUiTextName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-1.13.0</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.ui.text (compose-multiplatform-core 1.13.0) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.text.ExperimentalTextApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <!-- Owned by other workstreams on clr/compose-ui (compose-runtime-bump, compose-ui-base, compose-ui-graphics). -->
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" />
+    <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
+    <ProjectReference Include="../UiUnit/UiUnit.ktproj" />
+    <ProjectReference Include="../UiGraphics/UiGraphics.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
