@@ -40,3 +40,14 @@ ui-skiko, now `src/UiSkiko` on this branch) before `Paint()`, `Path()`, `ImageBi
   `abstract val platformRenderEffect` that only the `actual sealed class RenderEffect` declares (the
   `expect` doesn't), so DotKt seems to check the `expect` class in the common fragment against the
   members of the `actual` supertype. Not yet reduced to a minimal repro. Kotlin/JVM, Native and Wasm compile it.
+
+## Wave 2: RenderEffect workaround (w2-ui-graphics-fix)
+
+- Deviation: in `clrMain/.../RenderEffect.skiko.kt`, `RenderEffect.platformRenderEffect` is `open` with a
+  throwing default getter instead of upstream's `abstract`. Every CLR subclass (CustomPlatformRenderEffect,
+  BlurEffect, OffsetEffect) still overrides it, so behaviour is unchanged. Reason: DotKt 0.9.37 checks the
+  common `expect class BlurEffect/OffsetEffect : RenderEffect` against abstract members only the actual
+  `RenderEffect` declares (RenderEffect.kt(62,15)/(82,15)). Minimal repro:
+  `docs/repros/expect-actual-abstract-member/`.
+- Not verified by a compile before the 15:00 stop; the next ui-graphics CI run / local
+  `tests/ui-graphics-smoke/compile` build confirms it and shows the next errors.
