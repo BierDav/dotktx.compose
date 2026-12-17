@@ -36,3 +36,13 @@ Modules (all on `clr/compose-ui`, sources from compose-multiplatform-core **v1.1
   DotKt.Stdlib provides it.
 - The date picker's localized formatting is approximate (no ICU skeletons on .NET; `YearAbbrMonthDay` is the
   long date pattern without the weekday and with an abbreviated month).
+
+## CI status (run https://github.com/BierDav/dotktx.compose/actions/runs/50063630907, head 7514804)
+
+- `GraphicsShapes` builds (it only needs Annotation + Collection).
+- MaterialRipple, Material3Ripple, MaterialIconsCore, MaterialIconsExtended and Material3 did not reach their own
+  sources: the dependency `src/AnimationCore` (compose-ui-base workstream) fails in kotc with
+  `cannot infer type for type parameter 'E'` at `coroutineContext[InfiniteAnimationPolicy]`
+  (InfiniteAnimationPolicy.kt:30) and `this[MotionDurationScale]` (SuspendAnimation.kt:311), i.e.
+  `CoroutineContext.get(key: Key<E>)` with a companion-object key, which looks like a DotKt inference bug.
+  Re-run this workflow (workflow_dispatch) once AnimationCore builds.
