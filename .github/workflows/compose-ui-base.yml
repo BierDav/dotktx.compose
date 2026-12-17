@@ -16,9 +16,7 @@ on:
       - 'global.json'
   workflow_dispatch:
 
-concurrency:
-  group: compose-ui-base-${{ github.ref }}
-  cancel-in-progress: false
+# No concurrency group: the shared branch gets pushes every minute, and a queued run would keep being replaced.
 
 env:
   DOTNET_NOLOGO: "1"
