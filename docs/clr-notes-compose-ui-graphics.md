@@ -34,4 +34,9 @@ ui-skiko, now `src/UiSkiko` on this branch) before `Paint()`, `Path()`, `ImageBi
 
 ## DotKt findings
 
-(see below, filled in from CI runs)
+- CI run 50061199561 (head a576ebd): kotc on DotKt 0.9.37 rejects upstream's unchanged sources with
+  `RenderEffect.kt(62,15): class 'BlurEffect' is not abstract and does not implement abstract base class member`
+  (same at 82,15 for `OffsetEffect`). The `actual` classes in `clrMain/RenderEffect.skiko.kt` do override the
+  `abstract val platformRenderEffect` that only the `actual sealed class RenderEffect` declares (the
+  `expect` doesn't), so DotKt seems to check the `expect` class in the common fragment against the
+  members of the `actual` supertype. Not yet reduced to a minimal repro. Kotlin/JVM, Native and Wasm compile it.
