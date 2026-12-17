@@ -21,6 +21,11 @@ object ClrPlatform {
     /** Opens a URI in the platform's browser or handler app. */
     var uriOpener: ((String) -> Unit)? = null
 
-    /** In-process clipboard text, used when the host has no system clipboard (TVs). */
-    var clipboardText: String? = null
+    /** In-process clipboard, used when the host has no system clipboard (TVs). */
+    val clipboard: ClrNativeClipboard = ClrNativeClipboard()
+}
+
+/** Plain-text clipboard storage; hosts with a system clipboard can mirror [text] into it. */
+class ClrNativeClipboard {
+    var text: String? = null
 }
