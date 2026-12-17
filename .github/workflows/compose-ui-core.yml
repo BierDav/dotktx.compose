@@ -1,0 +1,39 @@
+name: compose-ui-core
+# Workstream compose-ui: builds src/Ui (androidx.compose.ui) and runs tests/ui-smoke.
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths: ['src/Ui/**', 'tests/ui-smoke/**', '.github/workflows/compose-ui-core.yml', 'Directory.Build.*', 'eng/**', 'global.json']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Modules present on the branch
+        run: ls src
+      - name: Build src/Ui
+        run: |
+          set -o pipefail
+          dotnet build src/Ui/Ui.ktproj --configuration Release 2>&1 | tee build-ui.log
+      - name: Error summary
+        if: failure()
+        run: |
+          grep -E "error|e: " build-ui.log | sed -E 's/^.*src\/Ui\///' | sort | uniq -c | sort -rn | head -150 || true
+          echo "--- unresolved references by name"
+          grep -oE "Unresolved reference '[^']+'" build-ui.log | sort | uniq -c | sort -rn | head -80 || true
+      - name: Run tests/ui-smoke
+        run: dotnet run --project tests/ui-smoke/ui-smoke.ktproj --configuration Release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-ui-build-log
+          path: build-ui.log

@@ -1,0 +1,41 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- androidx.compose.ui from compose-multiplatform-core v1.13.0: commonMain + skikoMain as common
+       sources; nonJvmMain + nativeMain (minus Kotlin/Native-only files) + clrMain as the CLR fragment. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>DotKtX.AndroidX.Compose.Ui</AssemblyName>
+    <PackageId>DotKtX.AndroidX.Compose.Ui</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-1.13.0</Version>
+    <Authors>The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.ui (compose-multiplatform-core 1.13.0, skiko source set) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="skikoMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <!-- Sibling modules on clr/compose-ui owned by other workstreams. Wildcards match nothing until a
+       module lands, so this project picks each one up as soon as it is on the branch. -->
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../Compiler/Compiler.proj" />
+    <ProjectReference Include="../RuntimeSaveable/*.ktproj;../RuntimeRetain/*.ktproj" />
+    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj" />
+    <ProjectReference Include="../UiGraphics/*.ktproj;../UiText/*.ktproj;../Skiko/*.ktproj" />
+    <ProjectReference Include="../LifecycleCommon/*.ktproj;../LifecycleRuntime/*.ktproj;../LifecycleRuntimeCompose/*.ktproj;../LifecycleViewModel/*.ktproj;../LifecycleViewModelCompose/*.ktproj" />
+    <ProjectReference Include="../SavedState/*.ktproj;../SavedStateCompose/*.ktproj" />
+    <ProjectReference Include="../NavigationEvent/*.ktproj;../NavigationEventCompose/*.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
