@@ -19,6 +19,8 @@
     <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
   </ItemGroup>
   <ItemGroup Condition="'$(AnimationCoreUiBridge)' == 'true'">
+    <!-- Common, not CLR-only: commonMain code can only see declarations from common sources. -->
+    <DotKtCommon Include="uiBridge/kotlin/**/*.kt" />
     <KotlinCompile Remove="commonMain/kotlin/androidx/compose/animation/core/PathEasing.kt" />
     <DotKtCommon Remove="commonMain/kotlin/androidx/compose/animation/core/PathEasing.kt" />
   </ItemGroup>

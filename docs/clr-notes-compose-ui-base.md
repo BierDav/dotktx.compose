@@ -19,8 +19,8 @@ Upstream animation-core depends on `compose:ui` (`MotionDurationScale`, `Infinit
 `PathEasing`). Neither builds on CLR yet (ui-graphics needs Skiko, ui needs most of the branch), so
 `AnimationCore.ktproj` defaults to `AnimationCoreUiBridge=true`:
 
-- compiles `uiBridge/`: copies of ui's `MotionDurationScale.kt`, `platform/InfiniteAnimationPolicy.kt` and
-  ui-graphics' `Bezier.kt`, `PathSegment.kt`, with `public` top-level declarations turned `internal`, so the
+- compiles `uiBridge/` as common sources (`DotKtCommon`: commonMain code cannot see CLR-only declarations): copies of ui's `MotionDurationScale.kt`, `platform/InfiniteAnimationPolicy.kt` and
+  ui-graphics' `Bezier.kt`, `PathSegment.kt`, `InlineClassHelper.kt` (`requirePrecondition`), with `public` top-level declarations turned `internal`, so the
   assembly exposes no duplicate public ui types; plus a no-op `androidx.compose.ui.internal.JvmDefaultWithCompatibility`;
 - leaves out `PathEasing.kt` (public API `PathEasing` is missing in bridge mode).
 
@@ -50,3 +50,24 @@ restores `PathEasing.kt`), and delete `uiBridge/`.
   Collection, UiUtil, UiGeometry, UiUnit and `tests/ui-base-smoke` built and ran: all other checks passed
   (inline value classes `Offset`/`Size`/`Dp`/`Constraints` across assemblies, packFloats bit tricks, Density
   sp/dp conversions). CI on the shared branch was queued behind the other workstreams until the deadline.
+
+- **Blocker: covariant generic interface override → `TypeLoadException` at run time (DotKt 0.9.37).**
+  animation-core compiles (locally, 14:36), but `tests/ui-base-smoke/animation` dies on the first
+  `Animatable.animateTo(…, spring())` with
+  `System.TypeLoadException: Method 'vectorize' in type 'androidx.compose.animation.core.SpringSpec`1' … does not have an implementation.`
+  Shape (upstream `AnimationSpec.kt`): `interface AnimationSpec<T> { fun <V : AnimationVector> vectorize(c: TwoWayConverter<T, V>): VectorizedAnimationSpec<V> }`,
+  `interface FiniteAnimationSpec<T> : AnimationSpec<T> { override fun <V : AnimationVector> vectorize(…): VectorizedFiniteAnimationSpec<V> }`,
+  `class SpringSpec<T> : FiniteAnimationSpec<T> { override fun <V : AnimationVector> vectorize(…): VectorizedSpringSpec<V> }`.
+  The class narrows the return type of a *generic* method twice; DotKt apparently emits no bridge/`.override`
+  for one of the interface slots (`AnimationSpec.vectorize` or `FiniteAnimationSpec.vectorize`). Probable
+  minimal repro (not yet run separately):
+  ```kotlin
+  interface R; interface FR : R; class SR : FR
+  interface A<T> { fun <V : Any> f(x: V): R }
+  interface F<T> : A<T> { override fun <V : Any> f(x: V): FR }
+  class S<T> : F<T> { override fun <V : Any> f(x: V): SR = SR() }
+  fun main() { val a: A<Int> = S(); println(a.f(1)) }
+  ```
+  Every `AnimationSpec` (tween, keyframes, snap, repeatable, infiniteRepeatable) has the same shape, so
+  animation-core cannot run any animation until this is fixed in DotKt (bridge method generation for
+  covariant overrides of generic methods). Non-animation parts were not reached by the smoke test.
