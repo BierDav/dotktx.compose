@@ -19,6 +19,10 @@ are set in `Directory.Build.props` (`DotKtX*Name`).
 | `src/RuntimeAnnotation` | `compose/runtime/runtime-annotation` | `DotKtX.AndroidX.Compose.Runtime.Annotation` |
 | `src/Runtime` | `compose/runtime/runtime` | `DotKtX.AndroidX.Compose.Runtime` |
 | `src/Compiler` | Kotlin Compose compiler plugin | `DotKtX.AndroidX.Compose.Compiler` |
+| `src/LifecycleCommon` | `lifecycle/lifecycle-common` 2.11.0 | `DotKtX.AndroidX.Lifecycle.Common` |
+| `src/LifecycleRuntime` | `lifecycle/lifecycle-runtime` 2.11.0 | `DotKtX.AndroidX.Lifecycle.Runtime` |
+| `src/LifecycleViewModel` | `lifecycle/lifecycle-viewmodel` 2.11.0 | `DotKtX.AndroidX.Lifecycle.ViewModel` |
+| `src/LifecycleRuntimeCompose` | `lifecycle/lifecycle-runtime-compose` 2.11.0 | `DotKtX.AndroidX.Lifecycle.Runtime.Compose` |
 
 `DotKtX.AndroidX.Compose.Compiler` ships the unmodified plugin JAR with `buildTransitive` targets that
 register it with kotc. It is versioned with the plugin, which must match the Kotlin compiler embedded
