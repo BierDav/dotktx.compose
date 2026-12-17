@@ -29,6 +29,18 @@ until `src/GraphicsShapes` (compose-material3 workstream) is on the branch, then
 Referenced by wildcard (picked up when they land): RuntimeSaveable, UiUtil, UiGeometry, UiUnit, UiGraphics,
 UiText, Ui, AnimationCore, Animation, FoundationLayout, GraphicsShapes.
 
+## Status (2026-12-17 14:30)
+
+- Sources, project, `tests/foundation-smoke` and `.github/workflows/compose-foundation.yml` are on the branch.
+- **Not compiled yet**: the first compose-foundation run (run 2) was still queued behind the branch's other
+  workflows at the time box, so nothing here is verified by DotKt. Unverified points:
+  - `skikoMain/v2/Scrollbar.skiko.kt` as a common source: it imports `kotlin.js.JsName`/`kotlin.jvm.JvmName`
+    (both optional-expectation annotations in the common stdlib; should resolve).
+  - macosMain chosen as the leaf for the text/selection/context-menu actuals (desktop-style, keyboard + mouse);
+    nativeMain's `runBlocking` for `runBlockingIfPossible` needs `kotlinx.coroutines.runBlocking` in DotKtX.Coroutines.
+  - foundation-smoke expectations (`visible 0..9`, `visible 50..59`, `clicked` on Enter) are computed by hand
+    for a 1920x1080 scene at density 1 (80 px clickable row + 1000 px LazyColumn of 100 px items).
+
 ## DotKt compiler findings
 
-(none recorded yet — see the compose-foundation CI runs)
+None yet (no compile has run). Add minimal repros here from the compose-foundation runs.
