@@ -1,0 +1,267 @@
+# Builds every module on clr/compose-ui in dependency order (scripts/modules.sh), runs the smoke tests and
+# publishes the packages of the modules that built to the rolling prerelease ci-clr-compose-ui.
+# The runtime modules must build; every other module is its own continue-on-error step, so the job
+# summary shows which modules compile while other workstreams' ports are still in progress.
+# Generated from scripts/modules.sh MODULE_ORDER; a module missing here is still built by "Unlisted modules".
+name: compose-ui
+
+on:
+  push:
+    branches: [clr/compose-ui]
+  workflow_dispatch:
+
+concurrency:
+  group: compose-ui-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  # Every package of a run gets the version $(DotKtXComposeVersionPrefix)-bierdav.<run number>.
+  DotKtXVersionSuffix: bierdav.${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            artifacts/compiler-plugin
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Modules in build order
+        run: bash scripts/build.sh --list
+      - name: Compose runtime (Compiler, Annotation, RuntimeAnnotation, Collection, Runtime)
+        id: runtime
+        run: |
+          set -e
+          for m in Compiler Annotation RuntimeAnnotation Collection Runtime; do bash scripts/ci-module.sh build "$m"; done
+      - name: tests/compose-smoke
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: bash scripts/ci-module.sh smoke compose-smoke
+      - name: "Module RuntimeSaveable"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/RuntimeSaveable/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build RuntimeSaveable
+      - name: "Module Skiko"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Skiko/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Skiko
+      - name: "Module UiUtil"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/UiUtil/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build UiUtil
+      - name: "Module UiGeometry"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/UiGeometry/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build UiGeometry
+      - name: "Module UiUnit"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/UiUnit/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build UiUnit
+      - name: "Module AnimationCore"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/AnimationCore/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build AnimationCore
+      - name: "Module UiGraphics"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/UiGraphics/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build UiGraphics
+      - name: "Module UiText"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/UiText/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build UiText
+      - name: "Module UiBackhandler"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/UiBackhandler/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build UiBackhandler
+      - name: "Module Ui"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Ui/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Ui
+      - name: "Module LifecycleCommon"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/LifecycleCommon/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build LifecycleCommon
+      - name: "Module LifecycleRuntime"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/LifecycleRuntime/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build LifecycleRuntime
+      - name: "Module LifecycleViewModel"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/LifecycleViewModel/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build LifecycleViewModel
+      - name: "Module LifecycleRuntimeCompose"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/LifecycleRuntimeCompose/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build LifecycleRuntimeCompose
+      - name: "Module LifecycleViewModelCompose"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/LifecycleViewModelCompose/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build LifecycleViewModelCompose
+      - name: "Module SavedState"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/SavedState/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build SavedState
+      - name: "Module SavedStateCompose"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/SavedStateCompose/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build SavedStateCompose
+      - name: "Module LifecycleViewModelSavedState"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/LifecycleViewModelSavedState/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build LifecycleViewModelSavedState
+      - name: "Module NavigationEvent"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/NavigationEvent/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build NavigationEvent
+      - name: "Module NavigationEventCompose"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/NavigationEventCompose/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build NavigationEventCompose
+      - name: "Module Animation"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Animation/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Animation
+      - name: "Module FoundationLayout"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/FoundationLayout/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build FoundationLayout
+      - name: "Module Foundation"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Foundation/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Foundation
+      - name: "Module MaterialRipple"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/MaterialRipple/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build MaterialRipple
+      - name: "Module MaterialIconsCore"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/MaterialIconsCore/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build MaterialIconsCore
+      - name: "Module Material3"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Material3/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3
+      - name: "Module Navigation3Runtime"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Navigation3Runtime/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Navigation3Runtime
+      - name: "Module Navigation3Ui"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Navigation3Ui/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Navigation3Ui
+      - name: "Module Material3AdaptiveCore"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Material3AdaptiveCore/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3AdaptiveCore
+      - name: "Module Material3Adaptive"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Material3Adaptive/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3Adaptive
+      - name: "Module Material3AdaptiveLayout"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Material3AdaptiveLayout/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3AdaptiveLayout
+      - name: "Module Material3AdaptiveNavigation"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Material3AdaptiveNavigation/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3AdaptiveNavigation
+      - name: "Module Material3AdaptiveNavigation3"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/Material3AdaptiveNavigation3/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build Material3AdaptiveNavigation3
+      - name: "Module ComponentsResources"
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && hashFiles('src/ComponentsResources/*proj') != '' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh build ComponentsResources
+      - name: Unlisted modules
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        continue-on-error: true
+        run: bash scripts/ci-module.sh unlisted
+      - name: Other smoke tests (tests/*-smoke)
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          rc=0
+          for d in tests/*-smoke; do
+            t="$(basename "$d")"
+            case "$t" in compose-smoke|package-smoke) continue ;; esac
+            echo "::group::$t"; bash scripts/ci-module.sh smoke "$t" || rc=1; echo "::endgroup::"
+          done
+          exit $rc
+      - name: Pack modules that built
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          ok=$(awk -F'\t' '$1=="build" && $3=="ok" {print $2}' artifacts/ci/results.tsv)
+          for m in $ok; do bash scripts/pack.sh --no-build "$m" || echo "::warning::packing $m failed"; done
+          ls -l artifacts/packages
+      - name: Summary
+        if: ${{ always() }}
+        run: bash scripts/ci-module.sh summary
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: logs
+          path: artifacts/ci/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        with:
+          name: packages
+          path: artifacts/packages/*.nupkg
+
+  publish:
+    # Rule 6: rolling prerelease ci-clr-compose-ui with the packages of the latest successful run.
+    needs: build
+    if: ${{ github.ref == 'refs/heads/clr/compose-ui' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-ci-clr-compose-ui
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ci-clr-compose-ui
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Publish to release ci-clr-compose-ui
+        run: |
+          set -euo pipefail
+          notes="Rolling prerelease: NuGet packages of every module that built on clr/compose-ui.
+          Latest: run ${{ github.run_number }} (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}), commit ${{ github.sha }}.
+          Versions end in -bierdav.<run number>. Download with: gh release download $TAG -R ${{ github.repository }} -p 'DotKtX.*.nupkg'"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "${{ github.sha }}" --title "CI: clr/compose-ui" --notes "$notes"
+          else
+            gh release edit "$TAG" --prerelease --notes "$notes"
+          fi
+          gh release upload "$TAG" packages/*.nupkg --clobber
+          # Drop older versions of the packages just uploaded; keep packages this run did not produce.
+          version="$(find packages -name '*-bierdav.*.nupkg' | head -n 1 | sed -E 's/.*\.([0-9]+\.[0-9]+\.[0-9]+-bierdav\.[0-9]+)\.nupkg$/\1/')"
+          ids=$(for f in packages/*.nupkg; do b="$(basename "$f")"; echo "${b%."$version".nupkg}"; done)
+          gh release view "$TAG" --json assets -q '.assets[].name' | while read -r asset; do
+            for id in $ids; do
+              rest="${asset#"$id".}"
+              if [ "$rest" != "$asset" ] && [[ "$rest" =~ ^[0-9] ]] && [ "$asset" != "$id.$version.nupkg" ]; then
+                gh release delete-asset "$TAG" "$asset" --yes
+              fi
+            done
+          done
+          gh release view "$TAG" --json assets -q '.assets[].name'

@@ -7,7 +7,7 @@ cd "$REPO"
 BUILD_ONLY=false
 args=()
 for a in "$@"; do [ "$a" = "--build-only" ] && BUILD_ONLY=true || args+=("$a"); done
-bash "$REPO/scripts/build.sh" "${args[@]}"
+bash "$REPO/scripts/build.sh" Annotation RuntimeAnnotation Collection Runtime "${args[@]+"${args[@]}"}"
 mkdir -p "$REPO/artifacts/verification"
 project="$REPO/tests/compose-smoke/compose-smoke.ktproj"
 log="$REPO/artifacts/verification/compose-smoke.build.log"

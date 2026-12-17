@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Module build order for src/<Module>, sourced by build.sh, pack.sh and CI.
+#
+# Every workstream on clr/compose-ui owns one src/<Module> directory with exactly one
+# src/<Module>/<Module>.ktproj (or .csproj/.proj). Add your module to MODULE_ORDER after everything it
+# references; modules that are listed but not present yet are skipped, and modules that are present
+# but not listed are built last, in alphabetical order.
+MODULE_ORDER=(
+  # Compose runtime (compose-runtime-bump)
+  Compiler Annotation RuntimeAnnotation Collection Runtime
+  RuntimeSaveable
+  # Skia bindings (skiko-kotlin)
+  Skiko
+  # androidx.compose.ui (compose-ui*)
+  UiUtil UiGeometry UiUnit AnimationCore UiGraphics UiText UiBackhandler Ui
+  # lifecycle / savedstate / navigation (androidx-lifecycle, androidx-navigation)
+  LifecycleCommon LifecycleRuntime LifecycleViewModel LifecycleRuntimeCompose LifecycleViewModelCompose
+  SavedState SavedStateCompose LifecycleViewModelSavedState
+  NavigationEvent NavigationEventCompose
+  # foundation / material (compose-foundation*, compose-material3)
+  Animation FoundationLayout Foundation MaterialRipple MaterialIconsCore Material3
+  Navigation3Runtime Navigation3Ui Material3AdaptiveCore Material3Adaptive Material3AdaptiveLayout
+  Material3AdaptiveNavigation Material3AdaptiveNavigation3
+  ComponentsResources
+)
+
+# Prints the project file of a module directory, or nothing.
+module_project() {
+  local dir="$1" name
+  name="$(basename "$dir")"
+  for ext in ktproj csproj proj; do
+    [ -f "$dir/$name.$ext" ] && { echo "$dir/$name.$ext"; return; }
+  done
+  ls "$dir"/*.ktproj "$dir"/*.csproj "$dir"/*.proj 2>/dev/null | head -n 1 || true
+}
+
+# Prints the present modules (names of src/ directories with a project) in build order.
+present_modules() {
+  local repo="$1" m listed=" ${MODULE_ORDER[*]} "
+  for m in "${MODULE_ORDER[@]}"; do
+    [ -d "$repo/src/$m" ] && [ -n "$(module_project "$repo/src/$m")" ] && echo "$m"
+  done
+  for dir in "$repo"/src/*/; do
+    m="$(basename "$dir")"
+    case "$listed" in *" $m "*) continue ;; esac
+    [ -n "$(module_project "$repo/src/$m")" ] && echo "$m"
+  done
+  return 0
+}
