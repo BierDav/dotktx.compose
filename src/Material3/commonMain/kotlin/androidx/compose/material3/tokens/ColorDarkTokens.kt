@@ -19,149 +19,150 @@
 package androidx.compose.material3.tokens
 
 // DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
-// read it, and the runtime denies them access.
+// read it, and the runtime denies them access. Upstream's getters are inline, which a public object
+// that reads internal ones can't have.
 public object ColorDarkTokens {
-    inline val Background: androidx.compose.ui.graphics.Color
+    val Background: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral6
 
-    inline val Error: androidx.compose.ui.graphics.Color
+    val Error: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Error80
 
-    inline val ErrorContainer: androidx.compose.ui.graphics.Color
+    val ErrorContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Error30
 
-    inline val InverseOnSurface: androidx.compose.ui.graphics.Color
+    val InverseOnSurface: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral20
 
-    inline val InversePrimary: androidx.compose.ui.graphics.Color
+    val InversePrimary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary40
 
-    inline val InverseSurface: androidx.compose.ui.graphics.Color
+    val InverseSurface: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral90
 
-    inline val OnBackground: androidx.compose.ui.graphics.Color
+    val OnBackground: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral90
 
-    inline val OnError: androidx.compose.ui.graphics.Color
+    val OnError: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Error20
 
-    inline val OnErrorContainer: androidx.compose.ui.graphics.Color
+    val OnErrorContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Error90
 
-    inline val OnPrimary: androidx.compose.ui.graphics.Color
+    val OnPrimary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary20
 
-    inline val OnPrimaryContainer: androidx.compose.ui.graphics.Color
+    val OnPrimaryContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary90
 
-    inline val OnPrimaryFixed: androidx.compose.ui.graphics.Color
+    val OnPrimaryFixed: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary10
 
-    inline val OnPrimaryFixedVariant: androidx.compose.ui.graphics.Color
+    val OnPrimaryFixedVariant: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary30
 
-    inline val OnSecondary: androidx.compose.ui.graphics.Color
+    val OnSecondary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary20
 
-    inline val OnSecondaryContainer: androidx.compose.ui.graphics.Color
+    val OnSecondaryContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary90
 
-    inline val OnSecondaryFixed: androidx.compose.ui.graphics.Color
+    val OnSecondaryFixed: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary10
 
-    inline val OnSecondaryFixedVariant: androidx.compose.ui.graphics.Color
+    val OnSecondaryFixedVariant: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary30
 
-    inline val OnSurface: androidx.compose.ui.graphics.Color
+    val OnSurface: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral90
 
-    inline val OnSurfaceVariant: androidx.compose.ui.graphics.Color
+    val OnSurfaceVariant: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.NeutralVariant80
 
-    inline val OnTertiary: androidx.compose.ui.graphics.Color
+    val OnTertiary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary20
 
-    inline val OnTertiaryContainer: androidx.compose.ui.graphics.Color
+    val OnTertiaryContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary90
 
-    inline val OnTertiaryFixed: androidx.compose.ui.graphics.Color
+    val OnTertiaryFixed: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary10
 
-    inline val OnTertiaryFixedVariant: androidx.compose.ui.graphics.Color
+    val OnTertiaryFixedVariant: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary30
 
-    inline val Outline: androidx.compose.ui.graphics.Color
+    val Outline: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.NeutralVariant60
 
-    inline val OutlineVariant: androidx.compose.ui.graphics.Color
+    val OutlineVariant: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.NeutralVariant30
 
-    inline val Primary: androidx.compose.ui.graphics.Color
+    val Primary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary80
 
-    inline val PrimaryContainer: androidx.compose.ui.graphics.Color
+    val PrimaryContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary30
 
-    inline val PrimaryFixed: androidx.compose.ui.graphics.Color
+    val PrimaryFixed: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary90
 
-    inline val PrimaryFixedDim: androidx.compose.ui.graphics.Color
+    val PrimaryFixedDim: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Primary80
 
-    inline val Scrim: androidx.compose.ui.graphics.Color
+    val Scrim: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral0
 
-    inline val Secondary: androidx.compose.ui.graphics.Color
+    val Secondary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary80
 
-    inline val SecondaryContainer: androidx.compose.ui.graphics.Color
+    val SecondaryContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary30
 
-    inline val SecondaryFixed: androidx.compose.ui.graphics.Color
+    val SecondaryFixed: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary90
 
-    inline val SecondaryFixedDim: androidx.compose.ui.graphics.Color
+    val SecondaryFixedDim: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Secondary80
 
-    inline val Surface: androidx.compose.ui.graphics.Color
+    val Surface: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral6
 
-    inline val SurfaceBright: androidx.compose.ui.graphics.Color
+    val SurfaceBright: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral24
 
-    inline val SurfaceContainer: androidx.compose.ui.graphics.Color
+    val SurfaceContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral12
 
-    inline val SurfaceContainerHigh: androidx.compose.ui.graphics.Color
+    val SurfaceContainerHigh: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral17
 
-    inline val SurfaceContainerHighest: androidx.compose.ui.graphics.Color
+    val SurfaceContainerHighest: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral22
 
-    inline val SurfaceContainerLow: androidx.compose.ui.graphics.Color
+    val SurfaceContainerLow: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral10
 
-    inline val SurfaceContainerLowest: androidx.compose.ui.graphics.Color
+    val SurfaceContainerLowest: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral4
 
-    inline val SurfaceDim: androidx.compose.ui.graphics.Color
+    val SurfaceDim: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral6
 
-    inline val SurfaceTint: androidx.compose.ui.graphics.Color
+    val SurfaceTint: androidx.compose.ui.graphics.Color
         get() = Primary
 
-    inline val SurfaceVariant: androidx.compose.ui.graphics.Color
+    val SurfaceVariant: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.NeutralVariant30
 
-    inline val Tertiary: androidx.compose.ui.graphics.Color
+    val Tertiary: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary80
 
-    inline val TertiaryContainer: androidx.compose.ui.graphics.Color
+    val TertiaryContainer: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary30
 
-    inline val TertiaryFixed: androidx.compose.ui.graphics.Color
+    val TertiaryFixed: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary90
 
-    inline val TertiaryFixedDim: androidx.compose.ui.graphics.Color
+    val TertiaryFixedDim: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Tertiary80
 }

@@ -24,10 +24,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.LineHeightStyle
 
 // DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
-// read it, and the runtime denies them access.
+// read it, and the runtime denies them access. Upstream's getters are inline, which a public class
+// that reads internal ones can't have.
 public class TypographyTokens(val fontFamily: FontFamily? = null) {
     val BodyLarge: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.BodyLargeFont,
                 fontWeight = TypeScaleTokens.BodyLargeWeight,
@@ -37,7 +38,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val BodyMedium: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.BodyMediumFont,
                 fontWeight = TypeScaleTokens.BodyMediumWeight,
@@ -47,7 +48,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val BodySmall: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.BodySmallFont,
                 fontWeight = TypeScaleTokens.BodySmallWeight,
@@ -57,7 +58,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val DisplayLarge: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.DisplayLargeFont,
                 fontWeight = TypeScaleTokens.DisplayLargeWeight,
@@ -67,7 +68,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val DisplayMedium: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.DisplayMediumFont,
                 fontWeight = TypeScaleTokens.DisplayMediumWeight,
@@ -77,7 +78,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val DisplaySmall: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.DisplaySmallFont,
                 fontWeight = TypeScaleTokens.DisplaySmallWeight,
@@ -87,7 +88,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val HeadlineLarge: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.HeadlineLargeFont,
                 fontWeight = TypeScaleTokens.HeadlineLargeWeight,
@@ -97,7 +98,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val HeadlineMedium: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.HeadlineMediumFont,
                 fontWeight = TypeScaleTokens.HeadlineMediumWeight,
@@ -107,7 +108,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val HeadlineSmall: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.HeadlineSmallFont,
                 fontWeight = TypeScaleTokens.HeadlineSmallWeight,
@@ -117,7 +118,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val LabelLarge: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.LabelLargeFont,
                 fontWeight = TypeScaleTokens.LabelLargeWeight,
@@ -127,7 +128,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val LabelMedium: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.LabelMediumFont,
                 fontWeight = TypeScaleTokens.LabelMediumWeight,
@@ -137,7 +138,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val LabelSmall: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.LabelSmallFont,
                 fontWeight = TypeScaleTokens.LabelSmallWeight,
@@ -147,7 +148,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val TitleLarge: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.TitleLargeFont,
                 fontWeight = TypeScaleTokens.TitleLargeWeight,
@@ -157,7 +158,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val TitleMedium: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.TitleMediumFont,
                 fontWeight = TypeScaleTokens.TitleMediumWeight,
@@ -167,7 +168,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val TitleSmall: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.TitleSmallFont,
                 fontWeight = TypeScaleTokens.TitleSmallWeight,
@@ -178,7 +179,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
 
     // TODO update with the generated tokens once available
     val BodyLargeEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.BodyLargeEmphasizedFont,
                 fontWeight = TypeScaleTokens.BodyLargeEmphasizedWeight,
@@ -188,7 +189,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val BodyMediumEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.BodyMediumEmphasizedFont,
                 fontWeight = TypeScaleTokens.BodyMediumEmphasizedWeight,
@@ -198,7 +199,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val BodySmallEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.BodySmallEmphasizedFont,
                 fontWeight = TypeScaleTokens.BodySmallEmphasizedWeight,
@@ -208,7 +209,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val DisplayLargeEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.DisplayLargeEmphasizedFont,
                 fontWeight = TypeScaleTokens.DisplayLargeEmphasizedWeight,
@@ -218,7 +219,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val DisplayMediumEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.DisplayMediumEmphasizedFont,
                 fontWeight = TypeScaleTokens.DisplayMediumEmphasizedWeight,
@@ -228,7 +229,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val DisplaySmallEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.DisplaySmallEmphasizedFont,
                 fontWeight = TypeScaleTokens.DisplaySmallEmphasizedWeight,
@@ -238,7 +239,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val HeadlineLargeEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.HeadlineLargeEmphasizedFont,
                 fontWeight = TypeScaleTokens.HeadlineLargeEmphasizedWeight,
@@ -248,7 +249,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val HeadlineMediumEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.HeadlineMediumEmphasizedFont,
                 fontWeight = TypeScaleTokens.HeadlineMediumEmphasizedWeight,
@@ -258,7 +259,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val HeadlineSmallEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.HeadlineSmallEmphasizedFont,
                 fontWeight = TypeScaleTokens.HeadlineSmallEmphasizedWeight,
@@ -268,7 +269,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val LabelLargeEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.LabelLargeEmphasizedFont,
                 fontWeight = TypeScaleTokens.LabelLargeEmphasizedWeight,
@@ -278,7 +279,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val LabelMediumEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.LabelMediumEmphasizedFont,
                 fontWeight = TypeScaleTokens.LabelMediumEmphasizedWeight,
@@ -288,7 +289,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val LabelSmallEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.LabelSmallEmphasizedFont,
                 fontWeight = TypeScaleTokens.LabelSmallEmphasizedWeight,
@@ -298,7 +299,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val TitleLargeEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.TitleLargeEmphasizedFont,
                 fontWeight = TypeScaleTokens.TitleLargeEmphasizedWeight,
@@ -308,7 +309,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val TitleMediumEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.TitleMediumEmphasizedFont,
                 fontWeight = TypeScaleTokens.TitleMediumEmphasizedWeight,
@@ -318,7 +319,7 @@ public class TypographyTokens(val fontFamily: FontFamily? = null) {
             )
 
     val TitleSmallEmphasized: TextStyle
-        inline get() =
+        get() =
             DefaultTextStyle.copy(
                 fontFamily = fontFamily ?: TypeScaleTokens.TitleSmallEmphasizedFont,
                 fontWeight = TypeScaleTokens.TitleSmallEmphasizedWeight,

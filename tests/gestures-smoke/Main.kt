@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 
 const val ROUNDS = 4
 val queue = UiQueue()
@@ -79,6 +80,8 @@ fun pinch(x: Float, y: Float) {
 var taps = 0
 val dragged = ArrayList<String>()
 var dragSum = 0f
+// The fingers go from 40 to 120 apart. Up to 64 the movement only starts the gesture (touch slop).
+const val ZOOM = 120f / 64f
 var zoomA = 1f
 var zoomB = 1f
 var presses = 0
@@ -122,9 +125,9 @@ fun main() {
     for (n in 1..ROUNDS) {
         zoomA = 1f; zoomB = 1f
         pinch(100f, 300f)
-        check("transformable $n", zoomA in 2f..3f && zoomB == 1f, zoomA)
+        check("transformable $n", abs(zoomA - ZOOM) < 0.01f && zoomB == 1f, zoomA)
         pinch(300f, 300f)
-        check("detectTransformGestures $n", zoomB in 2f..3f, zoomB)
+        check("detectTransformGestures $n", abs(zoomB - ZOOM) < 0.01f, zoomB)
     }
     for (n in 1..ROUNDS) {
         val before = scroll.value
