@@ -25,15 +25,27 @@ internal actual fun Image_Image_nPeekPixels(ptr: NativePointer): NativePointer =
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nMakeRaster", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nMakeRaster(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, pixels: InteropPointer, rowBytes: Int): NativePointer
-internal actual fun Image__nMakeRaster(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, pixels: InteropPointer, rowBytes: Int): NativePointer = org_jetbrains_skia_Image__1nMakeRaster(width, height, colorType, alphaType, colorSpacePtr, pixels, rowBytes)
+internal actual fun Image__nMakeRaster(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, pixels: InteropPointer, rowBytes: Int): NativePointer {
+    val result = org_jetbrains_skia_Image__1nMakeRaster(width, height, colorType, alphaType, colorSpacePtr, pixels, rowBytes)
+    org.jetbrains.skia.impl.PixelMemory.onImageCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nMakeRasterData", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nMakeRasterData(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, dataPtr: NativePointer, rowBytes: Int): NativePointer
-internal actual fun Image__nMakeRasterData(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, dataPtr: NativePointer, rowBytes: Int): NativePointer = org_jetbrains_skia_Image__1nMakeRasterData(width, height, colorType, alphaType, colorSpacePtr, dataPtr, rowBytes)
+internal actual fun Image__nMakeRasterData(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, dataPtr: NativePointer, rowBytes: Int): NativePointer {
+    val result = org_jetbrains_skia_Image__1nMakeRasterData(width, height, colorType, alphaType, colorSpacePtr, dataPtr, rowBytes)
+    org.jetbrains.skia.impl.PixelMemory.onImageCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nMakeFromBitmap", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nMakeFromBitmap(bitmapPtr: NativePointer): NativePointer
-internal actual fun Image__nMakeFromBitmap(bitmapPtr: NativePointer): NativePointer = org_jetbrains_skia_Image__1nMakeFromBitmap(bitmapPtr)
+internal actual fun Image__nMakeFromBitmap(bitmapPtr: NativePointer): NativePointer {
+    val result = org_jetbrains_skia_Image__1nMakeFromBitmap(bitmapPtr)
+    org.jetbrains.skia.impl.PixelMemory.onImageCreated(result, source = bitmapPtr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nMakeFromPixmap", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nMakeFromPixmap(pixmapPtr: NativePointer): NativePointer
@@ -41,7 +53,11 @@ internal actual fun Image__nMakeFromPixmap(pixmapPtr: NativePointer): NativePoin
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nMakeFromEncoded", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nMakeFromEncoded(bytes: InteropPointer, encodedLength: Int): NativePointer
-internal actual fun _nMakeFromEncoded(bytes: InteropPointer, encodedLength: Int): NativePointer = org_jetbrains_skia_Image__1nMakeFromEncoded(bytes, encodedLength)
+internal actual fun _nMakeFromEncoded(bytes: InteropPointer, encodedLength: Int): NativePointer {
+    val result = org_jetbrains_skia_Image__1nMakeFromEncoded(bytes, encodedLength)
+    org.jetbrains.skia.impl.PixelMemory.onImageCreated(result, encodedBytes = encodedLength)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nEncodeToData", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nEncodeToData(ptr: NativePointer, format: Int, quality: Int, pngCompressionLevel: Int): NativePointer

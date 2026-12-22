@@ -28,7 +28,18 @@ DotKt only accepts `DllImportAttribute` on top-level `external fun` and we keep 
 - Not done yet: native→managed callbacks (`skiko_initCallbacks`, used by Drawable, PaintFilterCanvas,
   ManagedRunIterator/Shaper run handlers, skottie Logger) need function pointers to managed code
   (`Marshal.GetFunctionPointerForDelegate` / `UnmanagedCallersOnly`); `callback(...)` throws for non-null callbacks.
-- Not done yet: GC-driven finalization of `Managed` objects (no finalizer/SafeHandle subclass from Kotlin yet);
-  native memory is released only by `close()`.
 - InteropScope pins Kotlin primitive arrays with `GCHandle.Alloc(..., Pinned)`; this assumes DotKt lowers
   `ByteArray`/`IntArray`/... to CLR primitive arrays.
+
+## Native memory
+
+- A `Managed` object that is garbage collected frees its native object, like upstream. After
+  `NativeReleaseQueue.attach()` finalizers only queue it, and `drain()` frees it on the caller's thread;
+  `ClrComposeHost` does this, because GPU objects must be freed where the GPU context is current.
+- `PixelMemory` (`clrMain/.../impl/PixelMemory.clr.kt`) reports the pixels of bitmaps, images and raster surfaces of 16 KB
+  and more with `GC.AddMemoryPressure`, shared pixels once. **Don't report them again in an app or an image loader.**
+- Memory pressure alone lets dropped bitmaps pile up (1200 loads of 640 KB: up to 639 at once, 399 MB). So every 8 MB
+  of new pixels start a background collection, at most every 250 ms (262 at once, 170 MB). Change it with
+  `NativeReleaseQueue.collectAfterPixelBytes` (0 = never) and `minPixelCollectIntervalMillis`; `reportedPixelBytes`
+  and `pixelCollections` show what it does.
+- `tests/native-memory-smoke` checks all of this.

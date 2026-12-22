@@ -78,6 +78,30 @@ object NativeReleaseQueue {
     val liveCount: Int
         get() = locked { live }
 
+    /**
+     * Native pixel memory of live bitmaps, images and raster surfaces, as reported to the garbage collector with
+     * `GC.AddMemoryPressure`. Programs that load images must not report it themselves.
+     */
+    val reportedPixelBytes: Long
+        get() = PixelMemory.reportedBytes
+
+    /**
+     * A background garbage collection starts after this many bytes of new pixels, so that dropped bitmaps don't pile up.
+     * 0 turns it off.
+     */
+    var collectAfterPixelBytes: Long
+        get() = PixelMemory.collectAfterBytes
+        set(value) { PixelMemory.collectAfterBytes = value }
+
+    /** The least time between two such collections, so that an animation that creates bitmaps doesn't collect each frame. */
+    var minPixelCollectIntervalMillis: Long
+        get() = PixelMemory.minCollectIntervalMillis
+        set(value) { PixelMemory.minCollectIntervalMillis = value }
+
+    /** How many collections new pixels have started. */
+    val pixelCollections: Int
+        get() = PixelMemory.collections
+
     fun attach() {
         locked { attached++ }
     }
@@ -127,6 +151,7 @@ object NativeReleaseQueue {
     }
 
     private fun free(finalizer: NativePointer, pointer: NativePointer) {
+        PixelMemory.onFree(finalizer, pointer)
         _nInvokeFinalizer(finalizer, pointer)
         locked { live-- }
     }

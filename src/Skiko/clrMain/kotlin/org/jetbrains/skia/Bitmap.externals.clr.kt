@@ -21,11 +21,18 @@ internal actual fun Bitmap__nMake(): NativePointer = org_jetbrains_skia_Bitmap__
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nMakeClone", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nMakeClone(ptr: NativePointer): NativePointer
-internal actual fun Bitmap__nMakeClone(ptr: NativePointer): NativePointer = org_jetbrains_skia_Bitmap__1nMakeClone(ptr)
+internal actual fun Bitmap__nMakeClone(ptr: NativePointer): NativePointer {
+    val result = org_jetbrains_skia_Bitmap__1nMakeClone(ptr)
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(result, source = ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nSwap", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nSwap(ptr: NativePointer, otherPtr: NativePointer)
-internal actual fun Bitmap__nSwap(ptr: NativePointer, otherPtr: NativePointer) = org_jetbrains_skia_Bitmap__1nSwap(ptr, otherPtr)
+internal actual fun Bitmap__nSwap(ptr: NativePointer, otherPtr: NativePointer) {
+    org_jetbrains_skia_Bitmap__1nSwap(ptr, otherPtr)
+    org.jetbrains.skia.impl.PixelMemory.onBitmapsSwapped(ptr, otherPtr)
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nGetImageInfo", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nGetImageInfo(ptr: NativePointer, imageInfo: InteropPointer, colorSpacePtrs: InteropPointer)
@@ -61,7 +68,10 @@ internal actual fun Bitmap__nSetImmutable(ptr: NativePointer) = org_jetbrains_sk
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nReset", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nReset(ptr: NativePointer)
-internal actual fun Bitmap__nReset(ptr: NativePointer) = org_jetbrains_skia_Bitmap__1nReset(ptr)
+internal actual fun Bitmap__nReset(ptr: NativePointer) {
+    org_jetbrains_skia_Bitmap__1nReset(ptr)
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nComputeIsOpaque", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nComputeIsOpaque(ptr: NativePointer): Byte
@@ -69,23 +79,43 @@ internal actual fun Bitmap__nComputeIsOpaque(ptr: NativePointer): Boolean = org_
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nSetImageInfo", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nSetImageInfo(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int): Byte
-internal actual fun Bitmap__nSetImageInfo(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int): Boolean = org_jetbrains_skia_Bitmap__1nSetImageInfo(ptr, width, height, colorType, alphaType, colorSpacePtr, rowBytes) != 0.toByte()
+internal actual fun Bitmap__nSetImageInfo(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nSetImageInfo(ptr, width, height, colorType, alphaType, colorSpacePtr, rowBytes) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nAllocPixelsFlags", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nAllocPixelsFlags(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, flags: Int): Byte
-internal actual fun Bitmap__nAllocPixelsFlags(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, flags: Int): Boolean = org_jetbrains_skia_Bitmap__1nAllocPixelsFlags(ptr, width, height, colorType, alphaType, colorSpacePtr, flags) != 0.toByte()
+internal actual fun Bitmap__nAllocPixelsFlags(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, flags: Int): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nAllocPixelsFlags(ptr, width, height, colorType, alphaType, colorSpacePtr, flags) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nAllocPixelsRowBytes", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nAllocPixelsRowBytes(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int): Byte
-internal actual fun Bitmap__nAllocPixelsRowBytes(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int): Boolean = org_jetbrains_skia_Bitmap__1nAllocPixelsRowBytes(ptr, width, height, colorType, alphaType, colorSpacePtr, rowBytes) != 0.toByte()
+internal actual fun Bitmap__nAllocPixelsRowBytes(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nAllocPixelsRowBytes(ptr, width, height, colorType, alphaType, colorSpacePtr, rowBytes) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nInstallPixels", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nInstallPixels(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, pixels: InteropPointer, rowBytes: Int, pixelsLen: Int): Byte
-internal actual fun Bitmap__nInstallPixels(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, pixels: InteropPointer, rowBytes: Int, pixelsLen: Int): Boolean = org_jetbrains_skia_Bitmap__1nInstallPixels(ptr, width, height, colorType, alphaType, colorSpacePtr, pixels, rowBytes, pixelsLen) != 0.toByte()
+internal actual fun Bitmap__nInstallPixels(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, pixels: InteropPointer, rowBytes: Int, pixelsLen: Int): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nInstallPixels(ptr, width, height, colorType, alphaType, colorSpacePtr, pixels, rowBytes, pixelsLen) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nAllocPixels", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nAllocPixels(ptr: NativePointer): Byte
-internal actual fun Bitmap__nAllocPixels(ptr: NativePointer): Boolean = org_jetbrains_skia_Bitmap__1nAllocPixels(ptr) != 0.toByte()
+internal actual fun Bitmap__nAllocPixels(ptr: NativePointer): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nAllocPixels(ptr) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nGetPixelRef", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nGetPixelRef(ptr: NativePointer): NativePointer
@@ -101,7 +131,10 @@ internal actual fun Bitmap__nGetPixelRefOriginY(ptr: NativePointer): Int = org_j
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nSetPixelRef", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nSetPixelRef(ptr: NativePointer, pixelRefPtr: NativePointer, dx: Int, dy: Int)
-internal actual fun Bitmap__nSetPixelRef(ptr: NativePointer, pixelRefPtr: NativePointer, dx: Int, dy: Int) = org_jetbrains_skia_Bitmap__1nSetPixelRef(ptr, pixelRefPtr, dx, dy)
+internal actual fun Bitmap__nSetPixelRef(ptr: NativePointer, pixelRefPtr: NativePointer, dx: Int, dy: Int) {
+    org_jetbrains_skia_Bitmap__1nSetPixelRef(ptr, pixelRefPtr, dx, dy)
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(ptr)
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nIsReadyToDraw", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nIsReadyToDraw(ptr: NativePointer): Byte
@@ -133,7 +166,11 @@ internal actual fun Bitmap__nGetAlphaf(ptr: NativePointer, x: Int, y: Int): Floa
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nExtractSubset", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nExtractSubset(ptr: NativePointer, dstPtr: NativePointer, left: Int, top: Int, right: Int, bottom: Int): Byte
-internal actual fun Bitmap__nExtractSubset(ptr: NativePointer, dstPtr: NativePointer, left: Int, top: Int, right: Int, bottom: Int): Boolean = org_jetbrains_skia_Bitmap__1nExtractSubset(ptr, dstPtr, left, top, right, bottom) != 0.toByte()
+internal actual fun Bitmap__nExtractSubset(ptr: NativePointer, dstPtr: NativePointer, left: Int, top: Int, right: Int, bottom: Int): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nExtractSubset(ptr, dstPtr, left, top, right, bottom) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(dstPtr, source = ptr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nReadPixels", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nReadPixels(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, dstRowBytes: Int, srcX: Int, srcY: Int, resultBytes: InteropPointer): Byte
@@ -141,7 +178,11 @@ internal actual fun Bitmap__nReadPixels(ptr: NativePointer, width: Int, height: 
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nExtractAlpha", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nExtractAlpha(ptr: NativePointer, dstPtr: NativePointer, paintPtr: NativePointer, iPointResultIntArray: InteropPointer): Byte
-internal actual fun Bitmap__nExtractAlpha(ptr: NativePointer, dstPtr: NativePointer, paintPtr: NativePointer, iPointResultIntArray: InteropPointer): Boolean = org_jetbrains_skia_Bitmap__1nExtractAlpha(ptr, dstPtr, paintPtr, iPointResultIntArray) != 0.toByte()
+internal actual fun Bitmap__nExtractAlpha(ptr: NativePointer, dstPtr: NativePointer, paintPtr: NativePointer, iPointResultIntArray: InteropPointer): Boolean {
+    val result = org_jetbrains_skia_Bitmap__1nExtractAlpha(ptr, dstPtr, paintPtr, iPointResultIntArray) != 0.toByte()
+    org.jetbrains.skia.impl.PixelMemory.onBitmapChanged(dstPtr)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Bitmap__1nPeekPixels", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Bitmap__1nPeekPixels(ptr: NativePointer): NativePointer
