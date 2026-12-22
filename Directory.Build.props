@@ -47,8 +47,8 @@
     <DotKtXComposeVersion Condition="'$(DotKtXVersionSuffix)' != ''">$(DotKtXComposeVersionPrefix)-$(DotKtXVersionSuffix)</DotKtXComposeVersion>
     <!-- compose-multiplatform-core tag the sources come from; modules use Version=$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion). -->
     <ComposeUpstreamVersion>1.13.0</ComposeUpstreamVersion>
-    <DotKtXAtomicFUVersion>[0.9.21]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.19]</DotKtXCoroutinesVersion>
-    <DotKtXSerializationVersion>[0.1.0]</DotKtXSerializationVersion>
+    <DotKtXAtomicFUVersion>[0.9.22-bierdav.5]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.20-bierdav.5]</DotKtXCoroutinesVersion>
+    <DotKtXSerializationVersion>[0.1.1-bierdav.5]</DotKtXSerializationVersion>
   </PropertyGroup>
 </Project>
