@@ -10,6 +10,7 @@ import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.NativePointer
+import org.jetbrains.skiko.InternalSkikoApi
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nGetFinalizer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Canvas__1nGetFinalizer(): NativePointer
@@ -18,6 +19,10 @@ internal actual fun Canvas_Canvas_nGetFinalizer(): NativePointer = org_jetbrains
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nMakeFromBitmap", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Canvas__1nMakeFromBitmap(bitmapPtr: NativePointer, flags: Int, pixelGeometry: Int): NativePointer
 internal actual fun Canvas__nMakeFromBitmap(bitmapPtr: NativePointer, flags: Int, pixelGeometry: Int): NativePointer = org_jetbrains_skia_Canvas__1nMakeFromBitmap(bitmapPtr, flags, pixelGeometry)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nGetSurface", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_Canvas__1nGetSurface(ptr: NativePointer): NativePointer
+internal actual fun Canvas__nGetCanvasSurface(ptr: NativePointer): NativePointer = org_jetbrains_skia_Canvas__1nGetSurface(ptr)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nDrawPoint", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Canvas__1nDrawPoint(ptr: NativePointer, x: Float, y: Float, paintPtr: NativePointer)
@@ -91,6 +96,10 @@ internal actual fun Canvas__nDrawPatch(ptr: NativePointer, cubics: InteropPointe
 private external fun org_jetbrains_skia_Canvas__1nDrawDrawable(ptr: NativePointer, drawablePrt: NativePointer, matrix: InteropPointer)
 internal actual fun Canvas__nDrawDrawable(ptr: NativePointer, drawablePrt: NativePointer, matrix: InteropPointer) = org_jetbrains_skia_Canvas__1nDrawDrawable(ptr, drawablePrt, matrix)
 
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nDrawAnnotation", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_Canvas__1nDrawAnnotation(ptr: NativePointer, left: Float, top: Float, right: Float, bottom: Float, key: InteropPointer, valuePtr: NativePointer)
+internal actual fun Canvas__nDrawAnnotation(ptr: NativePointer, left: Float, top: Float, right: Float, bottom: Float, key: InteropPointer, valuePtr: NativePointer) = org_jetbrains_skia_Canvas__1nDrawAnnotation(ptr, left, top, right, bottom, key, valuePtr)
+
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nClear", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Canvas__1nClear(ptr: NativePointer, color: Int)
 internal actual fun Canvas__nClear(ptr: NativePointer, color: Int) = org_jetbrains_skia_Canvas__1nClear(ptr, color)
@@ -126,6 +135,10 @@ internal actual fun Canvas__nClipPath(ptr: NativePointer, nativePath: NativePoin
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nClipRegion", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Canvas__1nClipRegion(ptr: NativePointer, nativeRegion: NativePointer, mode: Int)
 internal actual fun Canvas__nClipRegion(ptr: NativePointer, nativeRegion: NativePointer, mode: Int) = org_jetbrains_skia_Canvas__1nClipRegion(ptr, nativeRegion, mode)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nGetLocalClipBounds", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_Canvas__1nGetLocalClipBounds(ptr: NativePointer, rectPtr: InteropPointer)
+internal actual fun Canvas__nGetLocalClipBounds(ptr: NativePointer, rectPtr: InteropPointer) = org_jetbrains_skia_Canvas__1nGetLocalClipBounds(ptr, rectPtr)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Canvas__1nTranslate", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Canvas__1nTranslate(ptr: NativePointer, dx: Float, dy: Float)

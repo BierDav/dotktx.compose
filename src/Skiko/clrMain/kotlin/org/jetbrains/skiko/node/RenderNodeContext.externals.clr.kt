@@ -12,8 +12,8 @@ import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.NativePointer
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nMake", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nMake(measureDrawBounds: Byte): NativePointer
-internal actual fun RenderNodeContext_RenderNodeContext_nMake(measureDrawBounds: Boolean): NativePointer = org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nMake((if (measureDrawBounds) 1 else 0).toByte())
+private external fun org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nMake(measureDrawBounds: Byte, snapshotCache: Byte): NativePointer
+internal actual fun RenderNodeContext_RenderNodeContext_nMake(measureDrawBounds: Boolean, snapshotCache: Boolean): NativePointer = org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nMake((if (measureDrawBounds) 1 else 0).toByte(), (if (snapshotCache) 1 else 0).toByte())
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nSetLightingInfo", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skiko_node_RenderNodeContextKt_RenderNodeContext_1nSetLightingInfo(ptr: NativePointer, centerX: Float, centerY: Float, centerZ: Float, radius: Float, ambientShadowAlpha: Float, spotShadowAlpha: Float)

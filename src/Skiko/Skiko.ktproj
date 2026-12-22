@@ -1,15 +1,15 @@
 <Project Sdk="DotKt.Sdk.Mpp">
-  <!-- skiko's Kotlin API (org.jetbrains.skia / org.jetbrains.skiko) from JetBrains/skiko v0.150.1, the version
-       compose-multiplatform-core v1.13.0 pins. commonMain + the generated P/Invoke actuals are produced by
+  <!-- skiko's Kotlin API (org.jetbrains.skia / org.jetbrains.skiko) from skiko 0.158.0 at
+       the commit in scripts/skiko-ref.txt, the one libskiko is built from (compose 1.13.0 itself uses 0.156.1). commonMain + the generated P/Invoke actuals are produced by
        scripts/skiko-gen.py; hand-written CLR actuals are clrMain/**/*.clr.kt (without ".externals."). -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <AssemblyName>$(DotKtXSkikoName)</AssemblyName>
     <PackageId>$(DotKtXSkikoName)</PackageId>
     <IsPackable>true</IsPackable>
-    <Version>$(DotKtXComposeVersion)+skiko-0.150.1</Version>
+    <Version>$(DotKtXComposeVersion)+skiko-0.158.0</Version>
     <Authors>JetBrains,BierDav</Authors>
-    <Description>CLR port of skiko's Kotlin API (org.jetbrains.skia, skiko 0.150.1) for DotKt; native calls P/Invoke libskiko.</Description>
+    <Description>CLR port of skiko's Kotlin API (org.jetbrains.skia, skiko 0.158.0) for DotKt; native calls P/Invoke libskiko.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=org.jetbrains.skiko.InternalSkikoApi -opt-in=org.jetbrains.skiko.ExperimentalSkikoApi -nowarn</DotKtKotcOptions>
   </PropertyGroup>

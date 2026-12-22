@@ -4,22 +4,13 @@ import System.Runtime.InteropServices.Architecture
 import System.Runtime.InteropServices.OSPlatform
 import System.Runtime.InteropServices.RuntimeInformation
 
-internal actual inline fun <R> maybeSynchronized(lock: Any, block: () -> R): R {
-    System.Threading.Monitor.Enter(lock)
-    try {
-        return block()
-    } finally {
-        System.Threading.Monitor.Exit(lock)
-    }
-}
-
 private val stopwatch = System.Diagnostics.Stopwatch.StartNew()
 
 actual fun currentNanoTime(): Long = stopwatch.Elapsed.Ticks * 100L
 
-internal actual fun loadAngleLibrary() {}
-
-internal actual fun loadOpenGLLibrary() {}
+// The host creates the GL context, so libGL is loaded already.
+@InternalSkikoApi
+actual fun loadOpenGLLibrary() {}
 
 actual val hostOs: OS by lazy {
     when {

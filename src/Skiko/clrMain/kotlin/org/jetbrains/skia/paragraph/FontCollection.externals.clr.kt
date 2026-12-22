@@ -6,6 +6,7 @@ package org.jetbrains.skia.paragraph
 import System.Runtime.InteropServices.CallingConvention
 import System.Runtime.InteropServices.DllImportAttribute
 import org.jetbrains.skia.*
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
@@ -54,6 +55,10 @@ internal actual fun FontCollection__nDefaultFallback(ptr: NativePointer): Native
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_paragraph_FontCollection__1nSetEnableFallback", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_paragraph_FontCollection__1nSetEnableFallback(ptr: NativePointer, value: Byte)
 internal actual fun FontCollection__nSetEnableFallback(ptr: NativePointer, value: Boolean) = org_jetbrains_skia_paragraph_FontCollection__1nSetEnableFallback(ptr, (if (value) 1 else 0).toByte())
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_paragraph_FontCollection__1nClearCaches", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_paragraph_FontCollection__1nClearCaches(ptr: NativePointer)
+internal actual fun FontCollection__nClearCaches(ptr: NativePointer) = org_jetbrains_skia_paragraph_FontCollection__1nClearCaches(ptr)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_paragraph_FontCollection__1nGetParagraphCache", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_paragraph_FontCollection__1nGetParagraphCache(ptr: NativePointer): NativePointer

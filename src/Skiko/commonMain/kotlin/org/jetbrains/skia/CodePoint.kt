@@ -16,7 +16,7 @@ internal fun toCodePoint(high: Char, low: Char): CodePoint =
 
 internal fun Int.charCount(): Int = if (this >= MIN_SUPPLEMENTARY_CODE_POINT) 2 else 1
 
-// CLR: functions, not properties: DotKt miscompiles extension properties on CharSequence (garbage at run time).
+// DOTKT-BUG(charsequence-property): upstream has properties.
 internal fun CharSequence.codePoints() = codePointsAt(0)
 
 internal fun CharSequence.codePointsAt(index: Int) = sequence {

@@ -3,6 +3,7 @@ package org.jetbrains.skia.paragraph
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.*
 import org.jetbrains.skia.ExternalSymbolName
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.impl.*
 
 class FontCollection internal constructor(ptr: NativePointer) : RefCnt(ptr) {
@@ -144,6 +145,19 @@ class FontCollection internal constructor(ptr: NativePointer) : RefCnt(ptr) {
         return this
     }
 
+    /**
+     * Clears the paragraph, typeface, and fallback caches. Call this after modifying a font manager
+     * that is already attached to this collection, so subsequent lookups can see the new fonts.
+     */
+    fun clearCaches() {
+        try {
+            Stats.onNativeCall()
+            FontCollection__nClearCaches(_ptr)
+        } finally {
+            reachabilityBarrier(this)
+        }
+    }
+
     val paragraphCache: ParagraphCache
         get() = try {
             Stats.onNativeCall()
@@ -174,5 +188,7 @@ internal expect fun FontCollection__nDefaultFallbackChar(ptr: NativePointer, uni
 internal expect fun FontCollection__nDefaultFallback(ptr: NativePointer): NativePointer
 
 internal expect fun FontCollection__nSetEnableFallback(ptr: NativePointer, value: Boolean)
+
+internal expect fun FontCollection__nClearCaches(ptr: NativePointer)
 
 internal expect fun FontCollection__nGetParagraphCache(ptr: NativePointer): NativePointer

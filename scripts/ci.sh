@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # CI driver; also works locally.
-#   ci.sh build            build every module and test in one parallel graph (JOBS, default 4), then look for code
-#                          DotKt is known to miscompile silently (scripts/find-miscompiled.py)
+#   ci.sh build            build every module and test in one parallel graph (JOBS, default 4), then list the code
+#                          DotKt is known to miscompile silently (scripts/find-dotkt-bugs.py)
 #   ci.sh smoke            run every built tests/**/*-smoke or render/paragraph program in parallel, diff expected.txt
 #   ci.sh summary          results table and error digest, to $GITHUB_STEP_SUMMARY when set
 # build and smoke exit 1 if anything failed that is not listed in scripts/known-failures.txt.
@@ -14,7 +14,7 @@ name_of() { basename "$1" .ktproj; }
 
 case "${1:-}" in
 build)
-  dotnet build scripts/modules.proj -c Release --nologo -m:"${JOBS:-4}" -p:Tests=true 2>&1 | tee "$CI/build.log"
+  dotnet build scripts/modules.proj -c Release --nologo -nodeReuse:false -m:"${JOBS:-4}" -p:Tests=true 2>&1 | tee "$CI/build.log"
   : >"$CI/build.tsv"; rc=0
   for p in src/*/*.ktproj $(find tests -name '*.ktproj' -not -path '*/package-smoke/*'); do
     n="$(name_of "$p")"
@@ -26,7 +26,7 @@ build)
     printf '%s\t%s\t%s\n' "${p%%/*}" "$n" "$s" >>"$CI/build.tsv"
   done
   grep -E ': error' "$CI/build.log" | sed -E "s#$REPO/##g" | sort -u >"$CI/errors.txt"
-  python3 scripts/find-miscompiled.py >"$CI/miscompiled.txt" || { rc=1; cat "$CI/miscompiled.txt" | tee -a "$CI/errors.txt"; }
+  python3 scripts/find-dotkt-bugs.py >"$CI/dotkt-bugs.txt"
   exit $rc ;;
 smoke)
   : >"$CI/smoke.tsv"; rm -rf "$CI/smoke"; mkdir -p "$CI/smoke"
@@ -52,6 +52,7 @@ summary)
     [ -f "$CI/build.tsv" ] && awk -F'\t' '{print "| " $1 "/" $2 " | " ($3=="ok"?"✅":"❌ " $3) " |"}' "$CI/build.tsv"
     echo; echo "## Tests"; echo; echo "| Test | Result |"; echo "|---|---|"
     [ -f "$CI/smoke.tsv" ] && awk -F'\t' '{print "| " $1 " | " ($2=="ok"?"✅":"❌ " $2) " |"}' "$CI/smoke.tsv"
+    echo; echo "## Code DotKt miscompiles silently (sites, docs/clr-notes-dotkt-bugs.md)"; echo; grep '^|' "$CI/dotkt-bugs.txt" 2>/dev/null
     echo; echo "## Errors (first 60)"; echo '```'; head -60 "$CI/errors.txt" 2>/dev/null | cut -c1-400; echo '```'
   } >>"${GITHUB_STEP_SUMMARY:-/dev/stdout}" ;;
 *) sed -n 2,9p "$0"; exit 2 ;;

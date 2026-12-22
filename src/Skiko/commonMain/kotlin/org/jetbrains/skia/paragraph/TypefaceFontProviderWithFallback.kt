@@ -1,6 +1,7 @@
 package org.jetbrains.skia.paragraph
 
 import org.jetbrains.skia.ExternalSymbolName
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.Typeface
 import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.getPtr

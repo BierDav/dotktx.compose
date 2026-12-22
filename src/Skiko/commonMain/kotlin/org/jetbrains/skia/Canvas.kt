@@ -3,6 +3,7 @@ package org.jetbrains.skia
 import org.jetbrains.skia.ImageFilter.Companion.makeDropShadowOnly
 import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
+import org.jetbrains.skiko.InternalSkikoApi
 
 open class Canvas internal constructor(ptr: NativePointer, managed: Boolean, internal val _owner: Any) :
     Managed(ptr, _FinalizerHolder.PTR, managed) {
@@ -54,6 +55,28 @@ open class Canvas internal constructor(ptr: NativePointer, managed: Boolean, int
         Stats.onNativeCall()
         reachabilityBarrier(bitmap)
     }
+
+
+    /**
+     * Returns the Surface this Canvas draws into.
+     *
+     * Canvases obtained from [Surface.canvas] return that surface. Canvases that draw into
+     * a [Bitmap], a [Picture] recording or a document return null.
+     *
+     * The returned surface is borrowed from the Canvas and must not be closed. It keeps the
+     * Canvas owner alive for as long as the borrowed surface is reachable.
+     *
+     * @return the Surface backing this Canvas, if any; null otherwise
+     */
+    val surface: Surface?
+        get() = try {
+            Stats.onNativeCall()
+            val ptr = Canvas__nGetCanvasSurface(_ptr)
+            if (ptr == NullPointer) null else Surface(ptr, _owner, managed = false)
+        } finally {
+            reachabilityBarrier(this)
+            reachabilityBarrier(_owner)
+        }
 
     fun drawPoint(x: Float, y: Float, paint: Paint): Canvas {
         Stats.onNativeCall()
@@ -1069,6 +1092,30 @@ open class Canvas internal constructor(ptr: NativePointer, managed: Boolean, int
         return this
     }
 
+    /**
+     * Associates [key] and [value] with [rect] in the drawing stream.
+     *
+     * The annotation draws nothing itself. It is preserved when the canvas records into a [Picture]
+     * and is delivered again when that picture is played back, which makes it usable as a marker in
+     * a recorded drawing. A canvas that does not recognize the key ignores the annotation.
+     *
+     * @param rect   the region the annotation applies to
+     * @param key    identifies the annotation's meaning to whoever consumes the drawing
+     * @param value  the annotation's data; may be null
+     */
+    fun drawAnnotation(rect: Rect, key: String, value: Data? = null): Canvas {
+        Stats.onNativeCall()
+        try {
+            interopScope {
+                Canvas__nDrawAnnotation(_ptr, rect.left, rect.top, rect.right, rect.bottom, toInterop(key), getPtr(value))
+            }
+        } finally {
+            reachabilityBarrier(this)
+            reachabilityBarrier(value)
+        }
+        return this
+    }
+
     fun clear(color: Int): Canvas {
         Stats.onNativeCall()
         try {
@@ -1235,6 +1282,22 @@ open class Canvas internal constructor(ptr: NativePointer, managed: Boolean, int
     fun clipRegion(r: Region): Canvas {
         return clipRegion(r, ClipMode.INTERSECT)
     }
+
+    /**
+     * Returns bounds of clip in local coordinates.
+     *
+     * The returned [Rect] is outset by one device pixel to account for partial pixel coverage
+     * in case the clip is anti-aliased.
+     *
+     * If the clip is empty, returns an empty [Rect].
+     */
+    val localClipBounds: Rect
+        get() = try {
+            Stats.onNativeCall()
+            Rect.fromInteropPointer { Canvas__nGetLocalClipBounds(_ptr, it) }
+        } finally {
+            reachabilityBarrier(this)
+        }
 
     fun translate(dx: Float, dy: Float): Canvas {
         interopScope {
@@ -1593,6 +1656,8 @@ internal expect fun Canvas_Canvas_nGetFinalizer(): NativePointer
 
 internal expect fun Canvas__nMakeFromBitmap(bitmapPtr: NativePointer, flags: Int, pixelGeometry: Int): NativePointer
 
+internal expect fun Canvas__nGetCanvasSurface(ptr: NativePointer): NativePointer
+
 internal expect fun Canvas__nDrawPoint(ptr: NativePointer, x: Float, y: Float, paintPtr: NativePointer)
 
 internal expect fun Canvas__nDrawPoints(ptr: NativePointer, mode: Int, coordsCount: Int, coords: InteropPointer, paintPtr: NativePointer)
@@ -1633,6 +1698,8 @@ internal expect fun Canvas__nDrawPatch(ptr: NativePointer, cubics: InteropPointe
 
 internal expect fun Canvas__nDrawDrawable(ptr: NativePointer, drawablePrt: NativePointer, matrix: InteropPointer)
 
+internal expect fun Canvas__nDrawAnnotation(ptr: NativePointer, left: Float, top: Float, right: Float, bottom: Float, key: InteropPointer, valuePtr: NativePointer)
+
 internal expect fun Canvas__nClear(ptr: NativePointer, color: Int)
 
 internal expect fun Canvas__nDrawPaint(ptr: NativePointer, paintPtr: NativePointer)
@@ -1651,6 +1718,8 @@ internal expect fun Canvas__nClipRRect(ptr: NativePointer, left: Float, top: Flo
 internal expect fun Canvas__nClipPath(ptr: NativePointer, nativePath: NativePointer, mode: Int, antiAlias: Boolean)
 
 internal expect fun Canvas__nClipRegion(ptr: NativePointer, nativeRegion: NativePointer, mode: Int)
+
+internal expect fun Canvas__nGetLocalClipBounds(ptr: NativePointer, rectPtr: InteropPointer)
 
 internal expect fun Canvas__nTranslate(ptr: NativePointer, dx: Float, dy: Float)
 
@@ -1684,7 +1753,8 @@ internal expect fun Canvas__nRestore(ptr: NativePointer)
 
 internal expect fun Canvas__nRestoreToCount(ptr: NativePointer, saveCount: Int)
 
-internal inline fun Canvas.runRestoringState(block: Canvas.() -> Unit) {
+@InternalSkikoApi
+inline fun Canvas.runRestoringState(block: Canvas.() -> Unit) {
     val restoreCount = save()
     try {
         block()

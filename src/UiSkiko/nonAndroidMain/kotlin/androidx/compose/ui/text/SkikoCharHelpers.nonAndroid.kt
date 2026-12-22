@@ -104,7 +104,7 @@ private val PUSH_DIRECTIONAL_ISOLATE_RANGE: IntRange = 0x2066..0x2068
  */
 private const val POP_DIRECTIONAL_ISOLATE_CODE_POINT: Int = 0x2069
 
-// CLR: functions, not properties: DotKt miscompiles extension properties on CharSequence (garbage at run time).
+// DOTKT-BUG(charsequence-property): upstream has properties.
 private fun CharSequence.codePointsOutsideDirectionalIsolate() = sequence {
     var openIsolateCount = 0
     for (codePoint in codePoints()) {

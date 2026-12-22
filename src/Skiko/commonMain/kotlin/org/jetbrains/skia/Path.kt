@@ -19,9 +19,6 @@ import kotlin.math.min
  * When used to draw a filled area, Path describes whether the fill is inside or
  * outside the geometry. Path also describes the winding rule used to fill
  * overlapping contours.
- *
- * Internally, Path lazily computes metrics likes bounds and convexity. Call
- * [updateBoundsCache] to make Path thread safe.
  */
 class Path internal constructor(ptr: NativePointer) : Managed(ptr, _FinalizerHolder.PTR), Iterable<PathSegment?> {
     companion object {
@@ -166,7 +163,7 @@ class Path internal constructor(ptr: NativePointer) : Managed(ptr, _FinalizerHol
         ): Path {
             Stats.onNativeCall()
             return interopScope {
-                val result = Path__nMakeFromRRect(toInterop(rrect.radii), rrect.left, rrect.top, rrect.right, rrect.bottom, direction.ordinal, startIndex)
+                val result = Path__nMakeFromRRect(toInterop(rrect.radii), rrect.radii.size, rrect.left, rrect.top, rrect.right, rrect.bottom, direction.ordinal, startIndex)
                 require(result != NullPointer) { "Failed to create Path from rounded rectangle" }
                 Path(result)
             }
@@ -332,15 +329,17 @@ class Path internal constructor(ptr: NativePointer) : Managed(ptr, _FinalizerHol
          * @param p2    conic end Point
          * @param w     conic weight
          * @param pow2  quad count, as power of two, normally 0 to 5 (1 to 32 quad curves)
-         * @return      number of quad curves written to pts
+         * @return      the quad curves' points: the start point, followed by the control and end points of
+         *              each quad curve
          */
         fun convertConicToQuads(p0: Point, p1: Point, p2: Point, w: Float, pow2: Int): Array<Point> {
             Stats.onNativeCall()
             val maxResultPointCount = (1 + 2 * (1 shl pow2)) // See Skia docs
-            var pointCount = 0
+            var quadCount = 0
             val coords = withResult(FloatArray(maxResultPointCount * 2)) {
-                pointCount = Path__nConvertConicToQuads(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, w, pow2, it)
+                quadCount = Path__nConvertConicToQuads(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, w, pow2, it)
             }
+            val pointCount = 1 + 2 * quadCount
             return Array(pointCount) { Point(coords[2 * it], coords[2 * it + 1]) }
         }
 
@@ -624,8 +623,7 @@ class Path internal constructor(ptr: NativePointer) : Managed(ptr, _FinalizerHol
     val isFinite: Boolean
         get() = try {
             Stats.onNativeCall()
-            // TODO For some reason this method returns 0 instead of false in JS target, investigate
-            !!Path__nIsFinite(_ptr)
+            Path__nIsFinite(_ptr)
         } finally {
             reachabilityBarrier(this)
         }
@@ -936,23 +934,6 @@ class Path internal constructor(ptr: NativePointer) : Managed(ptr, _FinalizerHol
         }
 
     /**
-     * Updates internal bounds so that subsequent calls to [bounds] are instantaneous.
-     * Unaltered copies of Path may also access cached bounds through [bounds].
-     *
-     * For now, identical to calling [bounds] and ignoring the returned value.
-     *
-     * Call to prepare Path subsequently drawn from multiple threads,
-     * to avoid a race condition where each draw separately computes the bounds.
-     *
-     * @return  this
-     */
-    fun updateBoundsCache(): Path {
-        Stats.onNativeCall()
-        Path__nUpdateBoundsCache(_ptr)
-        return this
-    }
-
-    /**
      * Returns minimum and maximum axes values of the lines and curves in Path.
      * Returns (0, 0, 0, 0) if Path contains no points.
      * Returned bounds width and height may be larger or smaller than area affected
@@ -1205,7 +1186,7 @@ internal expect fun Path__nMakeFromOval(left: Float, top: Float, right: Float, b
 
 internal expect fun Path__nMakeFromCircle(centerX: Float, centerY: Float, radius: Float, direction: Int): NativePointer
 
-internal expect fun Path__nMakeFromRRect(radii: InteropPointer, left: Float, top: Float, right: Float, bottom: Float, direction: Int, startIndex: Int): NativePointer
+internal expect fun Path__nMakeFromRRect(radii: InteropPointer, radiiSize: Int, left: Float, top: Float, right: Float, bottom: Float, direction: Int, startIndex: Int): NativePointer
 
 internal expect fun Path__nMakeFromRRectXY(left: Float, top: Float, right: Float, bottom: Float, rx: Float, ry: Float, direction: Int): NativePointer
 
@@ -1256,8 +1237,6 @@ internal expect fun Path__nGetVerbs(ptr: NativePointer, verbs: InteropPointer, m
 internal expect fun Path__nApproximateBytesUsed(ptr: NativePointer): Int
 
 internal expect fun Path__nGetBounds(ptr: NativePointer, rect: InteropPointer)
-
-internal expect fun Path__nUpdateBoundsCache(ptr: NativePointer)
 
 internal expect fun Path__nComputeTightBounds(ptr: NativePointer, rect: InteropPointer)
 

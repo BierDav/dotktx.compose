@@ -7,6 +7,7 @@ import System.Runtime.InteropServices.CallingConvention
 import System.Runtime.InteropServices.DllImportAttribute
 import org.jetbrains.skia.Font
 import org.jetbrains.skia.FontMgr
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.ManagedString
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad

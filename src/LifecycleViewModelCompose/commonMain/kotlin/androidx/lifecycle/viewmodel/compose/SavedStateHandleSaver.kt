@@ -63,6 +63,7 @@ public fun <T : Any> SavedStateHandle.saveable(
 
     // Hook up saving the state to the SavedStateHandle
     setSavedStateProvider(key) {
+        // DOTKT-BUG(sam-reference): upstream passes ::validateValue.
         savedState(mapOf("value" to with(saver) { SaverScope { validateValue(it) }.save(value) }))
     }
     return value

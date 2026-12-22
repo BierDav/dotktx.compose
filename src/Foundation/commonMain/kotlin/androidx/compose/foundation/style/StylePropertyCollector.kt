@@ -26,6 +26,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.TwoWayConverter
+import androidx.compose.animation.core.VectorizedAnimationSpec
 import androidx.compose.animation.core.VectorizedFiniteAnimationSpec
 import androidx.compose.runtime.CompositionLocal
 import androidx.compose.ui.node.currentValueOf
@@ -40,7 +41,7 @@ private typealias SpecMap = MutableScatterMap<StyleProperty<*>, AnimationSpec<Fl
 private object UnspecifiedAnimationSpec : FiniteAnimationSpec<Float> {
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<Float, V>
-    ): VectorizedFiniteAnimationSpec<V> {
+    ): VectorizedAnimationSpec<V> {
         error("Not implemented")
     }
 }

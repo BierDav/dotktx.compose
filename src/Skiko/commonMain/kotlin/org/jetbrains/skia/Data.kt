@@ -44,6 +44,15 @@ class Data @InternalSkikoApi constructor(ptr: NativePointer) : Managed(ptr, _Fin
         }
 
         /**
+         * Create a new dataref from a pointer allocated by malloc. The Data object
+         * takes ownership of that allocation, and will handle calling sk_free.
+         */
+        fun makeFromMalloc(memoryAddr: NativePointer, length: Int): Data {
+            Stats.onNativeCall()
+            return Data(Data__nMakeFromMalloc(memoryAddr, length))
+        }
+
+        /**
          * Returns a new empty dataref (or a reference to a shared empty dataref).
          * New or shared, the caller must see that [.close] is eventually called.
          */
@@ -152,6 +161,8 @@ internal expect fun Data__nEquals(ptr: NativePointer, otherPtr: NativePointer): 
 internal expect fun Data__nMakeFromBytes(bytes: InteropPointer, offset: Int, length: Int): NativePointer
 
 internal expect fun Data__nMakeWithoutCopy(memoryAddr: NativePointer, length: Int): NativePointer
+
+internal expect fun Data__nMakeFromMalloc(memoryAddr: NativePointer, length: Int): NativePointer
 
 internal expect fun _nMakeFromFileName(path: InteropPointer): NativePointer
 

@@ -6,6 +6,10 @@
     <!-- Keep generated files outside source sets and isolate each project's intermediates. -->
     <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <!-- The commit hash would change every assembly on every commit, and with it everything that references it. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceLink>false</EnableSourceLink>
+    <DotKtDll2KlibJobs Condition="'$(DotKtDll2KlibJobs)' == ''">4</DotKtDll2KlibJobs>
     <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages/</PackageOutputPath>
 
     <!-- Assembly/package names: "DotKtX." + the PascalCase Kotlin root package (decided 2026-11-19).

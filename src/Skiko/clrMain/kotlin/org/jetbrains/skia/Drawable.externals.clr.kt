@@ -9,7 +9,7 @@ import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.NativePointer
-import org.jetbrains.skiko.maybeSynchronized
+import org.jetbrains.skiko.internal.maybeSynchronized
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Drawable__1nGetFinalizer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Drawable__1nGetFinalizer(): NativePointer

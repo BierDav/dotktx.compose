@@ -3,6 +3,7 @@ package org.jetbrains.skia.shaper
 import org.jetbrains.skia.ExternalSymbolName
 import org.jetbrains.skia.Font
 import org.jetbrains.skia.FontMgr
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.ManagedString
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.NativePointer
