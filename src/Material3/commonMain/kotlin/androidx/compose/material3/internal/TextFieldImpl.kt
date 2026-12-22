@@ -235,9 +235,10 @@ internal fun CommonDecorationBox(
         }
     }
 
-    val labelProgressProducer = { labelProgress?.value ?: 1f }
-    val placeholderAlphaProducer = { placeholderAlpha?.value ?: 0f }
-    val affixAlphaProducer = { affixAlpha?.value ?: 0f }
+    // DOTKT-BUG(sam-reference): upstream has plain lambdas here, converted where they are passed on.
+    val labelProgressProducer = FloatProducer { labelProgress?.value ?: 1f }
+    val placeholderAlphaProducer = FloatProducer { placeholderAlpha?.value ?: 0f }
+    val affixAlphaProducer = FloatProducer { affixAlpha?.value ?: 0f }
 
     if (labelPosition is TextFieldLabelPosition.Cutout) {
         val cutoutSize = remember { mutableStateOf(Size.Zero) }

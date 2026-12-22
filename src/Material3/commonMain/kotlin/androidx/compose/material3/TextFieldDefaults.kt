@@ -248,7 +248,8 @@ public object TextFieldDefaults {
             )
         Box(
             modifier
-                .textFieldBackground(containerColor::value, shape)
+                // DOTKT-BUG(sam-reference): upstream is `containerColor::value`.
+                .textFieldBackground({ containerColor.value }, shape)
                 .indicatorLine(
                     enabled = enabled,
                     isError = isError,
@@ -1174,7 +1175,8 @@ public object OutlinedTextFieldDefaults {
         Box(
             modifier
                 .border(borderStroke.value, shape)
-                .textFieldBackground(containerColor::value, shape)
+                // DOTKT-BUG(sam-reference): upstream is `containerColor::value`.
+                .textFieldBackground({ containerColor.value }, shape)
         )
     }
 

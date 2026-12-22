@@ -672,17 +672,7 @@ public fun <T : Any> NavDisplay(
     val currentOverlayScenes = remember { SnapshotStateList<OverlayScene<T>>() }
 
     LaunchedEffect(overlayScenes) {
-        // we want a unique set of overlay scenes, but it needs to be ordered to preserve z-order
-        overlayScenes.fastForEach {
-            if (
-                !currentOverlayScenes
-                    .toList()
-                    .fastMap { currScene -> currScene.key }
-                    .contains(it.key)
-            ) {
-                currentOverlayScenes.add(it)
-            }
-        }
+        addNewOverlayScenes(currentOverlayScenes, overlayScenes)
     }
 
     // Determine which entries should be rendered within each currently rendered scene,
@@ -941,4 +931,22 @@ public expect fun <T : Any> defaultPredictivePopTransitionSpec():
 
 internal data class AnimatedSceneKey(val clazz: KClass<*>, val key: Any) {
     constructor(scene: Scene<*>) : this(scene::class, scene.key)
+}
+
+// DOTKT-BUG(suspend-inline-local): upstream has this loop in place, in a suspend lambda.
+private fun <T : Any> addNewOverlayScenes(
+    currentOverlayScenes: MutableList<OverlayScene<T>>,
+    overlayScenes: List<OverlayScene<T>>,
+) {
+    // we want a unique set of overlay scenes, but it needs to be ordered to preserve z-order
+    overlayScenes.fastForEach {
+        if (
+            !currentOverlayScenes
+                .toList()
+                .fastMap { currScene -> currScene.key }
+                .contains(it.key)
+        ) {
+            currentOverlayScenes.add(it)
+        }
+    }
 }

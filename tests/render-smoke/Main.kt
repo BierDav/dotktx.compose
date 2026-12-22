@@ -1,6 +1,7 @@
 // First pixels: a ComposeScene with Box, BasicText and a clickable, drawn into a Skia raster surface.
 // Checks background, box and text pixels, then that each of two Enter presses on the focused clickable, three mouse
-// clicks and two taps recompose and repaint. Repeated, because a gesture or frame loop may work only once.
+// clicks and two taps recompose and repaint. Repeated, because a gesture or frame loop may work only once. At the end,
+// that close() frees the Skia objects of its scene, not a later garbage collection.
 // Usage: render-smoke <font.ttf> [<out.png>]
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Surface
+import org.jetbrains.skia.impl.NativeReleaseQueue
 
 const val W = 320
 const val H = 200
@@ -95,6 +97,17 @@ fun Screen(button: FocusRequester, family: FontFamily) {
     }
 }
 
+/** Opens, draws and closes a scene. Returns the live Skia objects while it was open and right after close(). */
+fun openAndClose(surface: Surface, family: FontFamily): Pair<Int, Int> {
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = W, heightPx = H)
+    val button = FocusRequester()
+    host.setContent { Screen(button, family) }
+    for (i in 1..20) { ticker = i; frame(host, surface) }
+    val open = NativeReleaseQueue.liveCount
+    host.close()
+    return Pair(open, NativeReleaseQueue.liveCount)
+}
+
 fun main(args: Array<String>) {
     val raw = System.IO.File.ReadAllBytes(args[0])
     val family = FontFamily(Font("smoke-font", ByteArray(raw.size) { raw[it].toByte() }, FontWeight.Normal))
@@ -150,6 +163,15 @@ fun main(args: Array<String>) {
         System.IO.File.WriteAllBytes(args[1], UByteArray(png.size) { png[it].toUByte() })
     }
     host.close()
+
+    // Compose keeps the fonts of the last 16 scenes in a global cache (GlobalTypefaceRequestCache), so what is left
+    // grows by a font collection, a font provider and a typeface per scene until that cache is full.
+    val scenes = List(40) { openAndClose(surface, family) }
+    val left = scenes.map { it.second }
+    val perScene = left.zipWithNext { a, b -> b - a }
+    println("     live Skia objects after close(): $left")
+    check("close() frees the scene's Skia objects", perScene.all { it <= 3 } && scenes.all { it.first - it.second > 40 }, scenes.toString())
+    check("what is left is limited", left[39] == left[25], left.toString())
     println(if (failures == 0) "render-smoke OK" else "render-smoke: $failures FAILED")
     if (failures != 0) throw IllegalStateException("render-smoke failed")
 }
