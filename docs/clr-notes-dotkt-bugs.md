@@ -40,7 +40,7 @@ The goal is to build on plain upstream DotKt. Each workaround is small and marke
 
 "retest" is `tests/retest` in BierDav/dotkt, branch `clr/retest-0.9.41`.
 
-### With the patched DotKt SDK, build 5 (0.9.42-bierdav.5)
+### With the patched DotKt SDK, builds 5 and 6 (0.9.42-bierdav.N)
 
 Fixed: `suspend-inline-local`, `try-loop`, `loop-jump`, `elvis-nullable-primitive`, `safe-call-primitive`, `mixed-width`,
 `nullable-enum-composable`, and navigation3 pages declared with `entry<T>` (`tests/navigation3-smoke`). The workarounds
@@ -52,6 +52,10 @@ upstream's code at all their markers, every module and test builds, ILVerify fin
 Not fixed, tried again with small programs: `sam-reference`, `composable-sam`, `object-init-cycle`, `charsequence-check`,
 `covariant-charsequence`, `anonymous-generic-member`, `suspend-nullable-generic-try`, `private-constructor-reference`. The
 others in the table were not tried again.
+
+Build 6 fixes the same ones. New in it, as in plain 0.9.41: `contains` and `indexOf` don't find a composable lambda in a
+`MutableList<@Composable () -> Unit>`. Storing, reading and calling them works, in maps too. No list of composables in
+these modules is searched.
 
 ### Generic objects created by reflection (NativeAOT)
 

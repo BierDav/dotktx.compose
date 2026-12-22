@@ -1,7 +1,10 @@
 // Material 3 components in a Scaffold, drawn into a Skia raster surface: each is operated more than once, and its state
 // and its pixels are checked every time, because a gesture or an animation loop may work only once.
 // Usage: material3-render-smoke <font.ttf> [<out.png>]
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -12,6 +15,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -97,6 +101,26 @@ fun Screen() {
     )
 }
 
+var lists by mutableStateOf(false)
+var boxes by mutableStateOf(3)
+var trailing by mutableStateOf(false)
+
+/** Components that keep composable lambdas in lists: DotKt treats function objects in collections differently. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Lists() {
+    Box(Modifier.fillMaxSize().background(Color.White)) {
+        ListItem(
+            headlineContent = { Text("Headline") },
+            leadingContent = { Box(Modifier.size(40.dp).background(Color.Red)) },
+            trailingContent = if (trailing) ({ Box(Modifier.size(40.dp).background(Color.Blue)) }) else null,
+        )
+        FlowRow(Modifier.offset(20.dp, 200.dp).width(200.dp)) {
+            repeat(boxes) { Box(Modifier.size(60.dp, 30.dp).background(if (it % 2 == 0) bar else Color.Blue)) }
+        }
+    }
+}
+
 lateinit var host: ClrComposeHost
 val surface = Surface.makeRasterN32Premul(W, H)
 
@@ -150,7 +174,7 @@ fun main(args: Array<String>) {
     val family = FontFamily(Font("smoke-font", ByteArray(raw.size) { raw[it].toByte() }, FontWeight.Normal))
     val type = Typography(fontFamily = family)
     host = ClrComposeHost(post = { queue.post(it) }, widthPx = W, heightPx = H)
-    host.setContent { MaterialTheme(colorScheme = scheme, typography = type) { Screen() } }
+    host.setContent { MaterialTheme(colorScheme = scheme, typography = type) { if (lists) Lists() else Screen() } }
     draw()
     checkNear("top app bar", 400, 30, bar)
     check("title", dark(10..120, 10..55) > 40)
@@ -231,6 +255,21 @@ fun main(args: Array<String>) {
         checkNear("dialog $n: the screen is back", 460, 600, Color.White)
         click(120f, 124f)
         check("dialog $n: the button works again", clicks == clicked + 1, "$clicks")
+    }
+    lists = true
+    for (n in 1..3) {
+        trailing = false; boxes = 3
+        draw()
+        checkNear("lists $n: the list item's leading box", 36, 28, Color.Red)
+        checkNear("lists $n: no trailing box", 444, 28, Color.White)
+        check("lists $n: the headline", dark(72..300, 10..46) > 50, "${dark(72..300, 10..46)}")
+        checkNear("lists $n: third box of the FlowRow", 170, 215, bar)
+        checkNear("lists $n: one row", 50, 245, Color.White)
+        trailing = true; boxes = 5
+        draw()
+        checkNear("lists $n: trailing box", 444, 28, Color.Blue)
+        checkNear("lists $n: fourth box in a second row", 50, 245, Color.Blue)
+        checkNear("lists $n: fifth box", 110, 245, bar)
     }
     host.close()
     println(if (failures == 0) "material3-render-smoke OK" else "material3-render-smoke: $failures FAILED")
