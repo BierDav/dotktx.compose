@@ -55,6 +55,30 @@ def parse_params(params):
     return out
 
 
+# Calls after which an object may own other pixels: what the generated function tells PixelMemory.clr.kt about it.
+PIXEL_HOOKS = {
+    'org_jetbrains_skia_Bitmap__1n' + f: 'onBitmapChanged(ptr)'
+    for f in ('Reset', 'SetImageInfo', 'AllocPixelsFlags', 'AllocPixelsRowBytes', 'InstallPixels', 'AllocPixels',
+              'SetPixelRef')
+} | {
+    'org_jetbrains_skia_Bitmap__1nMakeClone': 'onBitmapChanged(result, source = ptr)',
+    'org_jetbrains_skia_Bitmap__1nExtractSubset': 'onBitmapChanged(dstPtr, source = ptr)',
+    'org_jetbrains_skia_Bitmap__1nExtractAlpha': 'onBitmapChanged(dstPtr)',
+    'org_jetbrains_skia_Bitmap__1nSwap': 'onBitmapsSwapped(ptr, otherPtr)',
+    'org_jetbrains_skia_Image__1nMakeRaster': 'onImageCreated(result)',
+    'org_jetbrains_skia_Image__1nMakeRasterData': 'onImageCreated(result)',
+    'org_jetbrains_skia_Image__1nMakeFromBitmap': 'onImageCreated(result, source = bitmapPtr)',
+    'org_jetbrains_skia_Image__1nMakeFromEncoded': 'onImageCreated(result, encodedBytes = encodedLength)',
+    'org_jetbrains_skia_Surface__1nMakeImageSnapshot': 'onImageCreated(result)',
+    'org_jetbrains_skia_Surface__1nMakeImageSnapshotR': 'onImageCreated(result)',
+    'org_jetbrains_skia_Surface__1nMakeRaster': 'onSurfaceCreated(result)',
+    'org_jetbrains_skia_Surface__1nMakeRasterN32Premul': 'onSurfaceCreated(result)',
+    'org_jetbrains_skia_Surface__1nMakeSurface': 'onSurfaceCreated(result)',
+    'org_jetbrains_skia_Surface__1nMakeSurfaceI': 'onSurfaceCreated(result)',
+}
+hooked = set()
+
+
 def native_type(t):
     return 'Byte' if t == 'Boolean' else t
 
@@ -109,8 +133,16 @@ def transform_common(path, rel, text, clr_root):
             renames[name] = new
         ps = ', '.join(f'{n}: {t}' for n, t in params)
         r = f': {ret}' if ret != 'Unit' else ''
-        actuals.append(pinvoke_decl(sym, sym, params, ret)
-                       + f'internal actual fun {new}({ps}){r} = {call_expr(sym, params, ret)}\n')
+        call = call_expr(sym, params, ret)
+        if sym in PIXEL_HOOKS:
+            hooked.add(sym)
+            body = (f'{{\n    val result = {call}\n    org.jetbrains.skia.impl.PixelMemory.{PIXEL_HOOKS[sym]}\n'
+                    '    return result\n}\n')
+            if ret == 'Unit':
+                body = f'{{\n    {call}\n    org.jetbrains.skia.impl.PixelMemory.{PIXEL_HOOKS[sym]}\n}}\n'
+            actuals.append(pinvoke_decl(sym, sym, params, ret) + f'internal actual fun {new}({ps}){r} {body}')
+        else:
+            actuals.append(pinvoke_decl(sym, sym, params, ret) + f'internal actual fun {new}({ps}){r} = {call}\n')
         return f'{m.group("indent")}internal expect fun {new}({ps}){r}'
 
     out = EXT_RE.sub(repl, text)
@@ -231,6 +263,8 @@ def main():
             out = transform_platform(open(p).read())
             check_done(rel, out)
             write(dst, out)
+    if hooked != set(PIXEL_HOOKS):
+        raise SystemExit(f'skiko-gen: no such function: {sorted(set(PIXEL_HOOKS) - hooked)}')
     print(f'transformed {n} common files')
 
 

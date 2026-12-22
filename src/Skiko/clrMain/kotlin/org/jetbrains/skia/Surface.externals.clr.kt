@@ -41,11 +41,19 @@ internal actual fun Surface__nMakeRasterDirectWithPixmap(pixmapPtr: NativePointe
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeRaster", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeRaster(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int, surfaceProps: InteropPointer): NativePointer
-internal actual fun Surface__nMakeRaster(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int, surfaceProps: InteropPointer): NativePointer = org_jetbrains_skia_Surface__1nMakeRaster(width, height, colorType, alphaType, colorSpacePtr, rowBytes, surfaceProps)
+internal actual fun Surface__nMakeRaster(width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, rowBytes: Int, surfaceProps: InteropPointer): NativePointer {
+    val result = org_jetbrains_skia_Surface__1nMakeRaster(width, height, colorType, alphaType, colorSpacePtr, rowBytes, surfaceProps)
+    org.jetbrains.skia.impl.PixelMemory.onSurfaceCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeRasterN32Premul", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeRasterN32Premul(width: Int, height: Int): NativePointer
-internal actual fun Surface__nMakeRasterN32Premul(width: Int, height: Int): NativePointer = org_jetbrains_skia_Surface__1nMakeRasterN32Premul(width, height)
+internal actual fun Surface__nMakeRasterN32Premul(width: Int, height: Int): NativePointer {
+    val result = org_jetbrains_skia_Surface__1nMakeRasterN32Premul(width, height)
+    org.jetbrains.skia.impl.PixelMemory.onSurfaceCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeNull", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeNull(width: Int, height: Int): NativePointer
@@ -65,19 +73,35 @@ internal actual fun Surface__nGetCanvas(ptr: NativePointer): NativePointer = org
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeSurfaceI", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeSurfaceI(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer): NativePointer
-internal actual fun Surface__nMakeSurfaceI(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer): NativePointer = org_jetbrains_skia_Surface__1nMakeSurfaceI(ptr, width, height, colorType, alphaType, colorSpacePtr)
+internal actual fun Surface__nMakeSurfaceI(ptr: NativePointer, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer): NativePointer {
+    val result = org_jetbrains_skia_Surface__1nMakeSurfaceI(ptr, width, height, colorType, alphaType, colorSpacePtr)
+    org.jetbrains.skia.impl.PixelMemory.onSurfaceCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeSurface", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeSurface(ptr: NativePointer, width: Int, height: Int): NativePointer
-internal actual fun Surface__nMakeSurface(ptr: NativePointer, width: Int, height: Int): NativePointer = org_jetbrains_skia_Surface__1nMakeSurface(ptr, width, height)
+internal actual fun Surface__nMakeSurface(ptr: NativePointer, width: Int, height: Int): NativePointer {
+    val result = org_jetbrains_skia_Surface__1nMakeSurface(ptr, width, height)
+    org.jetbrains.skia.impl.PixelMemory.onSurfaceCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeImageSnapshot", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeImageSnapshot(ptr: NativePointer): NativePointer
-internal actual fun Surface__nMakeImageSnapshot(ptr: NativePointer): NativePointer = org_jetbrains_skia_Surface__1nMakeImageSnapshot(ptr)
+internal actual fun Surface__nMakeImageSnapshot(ptr: NativePointer): NativePointer {
+    val result = org_jetbrains_skia_Surface__1nMakeImageSnapshot(ptr)
+    org.jetbrains.skia.impl.PixelMemory.onImageCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeImageSnapshotR", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeImageSnapshotR(ptr: NativePointer, left: Int, top: Int, right: Int, bottom: Int): NativePointer
-internal actual fun Surface__nMakeImageSnapshotR(ptr: NativePointer, left: Int, top: Int, right: Int, bottom: Int): NativePointer = org_jetbrains_skia_Surface__1nMakeImageSnapshotR(ptr, left, top, right, bottom)
+internal actual fun Surface__nMakeImageSnapshotR(ptr: NativePointer, left: Int, top: Int, right: Int, bottom: Int): NativePointer {
+    val result = org_jetbrains_skia_Surface__1nMakeImageSnapshotR(ptr, left, top, right, bottom)
+    org.jetbrains.skia.impl.PixelMemory.onImageCreated(result)
+    return result
+}
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nDraw", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nDraw(ptr: NativePointer, canvasPtr: NativePointer, x: Float, y: Float, samplingModeValue1: Int, samplingModeValue2: Int, paintPtr: NativePointer)
