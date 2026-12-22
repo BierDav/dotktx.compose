@@ -26,6 +26,8 @@ build)
     elif grep -E ': error' "$CI/build.log" | grep -qF "$p"; then s=failed
     else s=blocked; fi
     [ $s = ok ] || known "$n" || rc=1
+    # What the cache still has of it must not be packed or tested.
+    [ $s = ok ] || rm -rf "artifacts/bin/$n/Release"
     printf '%s\t%s\t%s\n' "${p%%/*}" "$n" "$s" >>"$CI/build.tsv"
   done
   grep -E ': error' "$CI/build.log" | sed -E "s#$REPO/##g" | sort -u >"$CI/errors.txt"

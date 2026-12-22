@@ -35,7 +35,7 @@ Modules (all on `clr/compose-ui`, sources from compose-multiplatform-core **v1.1
 ## Changes for DotKt bugs
 
 Marked in the sources and listed in clr-notes-dotkt-bugs.md: public token objects (`default-internal-object`),
-`updateBase` in the wavy progress modifiers (`generic-override-chain`), SearchBar's explicit lambdas, float
+`updateOwn` in the wavy progress modifiers (`generic-override-chain`), SearchBar's explicit lambdas, float
 divisions in CarouselParallaxScrollEffect.kt. `tests/material3-smoke` checks the default colors, typography, shapes and icons.
 `tests/material3-render-smoke` draws and operates a top app bar, button, switch, checkbox, slider, text field, progress
 indicators and a dialog.

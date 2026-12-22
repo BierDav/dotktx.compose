@@ -1,1 +1,7 @@
 # Findings of scripts/check-il.py that were reviewed and are harmless, one per line, as `ci.sh il` prints them.
+
+# Always inlined, so this method itself never runs.
+OTHER DotKtX.AndroidX.Compose.Runtime.dll androidx.compose.runtime.collection.MultiValueMap`4::forEachValue | found androidx.collection.ObjectList`2, expected androidx.collection.ObjectList`2<T0,T1>
+OTHER compose-smoke.dll androidx.compose.runtime.collection.MultiValueMap`4::forEachValue | found androidx.collection.ObjectList`2, expected androidx.collection.ObjectList`2<T0,T1>
+# Really fails when called (generated-serializer-bound), but nothing here calls it, and it can't be changed in the source.
+OTHER DotKtX.AndroidX.Navigation3.Runtime.dll androidx.navigation3.runtime.NavBackStack$companion$Companion::serializer | UnsatisfiedMethodParentInst: Method parent instantiation has unsatisfied class type parameter constraints.
