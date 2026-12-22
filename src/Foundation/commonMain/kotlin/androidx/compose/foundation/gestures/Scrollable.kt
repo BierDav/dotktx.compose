@@ -313,14 +313,15 @@ internal class ScrollableNode(
         MouseWheel1DScrollingLogic(
             scrollingLogic = scrollLogic,
             scrollConfig = platformScrollConfig(),
-            onScrollStopped = ::onMouseWheelScrollStopped,
+            // DOTKT-BUG(suspend-reference): upstream is `::onMouseWheelScrollStopped`, and `::onTrackpadScrollStopped` below.
+            onScrollStopped = { onMouseWheelScrollStopped(it) },
             density = requireDensity(),
         )
 
     override fun createTrackpadScrollingLogic() =
         Trackpad1DScrollingLogic(
             scrollingLogic = scrollLogic,
-            onScrollStopped = ::onTrackpadScrollStopped,
+            onScrollStopped = { onTrackpadScrollStopped(it) },
             density = requireDensity(),
         )
 
