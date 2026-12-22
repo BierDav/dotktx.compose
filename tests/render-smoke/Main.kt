@@ -34,7 +34,7 @@ import org.jetbrains.skia.Surface
 
 const val W = 320
 const val H = 200
-val queue = ArrayDeque<() -> Unit>()
+val queue = UiQueue()
 var frameTime = 0L
 var failures = 0
 val colors = listOf(Color.Red, Color.Green, Color.Blue)
@@ -60,7 +60,7 @@ fun inked(bitmap: Bitmap, xs: IntRange, ys: IntRange, background: Color): Int {
 
 fun draw(host: ClrComposeHost, surface: Surface): Bitmap {
     repeat(3) {
-        while (queue.isNotEmpty()) queue.removeFirst()()
+        queue.drain()
         frameTime += 16_000_000L
         surface.canvas.clear(0)
         host.render(surface.canvas, frameTime)
@@ -75,7 +75,7 @@ fun main(args: Array<String>) {
     val raw = System.IO.File.ReadAllBytes(args[0])
     val family = FontFamily(Font("smoke-font", ByteArray(raw.size) { raw[it].toByte() }, FontWeight.Normal))
     val surface = Surface.makeRasterN32Premul(W, H)
-    val host = ClrComposeHost(post = { queue.addLast(it) }, widthPx = W, heightPx = H)
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = W, heightPx = H)
     val button = FocusRequester()
     host.setContent {
         var clicks by remember { mutableStateOf(0) }

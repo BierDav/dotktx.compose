@@ -37,13 +37,14 @@ import androidx.compose.ui.scene.CanvasLayersComposeScene
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.lifecycle.ClrMainDispatcher
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
 
 /**
- * Dispatches coroutines onto the host's UI thread. [post] must run the block later on that thread
- * (Tizen: `EcoreMainloop.PostAndWakeUp`, WinUI: `DispatcherQueue.TryEnqueue`).
+ * Dispatches coroutines onto the host's UI thread. [post] must run the block later on that thread and
+ * can be called from any thread (Tizen: `EcoreMainloop.PostAndWakeUp`, WinUI: `DispatcherQueue.TryEnqueue`).
  */
 class HostUiDispatcher(private val post: (() -> Unit) -> Unit) : CoroutineDispatcher() {
     override fun dispatch(context: CoroutineContext, block: Runnable) {
@@ -53,7 +54,8 @@ class HostUiDispatcher(private val post: (() -> Unit) -> Unit) : CoroutineDispat
 
 /**
  * The minimal surface a CLR host (BierDav/dotktx.compose.tizen) drives: one window-sized
- * [ComposeScene] on a single UI thread. All members must be called on that thread.
+ * [ComposeScene] on a single UI thread. Create it and call all members on that thread.
+ * It installs `Dispatchers.Main` unless the app has already called [ClrMainDispatcher.install].
  *
  * Frame loop: when [onInvalidate] fires, schedule a vsync/timer callback that calls
  * [render] with the frame time in nanoseconds and the Skia-backed canvas of the window surface,
@@ -71,6 +73,11 @@ class ClrComposeHost(
     init {
         // ui-skiko: install the Skia backends of ui-graphics and ui-text (idempotent).
         registerSkikoComposeImplementation()
+        // Compose needs Dispatchers.Main (delayed layout callbacks, font cache). An app that installed its own keeps it.
+        if (ClrMainDispatcher.dispatcher == null) {
+            val uiThread = System.Environment.CurrentManagedThreadId
+            ClrMainDispatcher.install(post) { System.Environment.CurrentManagedThreadId == uiThread }
+        }
     }
 
     val dispatcher: HostUiDispatcher = HostUiDispatcher(post)

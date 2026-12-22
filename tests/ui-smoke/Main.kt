@@ -18,20 +18,20 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.runtime.LaunchedEffect
 
-val queue = ArrayDeque<() -> Unit>()
+val queue = UiQueue()
 val log = mutableListOf<String>()
 var frameTime = 0L
 
 fun drain(host: ClrComposeHost, frames: Int = 3) {
     repeat(frames) {
-        while (queue.isNotEmpty()) queue.removeFirst()()
+        queue.drain()
         frameTime += 16_000_000L
         host.frame(frameTime)
     }
 }
 
 fun main() {
-    val host = ClrComposeHost(post = { queue.addLast(it) }, widthPx = 1920, heightPx = 1080)
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = 1920, heightPx = 1080)
     val first = FocusRequester()
     host.setContent {
         LaunchedEffect(Unit) { first.requestFocus() }

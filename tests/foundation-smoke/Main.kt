@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Constraints
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-val queue = ArrayDeque<() -> Unit>()
+val queue = UiQueue()
 val log = mutableListOf<String>()
 var listState: LazyListState? = null
 var scope: CoroutineScope? = null
@@ -26,7 +26,7 @@ var frameTime = 0L
 
 fun drain(host: ClrComposeHost, frames: Int = 3) {
     repeat(frames) {
-        while (queue.isNotEmpty()) queue.removeFirst()()
+        queue.drain()
         frameTime += 16_000_000L
         host.frame(frameTime)
     }
@@ -38,7 +38,7 @@ fun visible(): String {
 }
 
 fun main() {
-    val host = ClrComposeHost(post = { queue.addLast(it) }, widthPx = 1920, heightPx = 1080)
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = 1920, heightPx = 1080)
     val button = FocusRequester()
     host.setContent {
         val state = rememberLazyListState()

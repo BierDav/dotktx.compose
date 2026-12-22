@@ -211,7 +211,7 @@ internal fun SelectionContainer(
                                     manager.endHandleLineHeight
                                 }
                             SelectionHandle(
-                                offsetProvider = positionProvider,
+                                offsetProvider = { positionProvider() }, // DOTKT-BUG(sam-reference): upstream is `positionProvider`
                                 isStartHandle = isStartHandle,
                                 direction = direction,
                                 handlesCrossed = it.handlesCrossed,
