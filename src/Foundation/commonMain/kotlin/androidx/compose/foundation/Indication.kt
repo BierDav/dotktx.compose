@@ -129,14 +129,16 @@ public interface IndicationNodeFactory : Indication {
      * Require hashCode() to be implemented. Using a data class is sufficient. Singletons and
      * instances with no properties may implement this function by returning an arbitrary constant.
      */
-    override fun hashCode(): Int
+    // DOTKT-BUG(interface-equals): with this in an interface, an implementation in another module doesn't compile.
+    // override fun hashCode(): Int
 
     /**
      * Require equals() to be implemented. Using a data class is sufficient. Singletons may
      * implement this function with referential equality (`this === other`). Instances with no
      * properties may implement this function by checking the type of the other object.
      */
-    override fun equals(other: Any?): Boolean
+    // DOTKT-BUG(interface-equals): with this in an interface, an implementation in another module doesn't compile.
+    // override fun equals(other: Any?): Boolean
 }
 
 /**

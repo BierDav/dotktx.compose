@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,17 +59,40 @@ fun inked(bitmap: Bitmap, xs: IntRange, ys: IntRange, background: Color): Int {
     return n
 }
 
+var ticker by mutableStateOf(0)
+
+fun frame(host: ClrComposeHost, surface: Surface) {
+    queue.drain()
+    frameTime += 16_000_000L
+    surface.canvas.clear(0)
+    host.render(surface.canvas, frameTime)
+}
+
 fun draw(host: ClrComposeHost, surface: Surface): Bitmap {
-    repeat(3) {
-        queue.drain()
-        frameTime += 16_000_000L
-        surface.canvas.clear(0)
-        host.render(surface.canvas, frameTime)
-    }
+    repeat(3) { frame(host, surface) }
     val bitmap = Bitmap()
     bitmap.allocN32Pixels(W, H, false)
     surface.readPixels(bitmap, 0, 0)
     return bitmap
+}
+
+@Composable
+fun Screen(button: FocusRequester, family: FontFamily) {
+    var clicks by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { button.requestFocus() }
+    Box(Modifier.fillMaxSize().background(Color.White)) {
+        Box(
+            Modifier.offset(20.dp, 20.dp).size(80.dp, 60.dp)
+                .background(colors[clicks % colors.size])
+                .focusRequester(button)
+                .clickable(interactionSource = null, indication = null) { clicks++ }
+        )
+        BasicText(
+            text = if (ticker == 0) "clicks $clicks" else "frame $ticker",
+            modifier = Modifier.offset(20.dp, 120.dp),
+            style = TextStyle(color = Color.Black, fontFamily = family, fontSize = 32.sp),
+        )
+    }
 }
 
 fun main(args: Array<String>) {
@@ -77,23 +101,7 @@ fun main(args: Array<String>) {
     val surface = Surface.makeRasterN32Premul(W, H)
     val host = ClrComposeHost(post = { queue.post(it) }, widthPx = W, heightPx = H)
     val button = FocusRequester()
-    host.setContent {
-        var clicks by remember { mutableStateOf(0) }
-        LaunchedEffect(Unit) { button.requestFocus() }
-        Box(Modifier.fillMaxSize().background(Color.White)) {
-            Box(
-                Modifier.offset(20.dp, 20.dp).size(80.dp, 60.dp)
-                    .background(colors[clicks % colors.size])
-                    .focusRequester(button)
-                    .clickable(interactionSource = null, indication = null) { clicks++ }
-            )
-            BasicText(
-                text = "clicks $clicks",
-                modifier = Modifier.offset(20.dp, 120.dp),
-                style = TextStyle(color = Color.Black, fontFamily = family, fontSize = 32.sp),
-            )
-        }
-    }
+    host.setContent { Screen(button, family) }
 
     var bitmap = draw(host, surface)
     checkPixel("background", bitmap, 5, 5, Color.White)
@@ -131,6 +139,11 @@ fun main(args: Array<String>) {
     press(PointerType.Mouse, 200f, 50f)
     bitmap = draw(host, surface)
     checkPixel("click outside does nothing", bitmap, 60, 50, colors[clicks % colors.size])
+
+    // Text that changes every frame: recomposed, laid out, recorded and drawn, never closed by hand.
+    val leaks = LeakCheck("3000 frames of changing text")
+    leaks.run(3000, 16_000L) { ticker = it; frame(host, surface) }
+    failures += leaks.failures
 
     if (args.size > 1) {
         val png = surface.makeImageSnapshot().encodeToData()!!.bytes

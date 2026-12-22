@@ -28,25 +28,10 @@ so they pick each module up when it lands. CI job `adaptive` tries them with `co
 `getSystemResourceEnvironment()` uses `CultureInfo.CurrentUICulture` (language, script, region), light theme
 and MDPI; a host overrides the composable environment through the composition locals.
 
-### Two build stages
+### Module
 
-`ComponentsResources.ktproj` has `DotKtXResourcesWithUi` (default `false`):
-
-- `false`: commonMain without `FontResources.kt`, `ImageResources.kt`, `ImageDecoders.kt`, `vector/*Parser.kt`
-  (they need compose.ui graphics/text and skia), plus `noUiShims/`: `DrawableResource`/`FontResource` with
-  `get*ResourceBytes` (generated `Res` code references these classes), and minimal stand-ins for
-  `androidx.compose.ui.text.intl.Locale`, `androidx.compose.ui.unit.Density`, `androidx.compose.ui.platform.LocalDensity`,
-  `androidx.compose.foundation.isSystemInDarkTheme`. Works: `getString`, `getPluralString`, `getStringArray`,
-  `readResourceBytes`, qualifier selection (run in CI). `stringResource`/`pluralStringResource` compile against the
-  shims but are not run yet (needs a composition test).
-- `true`: full commonMain + `skikoMain` (painterResource, imageResource, vectorResource, `Font(...)`, SVG).
-  TODO once ui/foundation/skiko build: add their project references there and drop the shims. Also missing for
-  that stage: a CLR actual for `ByteArray.toXmlElement()` (upstream nativeMain uses Apple's NSXMLParser; write one
-  on `System.Xml.XmlDocument` implementing the `vector/xmldom` interfaces). Quay needs it for
-  `drawable/quay_mark.xml` (vector drawable) and `Font` for `font/google_sans.ttf`.
-
-The shim types clash with the real ones if an app references both the no-UI resources assembly and
-`DotKtX.AndroidX.Compose.Ui*`; that is why the UI stage must replace, not add to, the shims.
+`ComponentsResources` is the full library: strings, plurals, `painterResource`, `imageResource`, `vectorResource`,
+`Font(...)` and SVG. Vector XML is parsed with `System.Xml.XmlDocument` (`clrMain/.../vector/xmldom`).
 
 ## Quay's generated `Res` code with DotKt
 

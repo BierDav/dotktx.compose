@@ -1085,7 +1085,8 @@ public class AnchoredDraggableState<T>(initialValue: T) {
         }
     }
 
-    private val anchoredDragScope =
+    // DOTKT-BUG(generic-anonymous-property): upstream declares no type.
+    private val anchoredDragScope: AnchoredDragScope =
         object : AnchoredDragScope {
             var leftBound: T? = null
             var rightBound: T? = null

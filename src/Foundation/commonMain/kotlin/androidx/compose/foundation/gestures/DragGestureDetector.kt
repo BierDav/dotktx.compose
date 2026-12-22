@@ -39,6 +39,7 @@ import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.platform.ViewConfiguration
@@ -418,7 +419,7 @@ public suspend fun PointerInputScope.detectDragGesturesAfterLongPress(
                     }
                 ) {
                     // consume up if we quit drag gracefully with the up
-                    currentEvent.changes.fastForEach { if (it.changedToUp()) it.consume() }
+                    currentEvent.consumeUpChanges()
                     onDragEnd()
                 } else {
                     onDragCancel()
@@ -1137,6 +1138,16 @@ public suspend fun AwaitPointerEventScope.awaitLongPressOrCancellation(
     } catch (_: PointerEventTimeoutCancellationException) {
         longPress ?: initialDown
     }
+}
+
+// DOTKT-BUG(suspend-inline-local): `fastForEach` in a nested block of a suspend function doesn't compile, so the
+// gesture detectors call these two functions; upstream has the loops in place.
+internal fun PointerEvent.consumeUpChanges() {
+    changes.fastForEach { if (it.changedToUp()) it.consume() }
+}
+
+internal fun PointerEvent.consumePositionChanges() {
+    changes.fastForEach { if (it.positionChanged()) it.consume() }
 }
 
 // Note: this is `internal` because it's used by CMP.

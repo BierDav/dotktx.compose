@@ -20,6 +20,9 @@ import androidx.collection.MutableScatterSet
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
+// DOTKT-BUG(suspend-inline-local): an inline function that passes a lambda to another inline function doesn't
+// compile when a suspend function calls it. So the helpers below loop themselves; upstream calls `fastForEach`.
+
 /**
  * Iterates through a [List] using the index and calls [action] for each item. This does not
  * allocate an iterator like [Iterable.forEach].
@@ -85,7 +88,10 @@ public inline fun <T> List<T>.fastForEachIndexed(action: (Int, T) -> Unit) {
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> List<T>.fastAll(predicate: (T) -> Boolean): Boolean {
     contract { callsInPlace(predicate) }
-    fastForEach { if (!predicate(it)) return false }
+    for (index in indices) {
+        val it = get(index)
+        if (!predicate(it)) return false
+    }
     return true
 }
 
@@ -100,7 +106,10 @@ public inline fun <T> List<T>.fastAll(predicate: (T) -> Boolean): Boolean {
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> List<T>.fastAny(predicate: (T) -> Boolean): Boolean {
     contract { callsInPlace(predicate) }
-    fastForEach { if (predicate(it)) return true }
+    for (index in indices) {
+        val it = get(index)
+        if (predicate(it)) return true
+    }
     return false
 }
 
@@ -115,7 +124,10 @@ public inline fun <T> List<T>.fastAny(predicate: (T) -> Boolean): Boolean {
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> List<T>.fastFirstOrNull(predicate: (T) -> Boolean): T? {
     contract { callsInPlace(predicate) }
-    fastForEach { if (predicate(it)) return it }
+    for (index in indices) {
+        val it = get(index)
+        if (predicate(it)) return it
+    }
     return null
 }
 
@@ -132,7 +144,10 @@ public inline fun <T> List<T>.fastFirstOrNull(predicate: (T) -> Boolean): T? {
 public inline fun <T> List<T>.fastSumBy(selector: (T) -> Int): Int {
     contract { callsInPlace(selector) }
     var sum = 0
-    fastForEach { element -> sum += selector(element) }
+    for (index in indices) {
+        val element = get(index)
+        sum += selector(element)
+    }
     return sum
 }
 
@@ -149,7 +164,10 @@ public inline fun <T> List<T>.fastSumBy(selector: (T) -> Int): Int {
 public inline fun <T, R> List<T>.fastMap(transform: (T) -> R): List<R> {
     contract { callsInPlace(transform) }
     val target = ArrayList<R>(size)
-    fastForEach { target += transform(it) }
+    for (index in indices) {
+        val it = get(index)
+        target += transform(it)
+    }
     return target
 }
 
@@ -195,7 +213,10 @@ public inline fun <T, R, C : MutableCollection<in R>> List<T>.fastMapTo(
     transform: (T) -> R,
 ): C {
     contract { callsInPlace(transform) }
-    fastForEach { item -> destination.add(transform(item)) }
+    for (index in indices) {
+        val item = get(index)
+        destination.add(transform(item))
+    }
     return destination
 }
 
@@ -229,7 +250,10 @@ public inline fun <T> List<T>.fastLastOrNull(predicate: (T) -> Boolean): T? {
 public inline fun <T> List<T>.fastFilter(predicate: (T) -> Boolean): List<T> {
     contract { callsInPlace(predicate) }
     val target = ArrayList<T>(size)
-    fastForEach { if (predicate(it)) target += (it) }
+    for (index in indices) {
+        val it = get(index)
+        if (predicate(it)) target += (it)
+    }
     return target
 }
 
@@ -252,7 +276,10 @@ public inline fun <T, R> List<T>.fastFilteredMap(
         callsInPlace(transform)
     }
     val target = ArrayList<R>(size)
-    fastForEach { if (predicate(it)) target += transform(it) }
+    for (index in indices) {
+        val it = get(index)
+        if (predicate(it)) target += transform(it)
+    }
     return target
 }
 
@@ -271,7 +298,10 @@ public inline fun <T, R> List<T>.fastFilteredMap(
 public inline fun <T, R> List<T>.fastFold(initial: R, operation: (acc: R, T) -> R): R {
     contract { callsInPlace(operation) }
     var accumulator = initial
-    fastForEach { e -> accumulator = operation(accumulator, e) }
+    for (index in indices) {
+        val e = get(index)
+        accumulator = operation(accumulator, e)
+    }
     return accumulator
 }
 
@@ -441,7 +471,10 @@ public inline fun <T, R, V> List<T>.fastZip(other: List<R>, transform: (a: T, b:
 public inline fun <T, R> List<T>.fastMapNotNull(transform: (T) -> R?): List<R> {
     contract { callsInPlace(transform) }
     val target = ArrayList<R>(size)
-    fastForEach { e -> transform(e)?.let { target += it } }
+    for (index in indices) {
+        val e = transform(get(index))
+        if (e != null) target += e
+    }
     return target
 }
 
@@ -485,7 +518,8 @@ public inline fun <T, K> List<T>.fastDistinctBy(selector: (T) -> K): List<T> {
     contract { callsInPlace(selector) }
     val set = MutableScatterSet<K>(size)
     val target = ArrayList<T>(size)
-    fastForEach { e ->
+    for (index in indices) {
+        val e = get(index)
         val key = selector(e)
         if (set.add(key)) target += e
     }
@@ -531,7 +565,8 @@ public inline fun <T, R : Comparable<R>> List<T>.fastMinByOrNull(selector: (T) -
 public inline fun <T, R> List<T>.fastFlatMap(transform: (T) -> Iterable<R>): List<R> {
     contract { callsInPlace(transform) }
     val target = ArrayList<R>(size)
-    fastForEach { e ->
+    for (index in indices) {
+        val e = get(index)
         val list = transform(e)
         target.addAll(list)
     }
@@ -564,7 +599,10 @@ public fun <T : Any> List<T?>.fastFilterNotNull(): List<T> {
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> List<T>.fastFirst(predicate: (T) -> Boolean): T {
     contract { callsInPlace(predicate) }
-    fastForEach { if (predicate(it)) return it }
+    for (index in indices) {
+        val it = get(index)
+        if (predicate(it)) return it
+    }
     throwNoSuchElementException("Collection contains no element matching the predicate.")
 }
 

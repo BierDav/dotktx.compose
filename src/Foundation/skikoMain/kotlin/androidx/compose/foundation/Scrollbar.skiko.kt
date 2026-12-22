@@ -366,10 +366,7 @@ internal fun <T> OldOrNewScrollbar(
     val dragInteraction = remember { mutableStateOf<DragInteraction.Start?>(null) }
     DisposableEffect(interactionSource) {
         onDispose {
-            dragInteraction.value?.let { interaction ->
-                interactionSource.tryEmit(DragInteraction.Cancel(interaction))
-                dragInteraction.value = null
-            }
+            cancelDrag(dragInteraction, interactionSource)
         }
     }
 
@@ -1183,3 +1180,15 @@ internal const val DelayBeforeSecondScrollOnTrackPress: Long = 300L
  * outside the thumb.
  */
 internal const val DelayBetweenScrollsOnTrackPress: Long = 100L
+
+// DOTKT-BUG(closure-generic-member): using a member of a generic class (`MutableState.value`) directly in `onDispose`
+// doesn't compile, so this is upstream's `onDispose` block as a function.
+private fun cancelDrag(
+    dragInteraction: MutableState<DragInteraction.Start?>,
+    interactionSource: MutableInteractionSource,
+) {
+    dragInteraction.value?.let { interaction ->
+        interactionSource.tryEmit(DragInteraction.Cancel(interaction))
+        dragInteraction.value = null
+    }
+}
