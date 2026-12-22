@@ -7,12 +7,11 @@
 #                          (scripts/find-dotkt-bugs.py), and run ILVerify on every module and test (scripts/check-il.py);
 #                          fails on a finding that is not in scripts/{bugs,il}-baseline.txt, whose lines were reviewed
 #   ci.sh summary          results table and error digest, to $GITHUB_STEP_SUMMARY when set
-# build and smoke exit 1 if anything failed that is not listed in scripts/known-failures.txt.
+# build and smoke exit 1 if anything failed. Modules in scripts/not-built.txt are left out.
 set -uo pipefail
 REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$REPO"
 CI="$REPO/artifacts/ci"; mkdir -p "$CI"
-known() { grep -qxF "$1" scripts/known-failures.txt 2>/dev/null; }
 name_of() { basename "$1" .ktproj; }
 
 case "${1:-}" in
@@ -21,11 +20,12 @@ build)
   : >"$CI/build.tsv"; rc=0
   for p in src/*/*.ktproj $(find tests -name '*.ktproj' -not -path '*/package-smoke/*'); do
     n="$(name_of "$p")"
+    if grep -qxF "$n" scripts/not-built.txt; then rm -rf "artifacts/bin/$n" "artifacts/obj/$n"; continue; fi
     # The SDK prints "  <project> -> <dll>" only when that project built.
     if grep -qE "^ *$n -> .*/net10.0/" "$CI/build.log"; then s=ok
     elif grep -E ': error' "$CI/build.log" | grep -qF "$p"; then s=failed
     else s=blocked; fi
-    [ $s = ok ] || known "$n" || rc=1
+    [ $s = ok ] || rc=1
     # What the cache still has of it must not be packed or tested.
     [ $s = ok ] || rm -rf "artifacts/bin/$n/Release"
     printf '%s\t%s\t%s\n' "${p%%/*}" "$n" "$s" >>"$CI/build.tsv"
@@ -67,7 +67,7 @@ smoke)
   sort -o "$CI/smoke.tsv" "$CI/smoke.tsv"; rc=0
   while IFS=$'\t' read -r n s; do
     echo "::group::$n: $s"; cat "$CI/smoke/$n.diff" 2>/dev/null; tail -n 60 "$CI/smoke/$n.txt"; echo "::endgroup::"
-    [ "$s" = ok ] || known "$n" || rc=1
+    [ "$s" = ok ] || rc=1
   done <"$CI/smoke.tsv"
   exit $rc ;;
 summary)

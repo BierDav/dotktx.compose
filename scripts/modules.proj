@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.Build.NoTargets">
   <!-- Builds modules in one MSBuild graph, so modules that don't depend on each other compile in parallel. A failed
        module fails the build, but every module that doesn't depend on it is still built.
-         dotnet build scripts/modules.proj -c Release -m                         every module in src/
+         dotnet build scripts/modules.proj -c Release -m                         every module in src/ but those in not-built.txt
          dotnet build scripts/modules.proj -c Release -m -p:Modules="Ui%3BSkiko"   these and what they reference
          dotnet build scripts/modules.proj -c Release -m -p:Tests=true            also every project in tests/
        Pack what was built (restore first, with the same DotKtXVersionSuffix, so package dependencies get it too):
@@ -14,6 +14,8 @@
     <_Module Include="$([MSBuild]::Unescape('$(Modules)'))" Condition="'$(Modules)' != ''" />
     <_ModuleProject Include="@(_Module->'../src/%(Identity)/%(Identity).ktproj')" />
     <_ModuleProject Include="../src/*/*.ktproj" Condition="'$(Modules)' == ''" />
+    <_NotBuilt Include="$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)not-built.txt')), '(#.*)?\s*\n', ';'))))" />
+    <_ModuleProject Remove="@(_NotBuilt->'../src/%(Identity)/%(Identity).ktproj')" Condition="'$(Modules)' == ''" />
     <ProjectReference Include="@(_ModuleProject)" ReferenceOutputAssembly="false" />
     <!-- package-smoke consumes the packed packages (scripts/verify-packages.sh). -->
     <ProjectReference Include="../tests/**/*.ktproj" Exclude="../tests/package-smoke/*.ktproj" ReferenceOutputAssembly="false" Condition="'$(Tests)' == 'true'" />
