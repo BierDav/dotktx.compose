@@ -20,7 +20,11 @@
 package androidx.navigation3.runtime
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.savedstate.SavedState
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
 import androidx.navigation3.runtime.serialization.NavBackStackSerializer
 import androidx.savedstate.serialization.SavedStateConfiguration
 import kotlin.jvm.JvmMultifileClass
@@ -65,10 +69,15 @@ public fun rememberNavBackStack(
         "You must pass a `SavedStateConfiguration.serializersModule` configured to handle " +
             "`NavKey` open polymorphism. Define it with: `polymorphic(NavKey::class) { ... }`"
     }
-    return rememberSerializable(
-        inputs = arrayOf<Any?>(), // DOTKT-BUG(omitted-vararg-named-arguments): upstream omits it.
-        configuration = configuration,
-        serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class)),
+    // DOTKT-BUG(cross-module-serializer-call): upstream is `rememberSerializable(configuration = …, serializer = …)`,
+    // which makes this same saver.
+    val serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class))
+    return rememberSaveable(
+        saver =
+            Saver<NavBackStack<NavKey>, SavedState>(
+                save = { encodeToSavedState(serializer, it, configuration) },
+                restore = { decodeFromSavedState(serializer, it, configuration) },
+            )
     ) {
         NavBackStack(*elements)
     }

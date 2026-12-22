@@ -1271,7 +1271,7 @@ public interface FlexBoxScope {
      */
     @Stable
     public fun Modifier.flex(flexConfig: FlexConfigScope.() -> Unit): Modifier =
-        flex(FlexConfig(flexConfig))
+        flex(FlexConfigFunction(flexConfig)) // DOTKT-BUG(sam-reference): upstream is `FlexConfig(flexConfig)`
 }
 
 @PublishedApi
@@ -1280,6 +1280,10 @@ internal object FlexBoxScopeInstance : FlexBoxScope {
     override fun Modifier.flex(flexConfig: FlexConfig): Modifier {
         return this.then(FlexBoxChildElement(flexConfig))
     }
+}
+
+private data class FlexConfigFunction(val function: FlexConfigScope.() -> Unit) : FlexConfig {
+    override fun FlexConfigScope.configure() = function()
 }
 
 /** ModifierNodeElement for flex item config. */

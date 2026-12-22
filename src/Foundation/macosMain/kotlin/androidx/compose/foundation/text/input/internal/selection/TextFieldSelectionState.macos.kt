@@ -55,7 +55,7 @@ internal actual class ClipboardPasteState actual constructor(private val clipboa
 
     actual suspend fun update() {
         val nativeClipboard = clipboard.nativeClipboard
-        _hasClip = nativeClipboard.pasteboardItems?.isNotEmpty() ?: false
+        _hasClip = nativeClipboard.text != null // CLR: upstream asks NSPasteboard
         _hasText = nativeClipboard.hasText()
     }
 }

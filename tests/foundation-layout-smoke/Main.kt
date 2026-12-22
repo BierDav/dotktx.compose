@@ -24,8 +24,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-val queue = ArrayDeque<() -> Unit>()
-val log = sortedMapOf<String, String>()
+val queue = UiQueue()
+val log = mutableMapOf<String, String>()
 
 fun Modifier.record(name: String): Modifier = onGloballyPositioned { c ->
     val p = c.positionInRoot()
@@ -34,7 +34,7 @@ fun Modifier.record(name: String): Modifier = onGloballyPositioned { c ->
 
 fun drain(host: ClrComposeHost, frames: Int = 3) {
     repeat(frames) {
-        while (queue.isNotEmpty()) queue.removeFirst()()
+        queue.drain()
         host.scene.measureAndLayout()
     }
 }
@@ -78,11 +78,11 @@ fun main() {
     check("enter != None", (fadeIn() + expandVertically()) != EnterTransition.None, true)
 
     // Scene layout at density 1 (ClrComposeHost default).
-    val host = ClrComposeHost(post = { queue.addLast(it) }, widthPx = 400, heightPx = 300)
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = 400, heightPx = 300)
     host.setContent { Content() }
     drain(host)
     host.close()
-    val expected = sortedMapOf(
+    val expected = mapOf(
         "a" to "10,10 20x20",
         "animated" to "10,125 15x15",
         "b" to "175,10 30x30",

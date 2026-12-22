@@ -397,7 +397,8 @@ public class KeyboardOptions(
             capitalization =
                 this.capitalization.takeUnless { it == KeyboardCapitalization.Unspecified }
                     ?: other.capitalization,
-            autoCorrectEnabled = this.autoCorrectEnabled ?: other.autoCorrectEnabled,
+            // DOTKT-BUG(elvis-nullable-primitive): upstream is `this.autoCorrectEnabled ?: other.autoCorrectEnabled`.
+            autoCorrectEnabled = if (this.autoCorrectEnabled != null) this.autoCorrectEnabled else other.autoCorrectEnabled,
             keyboardType =
                 this.keyboardType.takeUnless { it == KeyboardType.Unspecified }
                     ?: other.keyboardType,

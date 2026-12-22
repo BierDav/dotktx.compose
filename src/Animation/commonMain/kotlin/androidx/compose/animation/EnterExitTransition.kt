@@ -1257,10 +1257,12 @@ internal fun Transition<EnterExitState>.createEnterExitModifier(
             Modifier
         }
     val shouldVeilMatchParentSize =
-        activeEnter.config.veil?.matchParentSize
-            ?: activeExit.config.veil?.matchParentSize
-            ?: activeMutableState.mutableData?.veilMatchParentSize
-            ?: false
+        // DOTKT-BUG(elvis-nullable-primitive): upstream is one `a?.b ?: c?.b ?: d?.b ?: false` chain.
+        when {
+            activeEnter.config.veil != null -> activeEnter.config.veil!!.matchParentSize
+            activeExit.config.veil != null -> activeExit.config.veil!!.matchParentSize
+            else -> activeMutableState.mutableData?.veilMatchParentSize ?: false
+        }
 
     val graphicsLayerBlock =
         createGraphicsLayerBlock(activeEnter, activeExit, activeMutableState, label)
