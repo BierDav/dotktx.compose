@@ -15,8 +15,8 @@
     <DotKtXRuntimeAnnotationName>DotKtX.AndroidX.Compose.Runtime.Annotation</DotKtXRuntimeAnnotationName>
     <DotKtXRuntimeName>DotKtX.AndroidX.Compose.Runtime</DotKtXRuntimeName>
 
-    <DotKtXComposeVersion>0.1.6</DotKtXComposeVersion>
-    <DotKtXAtomicFUVersion>[0.9.21]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.19]</DotKtXCoroutinesVersion>
+    <DotKtXComposeVersion>0.1.7-bierdav.0</DotKtXComposeVersion>
+    <DotKtXAtomicFUVersion>[0.9.22-bierdav.0]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.20-bierdav.0]</DotKtXCoroutinesVersion>
   </PropertyGroup>
 </Project>
