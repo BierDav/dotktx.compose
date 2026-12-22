@@ -9,6 +9,7 @@ import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.NativePointer
+import org.jetbrains.skiko.InternalSkikoApi
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nGetWidth", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nGetWidth(ptr: NativePointer): Int
@@ -46,18 +47,6 @@ internal actual fun Surface__nMakeRaster(width: Int, height: Int, colorType: Int
 private external fun org_jetbrains_skia_Surface__1nMakeRasterN32Premul(width: Int, height: Int): NativePointer
 internal actual fun Surface__nMakeRasterN32Premul(width: Int, height: Int): NativePointer = org_jetbrains_skia_Surface__1nMakeRasterN32Premul(width, height)
 
-@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeFromBackendRenderTarget", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Surface__1nMakeFromBackendRenderTarget(pContext: NativePointer, pBackendRenderTarget: NativePointer, surfaceOrigin: Int, colorType: Int, colorSpacePtr: NativePointer, surfaceProps: InteropPointer): NativePointer
-internal actual fun Surface__nMakeFromBackendRenderTarget(pContext: NativePointer, pBackendRenderTarget: NativePointer, surfaceOrigin: Int, colorType: Int, colorSpacePtr: NativePointer, surfaceProps: InteropPointer): NativePointer = org_jetbrains_skia_Surface__1nMakeFromBackendRenderTarget(pContext, pBackendRenderTarget, surfaceOrigin, colorType, colorSpacePtr, surfaceProps)
-
-@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeFromMTKView", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Surface__1nMakeFromMTKView(contextPtr: NativePointer, mtkViewPtr: NativePointer, surfaceOrigin: Int, sampleCount: Int, colorType: Int, colorSpacePtr: NativePointer, surfaceProps: InteropPointer): NativePointer
-internal actual fun Surface__nMakeFromMTKView(contextPtr: NativePointer, mtkViewPtr: NativePointer, surfaceOrigin: Int, sampleCount: Int, colorType: Int, colorSpacePtr: NativePointer, surfaceProps: InteropPointer): NativePointer = org_jetbrains_skia_Surface__1nMakeFromMTKView(contextPtr, mtkViewPtr, surfaceOrigin, sampleCount, colorType, colorSpacePtr, surfaceProps)
-
-@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeRenderTarget", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Surface__1nMakeRenderTarget(contextPtr: NativePointer, budgeted: Byte, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, sampleCount: Int, surfaceOrigin: Int, surfaceProps: InteropPointer, shouldCreateWithMips: Byte): NativePointer
-internal actual fun Surface__nMakeRenderTarget(contextPtr: NativePointer, budgeted: Boolean, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, sampleCount: Int, surfaceOrigin: Int, surfaceProps: InteropPointer, shouldCreateWithMips: Boolean): NativePointer = org_jetbrains_skia_Surface__1nMakeRenderTarget(contextPtr, (if (budgeted) 1 else 0).toByte(), width, height, colorType, alphaType, colorSpacePtr, sampleCount, surfaceOrigin, surfaceProps, (if (shouldCreateWithMips) 1 else 0).toByte())
-
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nMakeNull", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nMakeNull(width: Int, height: Int): NativePointer
 internal actual fun Surface__nMakeNull(width: Int, height: Int): NativePointer = org_jetbrains_skia_Surface__1nMakeNull(width, height)
@@ -69,10 +58,6 @@ internal actual fun Surface__nGenerationId(ptr: NativePointer): Int = org_jetbra
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nNotifyContentWillChange", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nNotifyContentWillChange(ptr: NativePointer, mode: Int)
 internal actual fun Surface__nNotifyContentWillChange(ptr: NativePointer, mode: Int) = org_jetbrains_skia_Surface__1nNotifyContentWillChange(ptr, mode)
-
-@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nGetRecordingContext", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Surface__1nGetRecordingContext(ptr: NativePointer): NativePointer
-internal actual fun Surface__nGetRecordingContext(ptr: NativePointer): NativePointer = org_jetbrains_skia_Surface__1nGetRecordingContext(ptr)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Surface__1nGetCanvas", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Surface__1nGetCanvas(ptr: NativePointer): NativePointer

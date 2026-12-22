@@ -16,6 +16,10 @@ actual typealias InteropPointer = IntPtr
 actual abstract class Native actual constructor(ptr: NativePointer) {
     internal actual var _ptr: NativePointer
 
+    @InternalSkikoApi
+    actual val nativePtr: NativePointer
+        get() = _ptr
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (null == other) return false
@@ -41,11 +45,13 @@ actual abstract class Native actual constructor(ptr: NativePointer) {
     }
 }
 
-internal actual fun reachabilityBarrier(obj: Any?) {
+@InternalSkikoApi
+actual fun reachabilityBarrier(obj: Any?) {
     GC.KeepAlive(obj)
 }
 
-internal actual inline fun <T> interopScope(block: InteropScope.() -> T): T {
+@InternalSkikoApi
+actual inline fun <T> interopScope(block: InteropScope.() -> T): T {
     val scope = InteropScope()
     try {
         return scope.block()

@@ -9,6 +9,7 @@ import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.NativePointer
+import org.jetbrains.skiko.InternalSkikoApi
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nGetImageInfo", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nGetImageInfo(ptr: NativePointer, imageInfo: InteropPointer, colorSpacePtrs: InteropPointer)
@@ -61,7 +62,3 @@ internal actual fun Image__nReadPixelsBitmap(ptr: NativePointer, contextPtr: Nat
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nReadPixelsPixmap", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Image__1nReadPixelsPixmap(ptr: NativePointer, pixmapPtr: NativePointer, srcX: Int, srcY: Int, cache: Byte): Byte
 internal actual fun Image__nReadPixelsPixmap(ptr: NativePointer, pixmapPtr: NativePointer, srcX: Int, srcY: Int, cache: Boolean): Boolean = org_jetbrains_skia_Image__1nReadPixelsPixmap(ptr, pixmapPtr, srcX, srcY, (if (cache) 1 else 0).toByte()) != 0.toByte()
-
-@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Image__1nAdoptTextureFrom", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Image__1nAdoptTextureFrom(contextPtr: NativePointer, backendTexture: NativePointer, surfaceOrigin: Int, colorType: Int): NativePointer
-internal actual fun _nAdoptTextureFrom(contextPtr: NativePointer, backendTexture: NativePointer, surfaceOrigin: Int, colorType: Int): NativePointer = org_jetbrains_skia_Image__1nAdoptTextureFrom(contextPtr, backendTexture, surfaceOrigin, colorType)

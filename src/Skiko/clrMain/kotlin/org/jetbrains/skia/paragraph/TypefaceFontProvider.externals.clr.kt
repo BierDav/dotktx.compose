@@ -6,6 +6,7 @@ package org.jetbrains.skia.paragraph
 import System.Runtime.InteropServices.CallingConvention
 import System.Runtime.InteropServices.DllImportAttribute
 import org.jetbrains.skia.FontMgr
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.Typeface
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad

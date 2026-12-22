@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Generate src/Skiko from JetBrains/skiko sources (tag v0.150.1, pinned by compose-multiplatform-core v1.13.0).
+"""Generate src/Skiko from JetBrains/skiko sources .
 
-Usage: scripts/skiko-gen.py <skiko checkout>/skiko/src [<out dir, default src/Skiko>]
+Usage: scripts/skiko-gen.py <skiko checkout>/skiko [<out dir, default src/Skiko>]
+
+The checkout must be the commit libskiko was built from (scripts/skiko-ref.txt), or calls pass wrong arguments.
 
 What it does, mechanically:
-  * commonMain/**.kt   -> src/Skiko/commonMain/kotlin (common sources).  Every
+  * src/commonMain and skiko-ganesh/src/commonMain (GPU) -> src/Skiko/commonMain/kotlin (common sources).  Every
         @ExternalSymbolName("sym") [private|internal] external fun f(...): R
     becomes `internal expect fun <f'>(...): R` (f' = <FileStem>_<f> for private functions so names stay unique
     across files), and a generated `clrMain/.../<FileStem>.externals.clr.kt` gets the matching
@@ -20,10 +22,15 @@ import shutil
 import sys
 
 SRC = sys.argv[1]
+COMMON = ['src/commonMain/kotlin', 'skiko-ganesh/src/commonMain/kotlin', 'skiko-platform/src/commonMain/kotlin']
+# From skiko-platform (windows, frame loop) only what compose ui's skikoMain uses.
+PLATFORM_FILES = {'org/jetbrains/skiko/SystemTheme.kt', 'org/jetbrains/skiko/SkikoRenderDelegate.kt'}
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'src', 'Skiko')
 
 EXT_RE = re.compile(
-    r'@ExternalSymbolName\("(?P<sym>[^"]+)"\)\s*\n'
+    r'@ExternalSymbolName\("(?P<sym>[^"]+)"\)[^\S\n]*(?://[^\n]*)?\n'
+    # comments and annotations between the symbol name and the function; both are dropped
+    r'(?:[ \t]*(?://[^\n]*|@\w+(?:\([^)\n]*\))?[ \t]*(?://[^\n]*)?)?\n)*'
     r'(?P<indent>[ \t]*)(?P<mods>(?:(?:private|internal|public|actual)\s+)*)external\s+fun\s+(?P<name>\w+)\s*'
     r'\((?P<params>[^)]*)\)(?:[ \t]*:\s*(?P<ret>[\w.?]+))?')
 
@@ -150,6 +157,45 @@ def transform_platform(text):
     return out
 
 
+# Rewrites per file: (upstream text, CLR text). Each must match, so an upgrade can't drop one silently.
+# DOTKT-BUG(charsequence-property), see docs/clr-notes-dotkt-bugs.md: CodePoint.kt, Font.kt, Typeface.kt.
+DELEGATE = open(os.path.join(SRC, COMMON[2], 'org/jetbrains/skiko/SkikoRenderDelegate.kt')).read()
+PATCHES = {
+    # Without SkiaLayer (the window), which belongs to the host here.
+    'org/jetbrains/skiko/SkikoRenderDelegate.kt': [(DELEGATE[DELEGATE.index('open class SkiaLayerRenderDelegate'):], '')],
+    'org/jetbrains/skia/CodePoint.kt': [
+        ('internal val CharSequence.codePoints\n    get() = codePointsAt(0)',
+         '// DOTKT-BUG(charsequence-property): upstream has properties.\n'
+         'internal fun CharSequence.codePoints() = codePointsAt(0)'),
+        ('internal val CharSequence.codePointsAsIntArray: IntArray\n    get() = codePoints.toList().toIntArray()',
+         'internal fun CharSequence.codePointsAsIntArray(): IntArray =\n    codePoints().toList().toIntArray()'),
+    ],
+    'org/jetbrains/skia/Font.kt': [('s.codePointsAsIntArray)', 's.codePointsAsIntArray())')],
+    'org/jetbrains/skia/Typeface.kt': [('s.codePointsAsIntArray)', 's.codePointsAsIntArray())')],
+}
+
+
+def patch(rel, text):
+    for old, new in PATCHES.get(rel, ()):
+        if text.count(old) != 1:
+            raise SystemExit(f'skiko-gen: patch for {rel} no longer applies: {old!r}')
+        text = text.replace(old, new)
+    return text
+
+
+def check_done(rel, text):
+    # What is left of `external fun` must be a DllImport this script wrote.
+    for m in re.finditer(r'^.*external fun.*$', text, re.M):
+        if '@DllImportAttribute' not in text[:m.start()].rstrip('\n').rsplit('\n', 1)[-1]:
+            raise SystemExit(f'skiko-gen: not translated in {rel}: {m.group(0).strip()}')
+
+
+def write(dst, text):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, 'w') as f:
+        f.write(text)
+
+
 def main():
     common_out = os.path.join(OUT, 'commonMain', 'kotlin')
     clr_gen = os.path.join(OUT, 'clrMain', 'kotlin')
@@ -159,27 +205,32 @@ def main():
             if f.endswith('.externals.clr.kt') or f.endswith('.nativejs.kt'):
                 os.remove(os.path.join(root, f))
     n = 0
-    base = os.path.join(SRC, 'commonMain', 'kotlin')
-    for root, _, files in os.walk(base):
-        for f in files:
-            if not f.endswith('.kt'):
-                continue
-            p = os.path.join(root, f)
-            rel = os.path.relpath(p, base)
-            text = open(p).read()
-            out = transform_common(p, rel, text, clr_gen)
-            n += out != text
-            dst = os.path.join(common_out, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            open(dst, 'w').write(out)
-    base = os.path.join(SRC, 'nativeJsMain', 'kotlin')
+    for base in (os.path.join(SRC, c) for c in COMMON):
+        for root, _, files in os.walk(base):
+            for f in files:
+                if not f.endswith('.kt'):
+                    continue
+                p = os.path.join(root, f)
+                rel = os.path.relpath(p, base)
+                if 'skiko-platform' in base and rel not in PLATFORM_FILES:
+                    continue
+                text = open(p).read()
+                out = patch(rel, transform_common(p, rel, text, clr_gen))
+                check_done(rel, out)
+                n += out != text
+                dst = os.path.join(common_out, rel)
+                if os.path.exists(dst):
+                    raise SystemExit(f'skiko-gen: {rel} exists in more than one source set')
+                write(dst, out)
+    base = os.path.join(SRC, 'src', 'nativeJsMain', 'kotlin')
     for root, _, files in os.walk(base):
         for f in files:
             p = os.path.join(root, f)
             rel = os.path.relpath(p, base)
             dst = os.path.join(clr_gen, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            open(dst, 'w').write(transform_platform(open(p).read()))
+            out = transform_platform(open(p).read())
+            check_done(rel, out)
+            write(dst, out)
     print(f'transformed {n} common files')
 
 

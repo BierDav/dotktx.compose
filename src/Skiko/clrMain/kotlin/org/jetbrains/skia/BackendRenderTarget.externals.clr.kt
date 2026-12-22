@@ -8,10 +8,10 @@ import System.Runtime.InteropServices.DllImportAttribute
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.impl.Managed
+import org.jetbrains.skia.impl.Native.Companion.NullPointer
 import org.jetbrains.skia.impl.NativePointer
 import org.jetbrains.skia.impl.Stats
 import org.jetbrains.skiko.RenderException
-import org.jetbrains.skiko.loadOpenGLLibrary
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_BackendRenderTarget__1nGetFinalizer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_BackendRenderTarget__1nGetFinalizer(): NativePointer
@@ -28,3 +28,7 @@ internal actual fun BackendRenderTarget__nMakeMetal(width: Int, height: Int, tex
 @DllImportAttribute("skiko", EntryPoint = "BackendRenderTarget_MakeDirect3D", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun BackendRenderTarget_MakeDirect3D(width: Int, height: Int, texturePtr: NativePointer, format: Int, sampleCnt: Int, levelCnt: Int): NativePointer
 internal actual fun BackendRenderTarget__nMakeDirect3D(width: Int, height: Int, texturePtr: NativePointer, format: Int, sampleCnt: Int, levelCnt: Int): NativePointer = BackendRenderTarget_MakeDirect3D(width, height, texturePtr, format, sampleCnt, levelCnt)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_BackendRenderTarget__1nMakeVulkan", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_BackendRenderTarget__1nMakeVulkan(width: Int, height: Int, imagePtr: NativePointer, imageTiling: Int, imageLayout: Int, format: Int, imageUsageFlags: Int, sampleCnt: Int, levelCnt: Int): NativePointer
+internal actual fun BackendRenderTarget__nMakeVulkan(width: Int, height: Int, imagePtr: NativePointer, imageTiling: Int, imageLayout: Int, format: Int, imageUsageFlags: Int, sampleCnt: Int, levelCnt: Int): NativePointer = org_jetbrains_skia_BackendRenderTarget__1nMakeVulkan(width, height, imagePtr, imageTiling, imageLayout, format, imageUsageFlags, sampleCnt, levelCnt)

@@ -533,7 +533,8 @@ internal class RootNodeOwner(
             session: suspend PlatformTextInputSessionScope.() -> Nothing
         ): Nothing {
             textInputSessionMutex.withSessionCancellingPrevious<Nothing>(
-                sessionInitializer = { TextInputSession(it) }, // CLR: a reference to a private constructor fails at run time
+                // DOTKT-BUG(private-constructor-reference): upstream passes ::TextInputSession.
+                sessionInitializer = { TextInputSession(it) },
                 session = session
             )
         }

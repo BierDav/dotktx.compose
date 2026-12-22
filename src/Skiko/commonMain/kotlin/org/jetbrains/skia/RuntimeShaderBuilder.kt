@@ -24,88 +24,64 @@ class RuntimeShaderBuilder internal constructor(ptr: NativePointer) : Managed(pt
         val PTR = RuntimeShaderBuilder_RuntimeShaderBuilder_nGetFinalizer()
     }
 
-    fun uniform(name: String, value: Int) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformInt(_ptr, toInterop(name), value)
-        }
+    fun uniform(name: String, value: Int) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformInt(builderPtr, uniformName, value)
     }
 
-    fun uniform(name: String, value1: Int, value2: Int) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformInt2(_ptr, toInterop(name), value1, value2)
-        }
+    fun uniform(name: String, value1: Int, value2: Int) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformInt2(builderPtr, uniformName, value1, value2)
     }
 
-    fun uniform(name: String, value1: Int, value2: Int, value3: Int) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformInt3(_ptr, toInterop(name), value1, value2, value3)
-        }
+    fun uniform(name: String, value1: Int, value2: Int, value3: Int) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformInt3(builderPtr, uniformName, value1, value2, value3)
     }
 
-    fun uniform(name: String, value1: Int, value2: Int, value3: Int, value4: Int) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformInt4(_ptr, toInterop(name), value1, value2, value3, value4)
+    fun uniform(name: String, value1: Int, value2: Int, value3: Int, value4: Int) =
+        setUniform(name) { builderPtr, uniformName ->
+            RuntimeShaderBuilder__nUniformInt4(builderPtr, uniformName, value1, value2, value3, value4)
         }
+
+    fun uniform(name: String, value: Float) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloat(builderPtr, uniformName, value)
     }
 
-    fun uniform(name: String, value: Float) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloat(_ptr, toInterop(name), value)
-        }
+    fun uniform(name: String, value1: Float, value2: Float) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloat2(builderPtr, uniformName, value1, value2)
     }
 
-    fun uniform(name: String, value1: Float, value2: Float) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloat2(_ptr, toInterop(name), value1, value2)
-        }
+    fun uniform(name: String, value1: Float, value2: Float, value3: Float) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloat3(builderPtr, uniformName, value1, value2, value3)
     }
 
-    fun uniform(name: String, value1: Float, value2: Float, value3: Float) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloat3(_ptr, toInterop(name), value1, value2, value3)
+    fun uniform(name: String, value1: Float, value2: Float, value3: Float, value4: Float) =
+        setUniform(name) { builderPtr, uniformName ->
+            RuntimeShaderBuilder__nUniformFloat4(builderPtr, uniformName, value1, value2, value3, value4)
         }
+
+    fun uniform(name: String, value: FloatArray) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloatArray(builderPtr, uniformName, toInterop(value), value.size)
     }
 
-    fun uniform(name: String, value1: Float, value2: Float, value3: Float, value4: Float) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloat4(_ptr, toInterop(name), value1, value2, value3, value4)
-        }
+    fun uniform(name: String, value: Matrix22) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloatMatrix22(builderPtr, uniformName, toInterop(value.mat))
     }
 
-    fun uniform(name: String, value: FloatArray) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloatArray(_ptr, toInterop(name), toInterop(value), value.size)
-        }
+    fun uniform(name: String, value: Matrix33) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloatMatrix33(builderPtr, uniformName, toInterop(value.mat))
     }
 
-
-    fun uniform(name: String, value: Matrix22) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloatMatrix22(_ptr, toInterop(name), toInterop(value.mat))
-        }
+    fun uniform(name: String, value: Matrix44) = setUniform(name) { builderPtr, uniformName ->
+        RuntimeShaderBuilder__nUniformFloatMatrix44(builderPtr, uniformName, toInterop(value.mat))
     }
 
-    fun uniform(name: String, value: Matrix33) {
+    private inline fun setUniform(name: String, set: InteropScope.(NativePointer, InteropPointer) -> Unit) {
         Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloatMatrix33(_ptr, toInterop(name), toInterop(value.mat))
-        }
-    }
-
-    fun uniform(name: String, value: Matrix44) {
-        Stats.onNativeCall()
-        interopScope {
-            RuntimeShaderBuilder__nUniformFloatMatrix44(_ptr, toInterop(name), toInterop(value.mat))
+        try {
+            interopScope {
+                set(_ptr, toInterop(name))
+            }
+        } finally {
+            reachabilityBarrier(this)
         }
     }
 

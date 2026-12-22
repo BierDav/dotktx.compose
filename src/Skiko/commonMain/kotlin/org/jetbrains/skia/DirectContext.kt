@@ -1,11 +1,13 @@
 package org.jetbrains.skia
 
 import org.jetbrains.skia.impl.*
-import org.jetbrains.skia.impl.Library.Companion.staticLoad
+import org.jetbrains.skia.impl.Native.Companion.NullPointer
+import org.jetbrains.skiko.ExperimentalSkikoApi
+import org.jetbrains.skiko.InternalSkikoApi
 import org.jetbrains.skiko.RenderException
 import org.jetbrains.skiko.loadOpenGLLibrary
 
-class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
+class DirectContext @InternalSkikoApi constructor(ptr: NativePointer, managed: Boolean = true) : RefCnt(ptr, managed) {
     companion object {
         fun makeGL(): DirectContext {
             Stats.onNativeCall()
@@ -38,32 +40,82 @@ class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
             return DirectContext(DirectContext__nMakeDirect3D(adapterPtr, devicePtr, queuePtr))
         }
 
+        /**
+         * Creates Vulkan direct rendering context from Vulkan native objects.
+         *
+         * @param instancePtr pointer to VkInstance; must not be null
+         * @param physicalDevicePtr pointer to VkPhysicalDevice; must not be null
+         * @param devicePtr pointer to VkDevice; must not be null
+         * @param queuePtr pointer to VkQueue; must not be null
+         * @param graphicsQueueIndex index of the graphics queue used for rendering
+         * @param instanceProcAddr pointer to vkGetInstanceProcAddr; must not be null
+         * @param deviceProcAddr pointer to vkGetDeviceProcAddr; must not be null
+         * @param apiVersion Vulkan API version
+         * @param memoryAllocator custom allocator for Vulkan device memory, or null to use
+         *                        Skia's built-in allocator
+         */
+        @ExperimentalSkikoApi
+        fun makeVulkan(
+            instancePtr: NativePointer,
+            physicalDevicePtr: NativePointer,
+            devicePtr: NativePointer,
+            queuePtr: NativePointer,
+            graphicsQueueIndex: Int,
+            instanceProcAddr: NativePointer,
+            deviceProcAddr: NativePointer,
+            apiVersion: Int,
+            memoryAllocator: VulkanMemoryAllocator? = null
+        ): DirectContext {
+            require(instancePtr != NullPointer) { "instancePtr must not be null" }
+            require(physicalDevicePtr != NullPointer) { "physicalDevicePtr must not be null" }
+            require(devicePtr != NullPointer) { "devicePtr must not be null" }
+            require(queuePtr != NullPointer) { "queuePtr must not be null" }
+            require(graphicsQueueIndex >= 0) { "graphicsQueueIndex must be non-negative" }
+            require(instanceProcAddr != NullPointer) { "instanceProcAddr must not be null" }
+            require(deviceProcAddr != NullPointer) { "deviceProcAddr must not be null" }
+
+            Stats.onNativeCall()
+            val ptr = nMakeVulkanImpl(
+                instancePtr,
+                physicalDevicePtr,
+                devicePtr,
+                queuePtr,
+                graphicsQueueIndex,
+                instanceProcAddr,
+                deviceProcAddr,
+                apiVersion,
+                memoryAllocator
+            )
+            if (ptr == NullPointer) throw RenderException("Can't create Vulkan DirectContext")
+            return DirectContext(ptr)
+        }
+
         init {
-            staticLoad()
+            GaneshLibrary.load()
         }
     }
 
     fun flush(): DirectContext {
         Stats.onNativeCall()
-        DirectContext_DirectContext_nFlushDefault(_ptr)
+        DirectContext_DirectContext_nFlushDefault(nativePtr)
         return this
     }
 
     fun flush(surface: Surface): DirectContext {
         Stats.onNativeCall()
-        DirectContext_DirectContext_nFlush(_ptr, surface._ptr)
+        DirectContext_DirectContext_nFlush(nativePtr, surface.nativePtr)
         return this
     }
 
     fun resetAll(): DirectContext {
         Stats.onNativeCall()
-        DirectContext__nReset(_ptr, -1)
+        DirectContext__nReset(nativePtr, -1)
         return this
     }
 
     fun resetGLAll(): DirectContext {
         Stats.onNativeCall()
-        DirectContext__nReset(_ptr, 0xffff)
+        DirectContext__nReset(nativePtr, 0xffff)
         return this
     }
 
@@ -71,7 +123,7 @@ class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
         Stats.onNativeCall()
         var flags = 0
         for (state in states) flags = flags or state._bit
-        DirectContext__nReset(_ptr, flags)
+        DirectContext__nReset(nativePtr, flags)
         return this
     }
 
@@ -87,13 +139,13 @@ class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
      */
     fun submit(syncCpu: Boolean) {
         Stats.onNativeCall()
-        DirectContext__nSubmit(_ptr, syncCpu)
+        DirectContext__nSubmit(nativePtr, syncCpu)
     }
 
     fun flushAndSubmit(surface: Surface, syncCpu: Boolean = false) {
         try {
             Stats.onNativeCall()
-            DirectContext__nFlushAndSubmit(_ptr, surface._ptr, syncCpu)
+            DirectContext__nFlushAndSubmit(nativePtr, surface.nativePtr, syncCpu)
         } finally {
             reachabilityBarrier(this)
         }
@@ -122,7 +174,7 @@ class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
     fun abandon() {
         try {
             Stats.onNativeCall()
-            DirectContext__nAbandon(_ptr, 0)
+            DirectContext__nAbandon(nativePtr, 0)
         } finally {
             reachabilityBarrier(this)
         }
@@ -136,7 +188,7 @@ class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
         get() {
             try {
                 Stats.onNativeCall()
-                return DirectContext_DirectContext_nGetResourceCacheLimit(_ptr)
+                return DirectContext_DirectContext_nGetResourceCacheLimit(nativePtr)
             } finally {
                 reachabilityBarrier(this)
             }
@@ -144,7 +196,7 @@ class DirectContext internal constructor(ptr: NativePointer) : RefCnt(ptr) {
         set(value) {
             try {
                 Stats.onNativeCall()
-                DirectContext_DirectContext_nSetResourceCacheLimit(_ptr, value)
+                DirectContext_DirectContext_nSetResourceCacheLimit(nativePtr, value)
             } finally {
                 reachabilityBarrier(this)
             }
@@ -169,6 +221,8 @@ internal expect fun DirectContext__nMakeMetal(devicePtr: NativePointer, queuePtr
 
 internal expect fun DirectContext__nMakeDirect3D(adapterPtr: NativePointer, devicePtr: NativePointer, queuePtr: NativePointer): NativePointer
 
+internal expect fun DirectContext__nMakeVulkan(instancePtr: NativePointer, physicalDevicePtr: NativePointer, devicePtr: NativePointer, queuePtr: NativePointer, graphicsQueueIndex: Int, instanceProcAddr: NativePointer, deviceProcAddr: NativePointer, apiVersion: Int, memoryAllocatorPtr: NativePointer): NativePointer
+
 internal expect fun DirectContext__nSubmit(ptr: NativePointer, syncCpu: Boolean)
 
 internal expect fun DirectContext__nFlushAndSubmit(ptr: NativePointer, surfacePtr: NativePointer, syncCpu: Boolean)
@@ -176,3 +230,18 @@ internal expect fun DirectContext__nFlushAndSubmit(ptr: NativePointer, surfacePt
 internal expect fun DirectContext__nReset(ptr: NativePointer, flags: Int)
 
 internal expect fun DirectContext__nAbandon(ptr: NativePointer, flags: Int)
+
+internal fun nMakeVulkanNoAllocator(
+    instancePtr: NativePointer,
+    physicalDevicePtr: NativePointer,
+    devicePtr: NativePointer,
+    queuePtr: NativePointer,
+    graphicsQueueIndex: Int,
+    instanceProcAddr: NativePointer,
+    deviceProcAddr: NativePointer,
+    apiVersion: Int
+): NativePointer = DirectContext__nMakeVulkan(
+    instancePtr, physicalDevicePtr, devicePtr, queuePtr,
+    graphicsQueueIndex, instanceProcAddr, deviceProcAddr, apiVersion,
+    NullPointer
+)

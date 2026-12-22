@@ -106,10 +106,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          curl -sfL https://codeload.github.com/JetBrains/skiko/tar.gz/refs/tags/v0.150.1 | tar xz -C "$RUNNER_TEMP" --wildcards '*/skiko/src/*'
-          python3 scripts/skiko-gen.py "$RUNNER_TEMP/skiko-0.150.1/skiko/src"
+      - name: Generated sources are current
+        run: |
+          ref=$(cat scripts/skiko-ref.txt); mkdir "$RUNNER_TEMP/skiko"
+          curl -sfL "https://codeload.github.com/BierDav/skiko/tar.gz/$ref" | tar xz -C "$RUNNER_TEMP/skiko" --strip-components=1 --wildcards '*/skiko/src/*' '*/skiko/skiko-ganesh/src/*' '*/skiko/skiko-platform/src/*'
+          python3 scripts/skiko-gen.py "$RUNNER_TEMP/skiko/skiko"
           git add -N src/Skiko && git diff --exit-code --stat src/Skiko
+      - name: libskiko exports every entry point
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p 'libskiko-*.exports.txt' -D "$RUNNER_TEMP/exports"
+          for f in "$RUNNER_TEMP"/exports/*; do echo "$f"; python3 scripts/skiko-check-exports.py "$f"; done
 
   publish:
     # Rule 6: rolling prerelease ci-clr-compose-ui with the packages of the latest successful run.

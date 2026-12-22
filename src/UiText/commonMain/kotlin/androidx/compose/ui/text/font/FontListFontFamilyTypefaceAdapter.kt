@@ -63,7 +63,32 @@ internal class FontListFontFamilyTypefaceAdapter(
 
     suspend fun preload(family: FontFamily, resourceLoader: PlatformFontLoader) {
         if (family !is FontListFontFamily) return
+        val asyncLoads = asyncFontsToPreload(family, resourceLoader)
 
+        return coroutineScope {
+            asyncLoads
+                .fastMap { font ->
+                    async {
+                        asyncTypefaceCache.runCached(font, resourceLoader, true) {
+                            try {
+                                withTimeout(Font.MaximumAsyncTimeoutMillis) {
+                                    resourceLoader.awaitLoad(font)
+                                }
+                            } catch (cause: Exception) {
+                                throw IllegalStateException("Unable to load font $font", cause)
+                            } ?: throw IllegalStateException("Unable to load font $font")
+                        }
+                    }
+                }
+                .joinAll()
+        }
+    }
+
+    // DOTKT-BUG(suspend-inline-local): the non-suspending first part of upstream's `preload`, moved out of it.
+    private fun asyncFontsToPreload(
+        family: FontListFontFamily,
+        resourceLoader: PlatformFontLoader,
+    ): List<Font> {
         val allFonts = family.fonts
         // only preload styles that can be satisfied by async fonts
         val asyncStyles =
@@ -101,24 +126,7 @@ internal class FontListFontFamilyTypefaceAdapter(
             }
         }
 
-        return coroutineScope {
-            asyncLoads
-                .fastDistinctBy { it }
-                .fastMap { font ->
-                    async {
-                        asyncTypefaceCache.runCached(font, resourceLoader, true) {
-                            try {
-                                withTimeout(Font.MaximumAsyncTimeoutMillis) {
-                                    resourceLoader.awaitLoad(font)
-                                }
-                            } catch (cause: Exception) {
-                                throw IllegalStateException("Unable to load font $font", cause)
-                            } ?: throw IllegalStateException("Unable to load font $font")
-                        }
-                    }
-                }
-                .joinAll()
-        }
+        return asyncLoads.fastDistinctBy { it }
     }
 
     override fun resolve(

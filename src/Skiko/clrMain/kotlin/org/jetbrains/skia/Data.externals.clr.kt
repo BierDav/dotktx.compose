@@ -35,6 +35,10 @@ internal actual fun Data__nMakeFromBytes(bytes: InteropPointer, offset: Int, len
 private external fun org_jetbrains_skia_Data__1nMakeWithoutCopy(memoryAddr: NativePointer, length: Int): NativePointer
 internal actual fun Data__nMakeWithoutCopy(memoryAddr: NativePointer, length: Int): NativePointer = org_jetbrains_skia_Data__1nMakeWithoutCopy(memoryAddr, length)
 
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Data__1nMakeFromMalloc", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_Data__1nMakeFromMalloc(memoryAddr: NativePointer, length: Int): NativePointer
+internal actual fun Data__nMakeFromMalloc(memoryAddr: NativePointer, length: Int): NativePointer = org_jetbrains_skia_Data__1nMakeFromMalloc(memoryAddr, length)
+
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Data__1nMakeFromFileName", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Data__1nMakeFromFileName(path: InteropPointer): NativePointer
 internal actual fun _nMakeFromFileName(path: InteropPointer): NativePointer = org_jetbrains_skia_Data__1nMakeFromFileName(path)

@@ -118,7 +118,7 @@ public interface FloatAnimationSpec : AnimationSpec<Float> {
      */
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<Float, V>
-    ): VectorizedFloatAnimationSpec<V> = VectorizedFloatAnimationSpec<V>(this)
+    ): VectorizedAnimationSpec<V> = VectorizedFloatAnimationSpec<V>(this)
 }
 
 /**

@@ -2,6 +2,7 @@ package org.jetbrains.skia
 
 import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
+import org.jetbrains.skiko.InternalSkikoApi
 
 class Surface : RefCnt {
     companion object {
@@ -223,114 +224,6 @@ class Surface : RefCnt {
         }
         /**
          *
-         * Wraps a GPU-backed buffer into [Surface].
-         *
-         *
-         * Caller must ensure backendRenderTarget is valid for the lifetime of returned [Surface].
-         *
-         *
-         * [Surface] is returned if all parameters are valid. backendRenderTarget is valid if its pixel
-         * configuration agrees with colorSpace and context;
-         * for instance, if backendRenderTarget has an sRGB configuration, then context must support sRGB,
-         * and colorSpace must be present. Further, backendRenderTarget width and height must not exceed
-         * context capabilities, and the context must be able to support back-end render targets.
-         *
-         * @param context       GPU context
-         * @param rt            texture residing on GPU
-         * @param origin        surfaceOrigin pins either the top-left or the bottom-left corner to the origin.
-         * @param colorFormat   color format
-         * @param colorSpace    range of colors; may be null
-         * @param surfaceProps  LCD striping orientation and setting for device independent fonts; may be null
-         * @return              Surface if all parameters are valid; otherwise, null
-         * @see [https://fiddle.skia.org/c/@Surface_MakeFromBackendTexture](https://fiddle.skia.org/c/@Surface_MakeFromBackendTexture)
-         */
-        /**
-         *
-         * Wraps a GPU-backed buffer into [Surface].
-         *
-         *
-         * Caller must ensure backendRenderTarget is valid for the lifetime of returned [Surface].
-         *
-         *
-         * [Surface] is returned if all parameters are valid. backendRenderTarget is valid if its pixel
-         * configuration agrees with colorSpace and context;
-         * for instance, if backendRenderTarget has an sRGB configuration, then context must support sRGB,
-         * and colorSpace must be present. Further, backendRenderTarget width and height must not exceed
-         * context capabilities, and the context must be able to support back-end render targets.
-         *
-         * @param context       GPU context
-         * @param rt            texture residing on GPU
-         * @param origin        surfaceOrigin pins either the top-left or the bottom-left corner to the origin.
-         * @param colorFormat   color format
-         * @param colorSpace    range of colors; may be null
-         * @return              Surface if all parameters are valid; otherwise, null
-         * @see [https://fiddle.skia.org/c/@Surface_MakeFromBackendTexture](https://fiddle.skia.org/c/@Surface_MakeFromBackendTexture)
-         */
-        fun makeFromBackendRenderTarget(
-            context: DirectContext,
-            rt: BackendRenderTarget,
-            origin: SurfaceOrigin,
-            colorFormat: SurfaceColorFormat,
-            colorSpace: ColorSpace?,
-            surfaceProps: SurfaceProps? = null
-        ): Surface? {
-            return try {
-                Stats.onNativeCall()
-                val ptr = interopScope {
-                    Surface__nMakeFromBackendRenderTarget(
-                        getPtr(context),
-                        getPtr(rt),
-                        origin.ordinal,
-                        colorFormat.ordinal,
-                        getPtr(colorSpace),
-                        toInterop(surfaceProps?.packToIntArray())
-                    )
-                }
-                if (ptr == NullPointer)
-                    null
-                else
-                    Surface(ptr, context, rt)
-            } finally {
-                reachabilityBarrier(context)
-                reachabilityBarrier(rt)
-                reachabilityBarrier(colorSpace)
-            }
-        }
-
-        fun makeFromMTKView(
-            context: DirectContext,
-            mtkViewPtr: NativePointer,
-            origin: SurfaceOrigin,
-            sampleCount: Int,
-            colorFormat: SurfaceColorFormat,
-            colorSpace: ColorSpace?,
-            surfaceProps: SurfaceProps?
-        ): Surface {
-            return try {
-                Stats.onNativeCall()
-                val ptr = interopScope {
-                    Surface__nMakeFromMTKView(
-                        getPtr(context),
-                        mtkViewPtr,
-                        origin.ordinal,
-                        sampleCount,
-                        colorFormat.ordinal,
-                        getPtr(colorSpace),
-                        toInterop(surfaceProps?.packToIntArray())
-                    )
-                }
-                require(ptr != NullPointer) {
-                    "Failed Surface.makeFromMTKView($context, $mtkViewPtr $origin, $colorFormat, $surfaceProps)"
-                }
-                Surface(ptr, context)
-            } finally {
-                reachabilityBarrier(context)
-                reachabilityBarrier(colorSpace)
-            }
-        }
-
-        /**
-         *
          * Allocates raster [Surface].
          *
          *
@@ -360,164 +253,6 @@ class Surface : RefCnt {
         }
 
         /**
-         *
-         * Returns Surface on GPU indicated by context. Allocates memory for
-         * pixels, based on the width, height, and ColorType in ImageInfo.
-         * describes the pixel format in ColorType, and transparency in
-         * AlphaType, and color matching in ColorSpace.
-         *
-         * @param context               GPU context
-         * @param budgeted              selects whether allocation for pixels is tracked by context
-         * @param imageInfo             width, height, ColorType, AlphaType, ColorSpace;
-         * width, or height, or both, may be zero
-         * @return                      new SkSurface
-         */
-        fun makeRenderTarget(
-            context: DirectContext,
-            budgeted: Boolean,
-            imageInfo: ImageInfo
-        ): Surface {
-            return makeRenderTarget(context, budgeted, imageInfo, 0, SurfaceOrigin.BOTTOM_LEFT, null, false)
-        }
-
-        /**
-         *
-         * Returns Surface on GPU indicated by context. Allocates memory for
-         * pixels, based on the width, height, and ColorType in ImageInfo.
-         * describes the pixel format in ColorType, and transparency in
-         * AlphaType, and color matching in ColorSpace.
-         *
-         *
-         * sampleCount requests the number of samples per pixel.
-         * Pass zero to disable multi-sample anti-aliasing.  The request is rounded
-         * up to the next supported count, or rounded down if it is larger than the
-         * maximum supported count.
-         *
-         * @param context               GPU context
-         * @param budgeted              selects whether allocation for pixels is tracked by context
-         * @param imageInfo             width, height, ColorType, AlphaType, ColorSpace;
-         * width, or height, or both, may be zero
-         * @param sampleCount           samples per pixel, or 0 to disable full scene anti-aliasing
-         * @param surfaceProps          LCD striping orientation and setting for device independent
-         * fonts; may be null
-         * @return                      new SkSurface
-         */
-        fun makeRenderTarget(
-            context: DirectContext,
-            budgeted: Boolean,
-            imageInfo: ImageInfo,
-            sampleCount: Int,
-            surfaceProps: SurfaceProps?
-        ): Surface {
-            return makeRenderTarget(
-                context,
-                budgeted,
-                imageInfo,
-                sampleCount,
-                SurfaceOrigin.BOTTOM_LEFT,
-                surfaceProps,
-                false
-            )
-        }
-
-        /**
-         *
-         * Returns Surface on GPU indicated by context. Allocates memory for
-         * pixels, based on the width, height, and ColorType in ImageInfo.
-         * describes the pixel format in ColorType, and transparency in
-         * AlphaType, and color matching in ColorSpace.
-         *
-         *
-         * sampleCount requests the number of samples per pixel.
-         * Pass zero to disable multi-sample anti-aliasing.  The request is rounded
-         * up to the next supported count, or rounded down if it is larger than the
-         * maximum supported count.
-         *
-         * @param context               GPU context
-         * @param budgeted              selects whether allocation for pixels is tracked by context
-         * @param imageInfo             width, height, ColorType, AlphaType, ColorSpace;
-         * width, or height, or both, may be zero
-         * @param sampleCount           samples per pixel, or 0 to disable full scene anti-aliasing
-         * @param origin                pins either the top-left or the bottom-left corner to the origin.
-         * @param surfaceProps          LCD striping orientation and setting for device independent
-         * fonts; may be null
-         * @return                      new SkSurface
-         */
-        fun makeRenderTarget(
-            context: DirectContext,
-            budgeted: Boolean,
-            imageInfo: ImageInfo,
-            sampleCount: Int,
-            origin: SurfaceOrigin,
-            surfaceProps: SurfaceProps?
-        ): Surface {
-            return makeRenderTarget(context, budgeted, imageInfo, sampleCount, origin, surfaceProps, false)
-        }
-
-        /**
-         *
-         * Returns Surface on GPU indicated by context. Allocates memory for
-         * pixels, based on the width, height, and ColorType in ImageInfo.
-         * describes the pixel format in ColorType, and transparency in
-         * AlphaType, and color matching in ColorSpace.
-         *
-         *
-         * sampleCount requests the number of samples per pixel.
-         * Pass zero to disable multi-sample anti-aliasing.  The request is rounded
-         * up to the next supported count, or rounded down if it is larger than the
-         * maximum supported count.
-         *
-         *
-         * shouldCreateWithMips hints that Image returned by [.makeImageSnapshot] is mip map.
-         *
-         * @param context               GPU context
-         * @param budgeted              selects whether allocation for pixels is tracked by context
-         * @param imageInfo             width, height, ColorType, AlphaType, ColorSpace;
-         * width, or height, or both, may be zero
-         * @param sampleCount           samples per pixel, or 0 to disable full scene anti-aliasing
-         * @param origin                pins either the top-left or the bottom-left corner to the origin.
-         * @param surfaceProps          LCD striping orientation and setting for device independent
-         * fonts; may be null
-         * @param shouldCreateWithMips  hint that SkSurface will host mip map images
-         * @return                      new SkSurface
-         */
-        fun makeRenderTarget(
-            context: DirectContext,
-            budgeted: Boolean,
-            imageInfo: ImageInfo,
-            sampleCount: Int,
-            origin: SurfaceOrigin,
-            surfaceProps: SurfaceProps?,
-            shouldCreateWithMips: Boolean
-        ): Surface {
-            return try {
-                Stats.onNativeCall()
-                val ptr = interopScope {
-                    Surface__nMakeRenderTarget(
-                        getPtr(context),
-                        budgeted,
-                        imageInfo.width,
-                        imageInfo.height,
-                        imageInfo.colorInfo.colorType.ordinal,
-                        imageInfo.colorInfo.alphaType.ordinal,
-                        getPtr(imageInfo.colorInfo.colorSpace),
-                        sampleCount,
-                        origin.ordinal,
-                        toInterop(surfaceProps?.packToIntArray()),
-                        shouldCreateWithMips
-                    )
-                }
-                require(ptr != NullPointer) {
-                    "Failed Surface.makeRenderTarget($context, $budgeted, $imageInfo, $sampleCount, $origin, $surfaceProps, $shouldCreateWithMips)"
-                }
-                Surface(ptr, context)
-            } finally {
-                reachabilityBarrier(context)
-                reachabilityBarrier(imageInfo.colorInfo.colorSpace)
-            }
-        }
-
-        /**
          * Returns Surface without backing pixels. Drawing to Canvas returned from Surface
          * has no effect. Calling makeImageSnapshot() on returned Surface returns null.
          *
@@ -539,9 +274,8 @@ class Surface : RefCnt {
         }
     }
 
-    internal val _context: DirectContext?
-
-    internal val _renderTarget: BackendRenderTarget?
+    // Keeps resources owned by another module alive for as long as this Surface uses them.
+    private val lifetimeOwner: Any?
 
     /**
      *
@@ -625,20 +359,6 @@ class Surface : RefCnt {
         }
     }
 
-    /**
-     *
-     * Returns the recording context being used by the Surface.
-     *
-     * @return the recording context, if available; null otherwise
-     */
-    val recordingContext: DirectContext?
-        get() = try {
-            Stats.onNativeCall()
-            val ptr = Surface__nGetRecordingContext(_ptr)
-            if (ptr == NullPointer) null else DirectContext(ptr)
-        } finally {
-            reachabilityBarrier(this)
-        }
 
     /**
      *
@@ -955,41 +675,6 @@ class Surface : RefCnt {
         }
     }
 
-    /**
-     *
-     * Call to ensure all reads/writes of the surface have been issued to the underlying 3D API.
-     *
-     *
-     * Skia will correctly order its own draws and pixel operations.
-     * This must to be used to ensure correct ordering when the surface backing store is accessed
-     * outside Skia (e.g. direct use of the 3D API or a windowing system).
-     * DirectContext has additional flush and submit methods that apply to all surfaces and images created from
-     * a DirectContext.
-     */
-    fun flushAndSubmit() {
-        _context?.flushAndSubmit(this)
-    }
-
-    /**
-     *
-     * Call to ensure all reads/writes of the surface have been issued to the underlying 3D API.
-     *
-     *
-     * Skia will correctly order its own draws and pixel operations.
-     * This must to be used to ensure correct ordering when the surface backing store is accessed
-     * outside Skia (e.g. direct use of the 3D API or a windowing system).
-     * DirectContext has additional flush and submit methods that apply to all surfaces and images created from
-     * a DirectContext.
-     *
-     * @param syncCpu a flag determining if cpu should be synced
-     */
-    fun flushAndSubmit(syncCpu: Boolean) {
-        _context?.flushAndSubmit(this, syncCpu)
-    }
-
-    fun flush() {
-        _context?.flush(this)
-    }
 
     /**
      *
@@ -1006,19 +691,9 @@ class Surface : RefCnt {
             reachabilityBarrier(this)
         }
 
-    internal constructor(ptr: NativePointer) : super(ptr) {
-        _context = null
-        _renderTarget = null
-    }
-
-    internal constructor(ptr: NativePointer, context: DirectContext?) : super(ptr) {
-        _context = context
-        _renderTarget = null
-    }
-
-    internal constructor(ptr: NativePointer, context: DirectContext?, renderTarget: BackendRenderTarget?) : super(ptr) {
-        _context = context
-        _renderTarget = renderTarget
+    @InternalSkikoApi
+    constructor(ptr: NativePointer, lifetimeOwner: Any? = null, managed: Boolean = true) : super(ptr, managed) {
+        this.lifetimeOwner = lifetimeOwner
     }
 }
 
@@ -1042,11 +717,6 @@ internal expect fun Surface__nMakeRaster(width: Int, height: Int, colorType: Int
 
 internal expect fun Surface__nMakeRasterN32Premul(width: Int, height: Int): NativePointer
 
-internal expect fun Surface__nMakeFromBackendRenderTarget(pContext: NativePointer, pBackendRenderTarget: NativePointer, surfaceOrigin: Int, colorType: Int, colorSpacePtr: NativePointer, surfaceProps: InteropPointer): NativePointer
-
-internal expect fun Surface__nMakeFromMTKView(contextPtr: NativePointer, mtkViewPtr: NativePointer, surfaceOrigin: Int, sampleCount: Int, colorType: Int, colorSpacePtr: NativePointer, surfaceProps: InteropPointer): NativePointer
-
-internal expect fun Surface__nMakeRenderTarget(contextPtr: NativePointer, budgeted: Boolean, width: Int, height: Int, colorType: Int, alphaType: Int, colorSpacePtr: NativePointer, sampleCount: Int, surfaceOrigin: Int, surfaceProps: InteropPointer, shouldCreateWithMips: Boolean): NativePointer
 
 
 internal expect fun Surface__nMakeNull(width: Int, height: Int): NativePointer
@@ -1055,7 +725,6 @@ internal expect fun Surface__nGenerationId(ptr: NativePointer): Int
 
 internal expect fun Surface__nNotifyContentWillChange(ptr: NativePointer, mode: Int)
 
-internal expect fun Surface__nGetRecordingContext(ptr: NativePointer): NativePointer
 
 internal expect fun Surface__nGetCanvas(ptr: NativePointer): NativePointer
 

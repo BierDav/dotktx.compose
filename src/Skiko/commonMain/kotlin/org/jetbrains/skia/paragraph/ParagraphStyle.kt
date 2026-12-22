@@ -2,6 +2,7 @@ package org.jetbrains.skia.paragraph
 
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
 import org.jetbrains.skia.ExternalSymbolName
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.FontEdging
 import org.jetbrains.skia.FontHinting
 import org.jetbrains.skia.impl.*
@@ -208,7 +209,7 @@ class ParagraphStyle : Managed(ParagraphStyle_ParagraphStyle_nMake(), _Finalizer
     var isApplyRoundingHackEnabled: Boolean
         get() = try {
             Stats.onNativeCall()
-            ParagraphStyle__nGetApplyRoundingHack(_ptr).not().not()
+            ParagraphStyle__nGetApplyRoundingHack(_ptr)
         } finally {
             reachabilityBarrier(this)
         }

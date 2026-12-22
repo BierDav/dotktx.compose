@@ -6,6 +6,7 @@ package org.jetbrains.skia.svg
 import System.Runtime.InteropServices.CallingConvention
 import System.Runtime.InteropServices.DllImportAttribute
 import org.jetbrains.skia.*
+import org.jetbrains.skia.ForceNativeThreadState
 import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
 import org.jetbrains.skia.impl.Library.Companion.staticLoad
@@ -30,3 +31,23 @@ internal actual fun SVGDOM_SVGDOM_nSetContainerSize(ptr: NativePointer, width: F
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_svg_SVGDOM__1nRender", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_svg_SVGDOM__1nRender(ptr: NativePointer, canvasPtr: NativePointer)
 internal actual fun SVGDOM_SVGDOM_nRender(ptr: NativePointer, canvasPtr: NativePointer) = org_jetbrains_skia_svg_SVGDOM__1nRender(ptr, canvasPtr)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_svg_SVGDOM__1nBuilderGetFinalizer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_svg_SVGDOM__1nBuilderGetFinalizer(): NativePointer
+internal actual fun SVGDOM_SVGDOM_nBuilderGetFinalizer(): NativePointer = org_jetbrains_skia_svg_SVGDOM__1nBuilderGetFinalizer()
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_svg_SVGDOM__1nBuilderMake", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_svg_SVGDOM__1nBuilderMake(): NativePointer
+internal actual fun SVGDOM_SVGDOM_nBuilderMake(): NativePointer = org_jetbrains_skia_svg_SVGDOM__1nBuilderMake()
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_svg_SVGDOM__1nBuilderSetFontManager", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_svg_SVGDOM__1nBuilderSetFontManager(ptr: NativePointer, fontMgrPtr: NativePointer)
+internal actual fun SVGDOM_SVGDOM_nBuilderSetFontManager(ptr: NativePointer, fontMgrPtr: NativePointer) = org_jetbrains_skia_svg_SVGDOM__1nBuilderSetFontManager(ptr, fontMgrPtr)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_svg_SVGDOM__1nBuilderSetResourceProvider", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_svg_SVGDOM__1nBuilderSetResourceProvider(ptr: NativePointer, resourceProviderPtr: NativePointer)
+internal actual fun SVGDOM_SVGDOM_nBuilderSetResourceProvider(ptr: NativePointer, resourceProviderPtr: NativePointer) = org_jetbrains_skia_svg_SVGDOM__1nBuilderSetResourceProvider(ptr, resourceProviderPtr)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_svg_SVGDOM__1nBuilderBuildFromData", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_svg_SVGDOM__1nBuilderBuildFromData(ptr: NativePointer, dataPtr: NativePointer): NativePointer
+internal actual fun SVGDOM_SVGDOM_nBuilderBuildFromData(ptr: NativePointer, dataPtr: NativePointer): NativePointer = org_jetbrains_skia_svg_SVGDOM__1nBuilderBuildFromData(ptr, dataPtr)

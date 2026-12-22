@@ -56,8 +56,8 @@ private external fun org_jetbrains_skia_Path__1nMakeFromCircle(centerX: Float, c
 internal actual fun Path__nMakeFromCircle(centerX: Float, centerY: Float, radius: Float, direction: Int): NativePointer = org_jetbrains_skia_Path__1nMakeFromCircle(centerX, centerY, radius, direction)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Path__1nMakeFromRRect", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Path__1nMakeFromRRect(radii: InteropPointer, left: Float, top: Float, right: Float, bottom: Float, direction: Int, startIndex: Int): NativePointer
-internal actual fun Path__nMakeFromRRect(radii: InteropPointer, left: Float, top: Float, right: Float, bottom: Float, direction: Int, startIndex: Int): NativePointer = org_jetbrains_skia_Path__1nMakeFromRRect(radii, left, top, right, bottom, direction, startIndex)
+private external fun org_jetbrains_skia_Path__1nMakeFromRRect(radii: InteropPointer, radiiSize: Int, left: Float, top: Float, right: Float, bottom: Float, direction: Int, startIndex: Int): NativePointer
+internal actual fun Path__nMakeFromRRect(radii: InteropPointer, radiiSize: Int, left: Float, top: Float, right: Float, bottom: Float, direction: Int, startIndex: Int): NativePointer = org_jetbrains_skia_Path__1nMakeFromRRect(radii, radiiSize, left, top, right, bottom, direction, startIndex)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Path__1nMakeFromRRectXY", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Path__1nMakeFromRRectXY(left: Float, top: Float, right: Float, bottom: Float, rx: Float, ry: Float, direction: Int): NativePointer
@@ -158,10 +158,6 @@ internal actual fun Path__nApproximateBytesUsed(ptr: NativePointer): Int = org_j
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Path__1nGetBounds", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Path__1nGetBounds(ptr: NativePointer, rect: InteropPointer)
 internal actual fun Path__nGetBounds(ptr: NativePointer, rect: InteropPointer) = org_jetbrains_skia_Path__1nGetBounds(ptr, rect)
-
-@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Path__1nUpdateBoundsCache", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
-private external fun org_jetbrains_skia_Path__1nUpdateBoundsCache(ptr: NativePointer)
-internal actual fun Path__nUpdateBoundsCache(ptr: NativePointer) = org_jetbrains_skia_Path__1nUpdateBoundsCache(ptr)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_Path__1nComputeTightBounds", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_Path__1nComputeTightBounds(ptr: NativePointer, rect: InteropPointer)

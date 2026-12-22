@@ -7,8 +7,10 @@ import System.Runtime.InteropServices.CallingConvention
 import System.Runtime.InteropServices.DllImportAttribute
 import org.jetbrains.skia.impl.*
 import org.jetbrains.skia.impl.InteropPointer
-import org.jetbrains.skia.impl.Library.Companion.staticLoad
+import org.jetbrains.skia.impl.Native.Companion.NullPointer
 import org.jetbrains.skia.impl.NativePointer
+import org.jetbrains.skiko.ExperimentalSkikoApi
+import org.jetbrains.skiko.InternalSkikoApi
 import org.jetbrains.skiko.RenderException
 import org.jetbrains.skiko.loadOpenGLLibrary
 
@@ -39,6 +41,10 @@ internal actual fun DirectContext__nMakeMetal(devicePtr: NativePointer, queuePtr
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_DirectContext__1nMakeDirect3D", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_DirectContext__1nMakeDirect3D(adapterPtr: NativePointer, devicePtr: NativePointer, queuePtr: NativePointer): NativePointer
 internal actual fun DirectContext__nMakeDirect3D(adapterPtr: NativePointer, devicePtr: NativePointer, queuePtr: NativePointer): NativePointer = org_jetbrains_skia_DirectContext__1nMakeDirect3D(adapterPtr, devicePtr, queuePtr)
+
+@DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_DirectContext__1nMakeVulkan", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
+private external fun org_jetbrains_skia_DirectContext__1nMakeVulkan(instancePtr: NativePointer, physicalDevicePtr: NativePointer, devicePtr: NativePointer, queuePtr: NativePointer, graphicsQueueIndex: Int, instanceProcAddr: NativePointer, deviceProcAddr: NativePointer, apiVersion: Int, memoryAllocatorPtr: NativePointer): NativePointer
+internal actual fun DirectContext__nMakeVulkan(instancePtr: NativePointer, physicalDevicePtr: NativePointer, devicePtr: NativePointer, queuePtr: NativePointer, graphicsQueueIndex: Int, instanceProcAddr: NativePointer, deviceProcAddr: NativePointer, apiVersion: Int, memoryAllocatorPtr: NativePointer): NativePointer = org_jetbrains_skia_DirectContext__1nMakeVulkan(instancePtr, physicalDevicePtr, devicePtr, queuePtr, graphicsQueueIndex, instanceProcAddr, deviceProcAddr, apiVersion, memoryAllocatorPtr)
 
 @DllImportAttribute("skiko", EntryPoint = "org_jetbrains_skia_DirectContext__1nSubmit", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)
 private external fun org_jetbrains_skia_DirectContext__1nSubmit(ptr: NativePointer, syncCpu: Byte)
