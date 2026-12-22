@@ -82,6 +82,9 @@ jobs:
       - name: Every type loads
         if: ${{ !cancelled() }}
         run: bash scripts/ci.sh types
+      - name: No new findings from ILVerify
+        if: ${{ !cancelled() }}
+        run: bash scripts/ci.sh il
       - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
         if: ${{ !cancelled() }}
         env:

@@ -18,4 +18,6 @@ package androidx.lifecycle.viewmodel.internal
 
 import androidx.lifecycle.ViewModelProvider
 
-internal expect object DefaultViewModelProviderFactory : ViewModelProvider.Factory
+// DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
+// read it, and the runtime denies them access.
+public expect object DefaultViewModelProviderFactory : ViewModelProvider.Factory

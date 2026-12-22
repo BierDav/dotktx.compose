@@ -426,7 +426,8 @@ internal constructor(
      */
     public class Builder public constructor(capacity: Int = 16) { // CLR: upstream is `: Appendable`, which is System.Text.StringBuilder and can't be implemented
 
-        private data class MutableRange<T>(
+        // DOTKT-BUG(private-nested-access): upstream is private. A generated class outside the enclosing one uses it.
+        internal data class MutableRange<T>(
             val item: T,
             val start: Int,
             var end: Int = Int.MIN_VALUE,

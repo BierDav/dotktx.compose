@@ -20,7 +20,9 @@ package androidx.compose.material3.tokens
 
 import androidx.compose.ui.unit.dp
 
-internal object ListTokens {
+// DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
+// read it, and the runtime denies them access.
+public object ListTokens {
     inline val ContainerShape: ShapeToken
         get() = ShapeKeyTokens.CornerLarge
 

@@ -41,7 +41,14 @@ public object ClrMainDispatcher {
 }
 ```
 
-### Tizen host
+### With ClrComposeHost
+
+Nothing to do: each `ClrComposeHost` installs Main for its own thread. The newest open host has it, because a new host
+may run on a new thread (after a lost GPU context); when it closes, the one before takes over again. After the last one
+closed, Main keeps posting to that one. A dispatcher that the app installed itself is never replaced.
+`tests/host-smoke` checks all of this.
+
+### Tizen host without ClrComposeHost
 
 Call this once, on the UI thread, before the first composition / `LifecycleRegistry` / `ViewModel`:
 
@@ -69,16 +76,3 @@ host: `LifecycleRegistry` transitions with a `LifecycleEventObserver`, a `ViewMo
 `ViewModelProvider.create(owner, viewModelFactory { initializer { … } })[VM::class]` whose `viewModelScope`
 runs immediately on the main thread, resumes after `yield()` through the host's `post`, and is cancelled by
 `ViewModelStore.clear()`; and `repeatOnLifecycle(STARTED)` starting/stopping with state changes.
-
-## Status / DotKt notes
-
-- CI run https://github.com/BierDav/dotktx.compose/actions/runs/50061013800 (branch `wip/androidx-lifecycle`, f147694):
-  lifecycle-common, lifecycle-runtime and lifecycle-viewmodel **compile** with DotKt 0.9.37 with no source changes
-  beyond the `clrMain` actuals above. No DotKt compiler bug hit so far.
-- The first smoke project (`DotKt.Sdk.Mpp` without `KotlinCompile`/`DotKtCommon` items) failed to build; switched to
-  plain `DotKt.Sdk` with `<KotlinCompile Include="Main.kt" />` like `tests/navigation-smoke`. Not yet verified.
-- Run https://github.com/BierDav/dotktx.compose/actions/runs/50065724634 (`wip/androidx-lifecycle`, ddee84a): the three
-  libraries build again, but **`lifecycle-smoke` still fails to build** and **`LifecycleRuntimeCompose` fails to build**.
-  The cause is unknown: the job logs were unreadable (API rate limit). Read those two job logs first.
-- GitHub's Actions API was rate-limited (secondary limit shared by all agents), so job logs could not be read;
-  the public run page still shows per-step status.

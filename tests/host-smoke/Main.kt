@@ -13,10 +13,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.host.ClrComposeHost
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.ClrMainDispatcher
+import androidx.navigationevent.DirectNavigationEventInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -80,8 +82,19 @@ fun ClrComposeHost.press(key: Key) {
     settle()
 }
 
+val backInput = DirectNavigationEventInput()
+
+/** The platform host sends Back to the navigation event dispatcher; dialogs and popups listen there. */
+fun ClrComposeHost.back() {
+    backInput.backCompleted()
+    // A closed dialog keeps the focus while it fades out.
+    repeat(8) { settle() }
+}
+
 fun focusTests() {
-    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = 1920, heightPx = 1080)
+    val platform = PlatformContext.Empty()
+    platform.architectureComponentsOwner.navigationEventDispatcherOwner.navigationEventDispatcher.addInput(backInput)
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = 1920, heightPx = 1080, platformContext = platform)
     host.setContent {
         Targets("row1", "row2", initial = "row2")
         if (dialog) Dialog(onDismissRequest = { dialog = false }) {
@@ -104,18 +117,18 @@ fun focusTests() {
         inner = true; host.settle()
         host.press(Key.DirectionUp)
         check("$round: Up in the inner dialog", "b" in focused && "a1" !in focused && "row1" !in focused, true)
-        host.press(Key.Back)
+        host.back()
         check("$round: Back closes only the inner dialog", listOf(inner, dialog), listOf(false, true))
         check("$round: the outer dialog has its focus back", focused - "row2", setOf("a2"))
         host.press(Key.DirectionUp)
         check("$round: Up works in the outer dialog again", focused - "row2", setOf("a1"))
-        host.press(Key.Back)
+        host.back()
         check("$round: row 2 has the focus after the dialogs", focused, setOf("row2"))
 
         popup = true; host.settle()
         host.press(Key.DirectionUp)
         check("$round: Up in a focusable popup", "p" in focused && "row1" !in focused, true)
-        host.press(Key.Back)
+        host.back()
         check("$round: row 2 has the focus after the popup", focused, setOf("row2"))
 
         hint = true; host.settle()

@@ -2221,6 +2221,7 @@ private fun <T : Snapshot> takeNewSnapshot(block: (invalid: SnapshotIdSet) -> T)
         result
     }
 
+// DOTKT-BUG(elvis-nullable-primitive): upstream is `(snapshot as? MutableSnapshot)?.applied ?: "read-only"`.
 private fun validateOpen(snapshot: Snapshot) {
     val openNonGlobalSnapshots = openNonGlobalSnapshots
     if (!openNonGlobalSnapshots.get(snapshot.snapshotId)) {
@@ -2230,7 +2231,7 @@ private fun validateOpen(snapshot: Snapshot) {
             }, disposed=${
                 snapshot.disposed
             }, applied=${
-                (snapshot as? MutableSnapshot)?.applied ?: "read-only"
+                if (snapshot is MutableSnapshot) snapshot.applied.toString() else "read-only"
             }, lowestPin=${
                 sync { pinningTable.lowestOrDefault(SnapshotIdInvalidValue) }
             }"

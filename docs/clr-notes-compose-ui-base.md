@@ -50,21 +50,5 @@ restores `PathEasing.kt`), and delete `uiBridge/`.
   Collection, UiUtil, UiGeometry, UiUnit and `tests/ui-base-smoke` built and ran: all other checks passed
   (inline value classes `Offset`/`Size`/`Dp`/`Constraints` across assemblies, packFloats bit tricks, Density
   sp/dp conversions). CI on the shared branch was queued behind the other workstreams until the deadline.
-
-- **Blocker: covariant generic interface override → `TypeLoadException` at run time (DotKt 0.9.37).**
-  animation-core compiles (locally, 14:36), but `tests/ui-base-smoke/animation` dies on the first
-  `Animatable.animateTo(…, spring())` with
-  `System.TypeLoadException: Method 'vectorize' in type 'androidx.compose.animation.core.SpringSpec`1' … does not have an implementation.`
-  Shape (upstream `AnimationSpec.kt`): `interface AnimationSpec<T> { fun <V : AnimationVector> vectorize(c: TwoWayConverter<T, V>): VectorizedAnimationSpec<V> }`,
-  `interface FiniteAnimationSpec<T> : AnimationSpec<T> { override fun <V : AnimationVector> vectorize(…): VectorizedFiniteAnimationSpec<V> }`,
-  `class SpringSpec<T> : FiniteAnimationSpec<T> { override fun <V : AnimationVector> vectorize(…): VectorizedSpringSpec<V> }`.
-  The class narrows the return type of a *generic* method twice, yet the runtime finds no implementation for
-  one interface slot. **Not reduced yet:** two single-assembly repros of this shape (plain `DotKt.Sdk` exe:
-  `A<T>.f<V>(): R` → `F<T> : A<T>` narrowing to `FR` → `S<T>` narrowing to `SR`, also with
-  `Conv<T, V : Vec>` parameters and generic `VR<V>`/`VFR<V>`/`VSR<V>` returns) run correctly. Remaining
-  differences to try next: the Compose compiler plugin (animation-core is compiled with it), the
-  `DotKtCommon` (expect/actual, common-sources) compile path, the default arguments / `T?` property on
-  `SpringSpec`, and the interface living in a referenced assembly. Inspect the emitted `SpringSpec`1`
-  method table (`MethodImpl` rows for `vectorize`) with `System.Reflection.Metadata` first.
-  Every `AnimationSpec` (tween, keyframes, snap, repeatable, infiniteRepeatable) has the same shape, so
-  animation-core cannot run any animation until this is fixed. The smoke test did not get past it.
+- Overriding a generic method with a narrower return type twice (`AnimationSpec.vectorize`) gives a type that does not load:
+  `generic-override-chain` in clr-notes-dotkt-bugs.md. Worked around in animation-core.

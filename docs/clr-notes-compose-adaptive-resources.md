@@ -2,17 +2,18 @@
 
 Workstream `compose-adaptive-resources` on `clr/compose-ui`. Upstreams:
 
-| Directory | Upstream | Assembly | State |
-|---|---|---|---|
-| `src/ComponentsResources` | `org.jetbrains.compose.components:components-resources` 1.13.0 (JetBrains/compose-multiplatform `components/resources/library`, tag v1.13.0) | `DotKtX.JetBrains.Compose.Components.Resources` | no-UI stage: CI builds it and runs `tests/resources-smoke` |
-| `src/Material3AdaptiveWindowCore` | `androidx.window:window-core` 1.5.0 (`window/window-core` in compose-multiplatform-core v1.13.0), needed by adaptive | `DotKtX.AndroidX.Window.Core` | CI builds it; should move to `src/WindowCore` if another workstream needs it |
-| `src/Material3Adaptive` | `material3-adaptive:adaptive` 1.3.0 | `DotKtX.AndroidX.Compose.Material3.Adaptive` | sources + project; waits for ui, foundation |
-| `src/Material3AdaptiveLayout` | `adaptive-layout` 1.3.0 | `...Material3.Adaptive.Layout` | sources + project; waits for animation, foundation(-layout), ui |
-| `src/Material3AdaptiveNavigation` | `adaptive-navigation` 1.3.0 | `...Material3.Adaptive.Navigation` | sources + project; waits for the above |
-| `src/Material3NavigationSuite` | `material3-adaptive-navigation-suite` 1.13.0 | `...Material3.Adaptive.NavigationSuite` | sources + project; waits for material3 |
+| Directory | Upstream | Assembly |
+|---|---|---|
+| `src/ComponentsResources` | `org.jetbrains.compose.components:components-resources` 1.13.0 (JetBrains/compose-multiplatform `components/resources/library`, tag v1.13.0) | `DotKtX.JetBrains.Compose.Components.Resources` |
+| `src/Material3AdaptiveWindowCore` | `androidx.window:window-core` 1.5.0 (`window/window-core` in compose-multiplatform-core v1.13.0), needed by adaptive | `DotKtX.AndroidX.Window.Core` |
+| `src/Material3Adaptive` | `material3-adaptive:adaptive` 1.3.0 | `DotKtX.AndroidX.Compose.Material3.Adaptive` |
+| `src/Material3AdaptiveLayout` | `adaptive-layout` 1.3.0 | `...Material3.Adaptive.Layout` |
+| `src/Material3AdaptiveNavigation` | `adaptive-navigation` 1.3.0 | `...Material3.Adaptive.Navigation` |
+| `src/Material3NavigationSuite` | `material3-adaptive-navigation-suite` 1.13.0 | `...Material3.Adaptive.NavigationSuite` |
 
 The adaptive projects reference sibling modules by wildcard (`../Foundation/*.ktproj`, ...), as `src/Ui` does,
-so they pick each module up when it lands. CI job `adaptive` tries them with `continue-on-error`.
+so they pick each module up when it lands. `Material3AdaptiveLayout`, and with it `Material3AdaptiveNavigation`, does not
+build because of a DotKt bug, see `scripts/known-failures.txt`.
 
 ## Resources on the CLR
 
@@ -82,12 +83,6 @@ pass-through like wasmJs.
 - DotKt.Sdk.Mpp: declarations used by `DotKtCommon` sources must themselves be in the common fragment; a stub placed
   only in the CLR fragment is invisible to common code (first CI failure here). Stubs that need CLR APIs therefore
   split into a pure-Kotlin common part with an `expect` and a CLR `actual` (`noUiShims/` + `noUiShimsClr/`).
-- CI logs: with ~25 agents on one account the REST Actions API (run view, job logs) hits secondary rate limits.
-  GraphQL (`checkSuites`/`checkRuns` with `steps` and `annotations`) still works, so `tests/resources-smoke/ci-build.sh`
-  turns compiler errors into a GitHub annotation.
 - DotKt has two fragments (common + CLR). An upstream intermediate source set that declares an `expect`
   (resources' `blockingMain`: `expect fun runResourceBlocking`) fails with "'expect' and corresponding 'actual' are
   declared in the same module"; the file is folded into `clrMain/ResourceState.clr.kt` with the function implemented.
-- CI state at 14:45: window-core builds (run 50063698731). Resources failed on that run only for the blockingMain
-  expect above, fixed in 3d4af9c (unverified). Adaptive modules fail in AnimationCore (`computeCubicVerticalBounds`)
-  and Skiko (`synchronized`), both other workstreams' modules.

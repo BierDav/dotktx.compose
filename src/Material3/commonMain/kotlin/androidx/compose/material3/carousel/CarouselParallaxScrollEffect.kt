@@ -481,7 +481,7 @@ private fun getMaskIntensity(itemMainAxisSize: Float, itemCrossAxisSize: Float):
     // Mask intensity is based on the item's aspect ratio
     val ar = itemMainAxisSize / itemCrossAxisSize
     return when {
-        // DOTKT-BUG(mixed-width): `16f`; upstream is `16 / 9f`.
+        // DOTKT-BUG(mixed-width): `16f / 9f` and `9f / 16f`; upstream has `16 / 9f` and `9 / 16f`.
         ar > 16f / 9f -> 1 / 2f
         ar < 16f / 9f && ar > 1f ->
             lerp(
@@ -491,7 +491,7 @@ private fun getMaskIntensity(itemMainAxisSize: Float, itemCrossAxisSize: Float):
                 inputMax = 16 / 9f,
                 value = ar,
             )
-        ar < 1f && ar > 9 / 16f ->
+        ar < 1f && ar > 9f / 16f ->
             lerp(
                 outputMin = 1 / 4f,
                 outputMax = 1 / 3f,

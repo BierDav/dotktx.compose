@@ -4,17 +4,19 @@ Sources: compose-multiplatform-core tag **v1.13.0** (sha 6bc0ecd7). Upstream ver
 `libraryversions.toml`: NAVIGATIONEVENT 1.1.1, LIFECYCLE 2.11.0, NAVIGATION3 **1.2.0-alpha04** (JetBrains publishes
 `org.jetbrains.androidx.navigation3:*:1.2.0` from a later commit; the API Quay uses is the same, diff not checked).
 
-| Module (`src/…`) | Assembly | Upstream source sets used | State |
-|---|---|---|---|
-| NavigationEvent | DotKtX.AndroidX.NavigationEvent | commonMain + nativeMain's `SynchronizedObject` (atomicfu) as clrMain | built + smoke-tested in CI |
-| NavigationEventCompose | DotKtX.AndroidX.NavigationEvent.Compose | commonMain + nonAndroidMain (`HostDefaultKey`) as clrMain | built + smoke-tested in CI |
-| Navigation3Runtime | DotKtX.AndroidX.Navigation3.Runtime | commonMain + nonAndroidMain (deeplink `Uri`) as clrMain | sources only, blocked on deps |
-| Navigation3Ui | DotKtX.AndroidX.Navigation3.Ui | commonMain + desktopMain (`defaultTransitionSpec`) as clrMain | sources only, blocked on deps |
-| LifecycleViewModelNavigation3 | DotKtX.AndroidX.Lifecycle.ViewModel.Navigation3 | commonMain | sources only, blocked on deps |
+| Module (`src/…`) | Assembly | Upstream source sets used |
+|---|---|---|
+| NavigationEvent | DotKtX.AndroidX.NavigationEvent | commonMain + nativeMain's `SynchronizedObject` (atomicfu) as clrMain |
+| NavigationEventCompose | DotKtX.AndroidX.NavigationEvent.Compose | commonMain + nonAndroidMain (`HostDefaultKey`) as clrMain |
+| Navigation3Runtime | DotKtX.AndroidX.Navigation3.Runtime | commonMain + nonAndroidMain (deeplink `Uri`) as clrMain |
+| Navigation3Ui | DotKtX.AndroidX.Navigation3.Ui | commonMain + desktopMain (`defaultTransitionSpec`) as clrMain |
+| LifecycleViewModelNavigation3 | DotKtX.AndroidX.Lifecycle.ViewModel.Navigation3 | commonMain |
 
-All commonMain sources are unchanged from upstream. Verified: CI run https://github.com/BierDav/dotktx.compose/actions/runs/50061540459
-(builds both navigationevent modules, runs tests/navigation-smoke and diffs it against expected.txt; the three navigation3
-modules still fail there, as expected).
+Which modules build is in the summary of each CI run. `tests/navigation-smoke` covers navigationevent and
+`tests/host-smoke` Back in dialogs; navigation3 only compiles so far, nothing runs it.
+
+`Navigation3Ui`: `NavDisplay`'s `addNewOverlayScenes` is a function of its own (`suspend-inline-local`, see
+clr-notes-dotkt-bugs.md).
 
 ## Back key from a host (Tizen remote)
 
@@ -24,24 +26,10 @@ A host feeds Back by subclassing `NavigationEventInput` and calling the protecte
 `NavigationEventDispatcherOwner` through `LocalNavigationEventDispatcherOwner` (it is a `compositionLocalWithHostDefaultOf`
 with `NavigationEventDispatcherOwnerHostDefaultKey`) before Quay's `rememberNavigationEventDispatcherOwner()` runs.
 `tests/navigation-smoke` does exactly that, with `TvBackInput` copied unchanged from Quay.
-
-## Dependencies still missing on clr/compose-ui (navigation3 / lifecycle-viewmodel-navigation3)
-
-The ktprojs reference each sibling project only if it exists (`Condition="Exists(...)"`), with guessed names:
-`RuntimeSaveable`, `Ui`, `UiUtil`, `Animation`, `AnimationCore`, `Foundation`, `FoundationLayout`, `LifecycleCommon`,
-`LifecycleRuntime`, `LifecycleRuntimeCompose`, `LifecycleViewModel`, `LifecycleViewModelCompose`,
-`LifecycleViewModelSavedState`, `SavedState`, `SavedStateCompose`. Rename the references once those workstreams land.
-
-- navigation3-runtime: compose runtime-saveable (`SaveableStateHolder`), savedstate + savedstate-compose
-  (`SavedStateConfiguration`, `SnapshotStateListSerializer`, `LocalSavedStateRegistryOwner`), lifecycle-runtime-compose,
-  lifecycle-viewmodel-compose, **kotlinx-serialization-core plus the serialization compiler plugin**
-  (`NavBackStack` is `@Serializable(with = NavBackStackSerializer::class)`).
-- navigation3-ui: everything above plus ui, ui-util, animation, animation-core, foundation-layout (`Box`, `Dialog`).
-  Quay itself only uses navigation3-runtime (NavBackStack, NavKey, NavEntry, entryProvider, rememberNavBackStack,
-  rememberDecoratedNavEntries, rememberSaveableStateHolderNavEntryDecorator), so navigation3-ui is lower priority.
-- lifecycle-viewmodel-navigation3: navigation3-runtime + lifecycle-viewmodel(-compose, -savedstate).
-
-The CI job `androidx-navigation` tries these three with `continue-on-error` and reports a warning per module.
+With `ClrComposeHost`, add the input to the dispatcher of the `PlatformContext` that the host gets, as `tests/host-smoke`
+does: `platformContext.architectureComponentsOwner.navigationEventDispatcherOwner.navigationEventDispatcher.addInput(input)`.
+Dialogs and popups listen there too, and the innermost one closes. A closed dialog keeps the focus, and gets the keys,
+while it fades out (100 ms, as upstream).
 
 ## DotKt limitations found
 

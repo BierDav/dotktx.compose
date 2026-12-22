@@ -8,6 +8,8 @@
   <ItemGroup>
     <KotlinCompile Include="../_shared/UiQueue.kt" />
     <ProjectReference Include="../../src/Ui/Ui.ktproj" />
+    <ProjectReference Include="../../src/NavigationEvent/NavigationEvent.ktproj" />
+    <ProjectReference Include="../../src/LifecycleCommon/LifecycleCommon.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
   </ItemGroup>

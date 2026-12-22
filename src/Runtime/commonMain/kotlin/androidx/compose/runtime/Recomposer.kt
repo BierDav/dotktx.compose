@@ -482,7 +482,8 @@ public class Recomposer(effectCoroutineContext: CoroutineContext) : CompositionC
     }
 
     @OptIn(ComposeToolingApi::class)
-    private class RecomposerErrorState(
+    // DOTKT-BUG(private-nested-access): upstream is private. A generated class outside the enclosing one uses it.
+    internal class RecomposerErrorState(
         override val cause: Throwable,
         override val isRecoverable: Boolean,
     ) : RecomposerErrorInfo, RecomposerErrorInformation {
