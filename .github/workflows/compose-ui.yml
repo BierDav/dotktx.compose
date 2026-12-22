@@ -1,0 +1,229 @@
+# Builds every module and test on clr/compose-ui in one parallel MSBuild graph (scripts/modules.proj), publishes the
+# packages of the modules that built to the rolling prerelease ci-clr-compose-ui, and runs the tests.
+# artifacts/ is cached between runs, so only changed modules and what depends on them recompile.
+name: compose-ui
+
+on:
+  push:
+    branches: [clr/compose-ui]
+    paths-ignore: ["docs/**", "*.md"]
+  workflow_dispatch:
+    inputs:
+      clean:
+        description: Rebuild everything instead of reusing the cached build
+        type: boolean
+
+concurrency:
+  group: compose-ui-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      packed: ${{ steps.pack.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Build.targets', 'eng/*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        if: ${{ !inputs.clean }}
+        with:
+          path: |
+            artifacts/bin
+            artifacts/obj
+            artifacts/compiler-plugin
+            artifacts/mtimes.json
+          key: build-${{ runner.os }}-${{ hashFiles('global.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: build-${{ runner.os }}-${{ hashFiles('global.json') }}-
+      - name: Download the patched DotKt SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/use-dotkt.sh
+      - run: python3 scripts/ci-mtime.py restore
+      - name: Build modules and tests
+        id: build
+        run: bash scripts/ci.sh build
+      - if: ${{ !cancelled() }}
+        run: python3 scripts/ci-mtime.py save
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: |
+            artifacts/bin
+            artifacts/obj
+            artifacts/compiler-plugin
+            artifacts/mtimes.json
+          key: build-${{ runner.os }}-${{ hashFiles('global.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Pack modules that built
+        id: pack
+        if: ${{ !cancelled() }}
+        run: |
+          # The version suffix is applied only here: during the build it would change every assembly on every run.
+          dotnet msbuild scripts/modules.proj -restore -t:PackModules -m -nologo -v:m -p:Configuration=Release -p:DotKtXVersionSuffix=bierdav.${{ github.run_number }}
+          ls -l artifacts/packages
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        with:
+          name: packages
+          path: artifacts/packages/*.nupkg
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: aot-tests
+          path: |
+            artifacts/bin/render-smoke/Release/net10.0/*.dll
+            artifacts/bin/material3-render-smoke/Release/net10.0/*.dll
+            artifacts/bin/navigation3-smoke/Release/net10.0/*.dll
+            artifacts/bin/gestures-smoke/Release/net10.0/*.dll
+            artifacts/bin/paused-composition-smoke/Release/net10.0/*.dll
+            artifacts/bin/prefetch-smoke/Release/net10.0/*.dll
+      - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core
+          mkdir -p artifacts/native
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O artifacts/native/libskiko.so --clobber
+      - name: Every type loads and initializes
+        if: ${{ !cancelled() }}
+        env:
+          LIBSKIKO: artifacts/native/libskiko.so
+        run: bash scripts/ci.sh types
+      - name: No new code that DotKt compiles wrongly
+        if: ${{ !cancelled() }}
+        run: bash scripts/ci.sh il
+      - name: Tests
+        if: ${{ !cancelled() }}
+        env:
+          LIBSKIKO: artifacts/native/libskiko.so
+        run: bash scripts/ci.sh smoke
+      - name: Summary
+        if: ${{ always() }}
+        run: bash scripts/ci.sh summary
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: logs
+          path: artifacts/ci/
+          if-no-files-found: ignore
+
+  aot:
+    # The tests that run a UI, compiled by NativeAOT like the app on the TV.
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [render-smoke, material3-render-smoke, navigation3-smoke, gestures-smoke, paused-composition-smoke, prefetch-smoke]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0
+          path: tizen
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: aot-tests
+          path: programs
+      - name: Compile
+        run: |
+          d="$PWD/programs/${{ matrix.test }}/Release/net10.0"
+          mv tizen "$RUNNER_TEMP/tizen"
+          dotnet run --project "$RUNNER_TEMP/tizen/samples/kotlin-hello/AotRoots" -- "$d" "$PWD/roots.rd.xml" | tail -3
+          dotnet publish tests/aot -c Release -r linux-x64 -o out -p:KotlinDir="$d" -p:KotlinRoots="$PWD/roots.rd.xml" >publish.txt || { grep -v 'warning IL' publish.txt; exit 1; }
+          ls -l out
+      - name: Run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core >/dev/null
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O out/libskiko.so --clobber
+          timeout 300 out/aot-test /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+
+  skiko-generated:
+    # src/Skiko's P/Invoke layer is generated; fail if the committed output is stale.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generated sources are current
+        run: |
+          ref=$(cat scripts/skiko-ref.txt); mkdir "$RUNNER_TEMP/skiko"
+          curl -sfL "https://codeload.github.com/BierDav/skiko/tar.gz/$ref" | tar xz -C "$RUNNER_TEMP/skiko" --strip-components=1 --wildcards '*/skiko/src/*' '*/skiko/skiko-ganesh/src/*' '*/skiko/skiko-platform/src/*'
+          python3 scripts/skiko-gen.py "$RUNNER_TEMP/skiko/skiko"
+          git add -N src/Skiko && git diff --exit-code --stat src/Skiko
+      - name: libskiko exports every entry point
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p 'libskiko-*.exports.txt' -D "$RUNNER_TEMP/exports"
+          for f in "$RUNNER_TEMP"/exports/*; do echo "$f"; python3 scripts/skiko-check-exports.py "$f"; done
+
+  publish:
+    # Rule 6: rolling prerelease ci-clr-compose-ui with the packages of the latest successful run.
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.packed == 'true' && github.ref == 'refs/heads/clr/compose-ui' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-ci-clr-compose-ui
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ci-clr-compose-ui
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Publish to release ci-clr-compose-ui
+        run: |
+          set -euo pipefail
+          notes="Rolling prerelease: NuGet packages of every module that built on clr/compose-ui.
+          Latest: run ${{ github.run_number }} (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}), commit ${{ github.sha }}.
+          Versions end in -bierdav.<run number>. Download with: gh release download $TAG -R ${{ github.repository }} -p 'DotKtX.*.nupkg'"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "${{ github.sha }}" --title "CI: clr/compose-ui" --notes "$notes"
+          else
+            gh release edit "$TAG" --prerelease --notes "$notes"
+          fi
+          gh release upload "$TAG" packages/*.nupkg --clobber
+          # Drop older versions of the packages just uploaded; keep packages this run did not produce.
+          version="$(find packages -name '*-bierdav.*.nupkg' | head -n 1 | sed -E 's/.*\.([0-9]+\.[0-9]+\.[0-9]+-bierdav\.[0-9]+)\.nupkg$/\1/')"
+          ids=$(for f in packages/*.nupkg; do b="$(basename "$f")"; echo "${b%."$version".nupkg}"; done)
+          gh release view "$TAG" --json assets -q '.assets[].name' | while read -r asset; do
+            for id in $ids; do
+              rest="${asset#"$id".}"
+              if [ "$rest" != "$asset" ] && [[ "$rest" =~ ^[0-9] ]] && [ "$asset" != "$id.$version.nupkg" ]; then
+                gh release delete-asset "$TAG" "$asset" --yes
+              fi
+            done
+          done
+          gh release view "$TAG" --json assets -q '.assets[].name'

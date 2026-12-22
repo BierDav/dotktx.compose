@@ -1,0 +1,25 @@
+<Project>
+  <!-- Single-assembly build of the ui-graphics sources together with a test program; ui-util, ui-geometry
+       and ui-unit come from their src/ modules. -->
+  <PropertyGroup>
+    <_Repo>$(MSBuildThisFileDirectory)../../</_Repo>
+    <_UiGraphics>$(_Repo)src/UiGraphics/</_UiGraphics>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(_UiGraphics)commonMain/kotlin/**/*.kt;$(_UiGraphics)clrMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(_UiGraphics)commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <Import Project="$(_Repo)eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="$(_Repo)src/Annotation/Annotation.ktproj" />
+    <ProjectReference Include="$(_Repo)src/RuntimeAnnotation/RuntimeAnnotation.ktproj" />
+    <ProjectReference Include="$(_Repo)src/Collection/Collection.ktproj" />
+    <ProjectReference Include="$(_Repo)src/Runtime/Runtime.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiUtil/UiUtil.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiGeometry/UiGeometry.ktproj" />
+    <ProjectReference Include="$(_Repo)src/UiUnit/UiUnit.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

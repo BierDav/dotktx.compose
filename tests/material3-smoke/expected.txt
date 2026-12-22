@@ -1,0 +1,8 @@
+light primary ff6750a4 onPrimary ffffffff
+dark primary ffd0bcff surface ff141218
+bodyLarge 16.sp
+shapes True
+icon Rounded.PlayArrow 24.dp 24 mirrored=False
+icon Rounded.Cast 24.dp 24 mirrored=False
+icon AutoMirrored.Rounded.ArrowBack 24.dp 24 mirrored=True
+polygon bounds [-1, -1, 1, 1]

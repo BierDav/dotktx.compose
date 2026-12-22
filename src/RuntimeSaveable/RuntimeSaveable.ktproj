@@ -1,0 +1,46 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXRuntimeSaveableName)</AssemblyName>
+    <PackageId>$(DotKtXRuntimeSaveableName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>yutaka,The Android Open Source Project,JetBrains</Authors>
+    <Description>CLR port of androidx.compose.runtime:runtime-saveable (compose-multiplatform-core $(ComposeUpstreamVersion)) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+    <!-- SaveableStateHolder, SaveableStateRegistryWrapper and rememberSerializable need androidx.savedstate
+         (with its kotlinx.serialization support) and androidx.lifecycle. Until the androidx-lifecycle
+         workstream's modules are on this branch, the assembly holds the rest of runtime-saveable
+         (Saver, mapSaver/listSaver, rememberSaveable, SaveableStateRegistry), which ui needs. -->
+    <_SaveableHasSavedState Condition="Exists('$(MSBuildThisFileDirectory)../SavedStateCompose/SavedStateCompose.ktproj') And Exists('$(MSBuildThisFileDirectory)../LifecycleRuntime/LifecycleRuntime.ktproj')">true</_SaveableHasSavedState>
+  </PropertyGroup>
+
+  <!-- clrMain = upstream nonJvmMain (SaveableStateRegistry.nonJvm.kt), unchanged. -->
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_SaveableHasSavedState)' != 'true'">
+    <_SaveableNeedsSavedState Include="commonMain/kotlin/androidx/compose/runtime/saveable/SaveableStateHolder.kt;commonMain/kotlin/androidx/compose/runtime/saveable/SaveableStateRegistryWrapper.kt;commonMain/kotlin/androidx/compose/runtime/saveable/RememberSerializable.kt" />
+    <DotKtCommon Remove="@(_SaveableNeedsSavedState)" />
+    <KotlinCompile Remove="@(_SaveableNeedsSavedState)" />
+    <Compile Remove="@(_SaveableNeedsSavedState)" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_SaveableHasSavedState)' == 'true'">
+    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj" />
+    <ProjectReference Include="../LifecycleRuntime/LifecycleRuntime.ktproj" />
+    <ProjectReference Include="../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj" />
+    <ProjectReference Include="../SavedState/SavedState.ktproj" />
+    <ProjectReference Include="../SavedStateCompose/SavedStateCompose.ktproj" />
+  </ItemGroup>
+</Project>

@@ -4,9 +4,9 @@
     <AssemblyName>$(DotKtXRuntimeName)</AssemblyName>
     <PackageId>$(DotKtXRuntimeName)</PackageId>
     <IsPackable>true</IsPackable>
-    <Version>$(DotKtXComposeVersion)+cmp-1.11.1</Version>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
     <Authors>yutaka,The Android Open Source Project,JetBrains</Authors>
-    <Description>CLR port of androidx.compose.runtime (compose-multiplatform-core 1.11.1) for DotKt.</Description>
+    <Description>CLR port of androidx.compose.runtime (compose-multiplatform-core $(ComposeUpstreamVersion)) for DotKt.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
   </PropertyGroup>

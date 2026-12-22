@@ -7,6 +7,25 @@
   <PropertyGroup>
     <WarningsAsErrors>$(WarningsAsErrors);NU1605;NU1608</WarningsAsErrors>
   </PropertyGroup>
+  <!-- Every project converts the ~167 reference assemblies of .NET to KLIBs (8 CPU seconds). dll2klib reuses converted
+       files whose inputs are unchanged, so start each project from the set that Annotation, the first module, made. -->
+  <PropertyGroup>
+    <_KlibSeed>$(MSBuildThisFileDirectory)artifacts/obj/klib-seed/$(DotKtVersion)-$(TargetFramework)</_KlibSeed>
+  </PropertyGroup>
+  <Target Name="SeedReferenceKlibs" BeforeTargets="DotKtWriteReferenceKlibRsp" DependsOnTargets="DotKtInitializeIntermediatePaths"
+          Condition="'$(MSBuildProjectExtension)' == '.ktproj' And '$(OS)' != 'Windows_NT' And Exists('$(_KlibSeed)')">
+    <Exec Condition="!Exists('$(DotKtReferenceKlibPath)')"
+          Command="mkdir -p &quot;$(IntermediateOutputPath)&quot; &amp;&amp; cp -Rp &quot;$(_KlibSeed)&quot; &quot;$(DotKtReferenceKlibPath)&quot;" />
+  </Target>
+  <Target Name="SaveReferenceKlibs" AfterTargets="DotKtGenerateReferenceKlibs"
+          Condition="'$(MSBuildProjectName)' == 'Annotation' And '$(OS)' != 'Windows_NT' And !Exists('$(_KlibSeed)')">
+    <!-- Renamed into place, so that a project never copies half a set. -->
+    <Exec Command="mkdir -p &quot;$(MSBuildThisFileDirectory)artifacts/obj/klib-seed&quot; &amp;&amp; cp -Rp &quot;$(DotKtReferenceKlibPath)&quot; &quot;$(_KlibSeed).tmp&quot; &amp;&amp; mv &quot;$(_KlibSeed).tmp&quot; &quot;$(_KlibSeed)&quot;" />
+  </Target>
+  <!-- scripts/modules.proj -t:PackModules: packs only what an earlier build produced. -->
+  <Target Name="PackIfBuilt">
+    <CallTarget Targets="Pack" Condition="Exists('$(TargetPath)')" />
+  </Target>
   <Target Name="CheckDotKtSdkVersion" BeforeTargets="CollectPackageReferences;PrepareForBuild"
           Condition="'$(MSBuildProjectExtension)' == '.ktproj'">
     <PropertyGroup>

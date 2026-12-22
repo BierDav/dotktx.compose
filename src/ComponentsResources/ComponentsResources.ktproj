@@ -1,0 +1,34 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- org.jetbrains.compose.components:components-resources 1.13.0 (JetBrains/compose-multiplatform,
+       components/resources/library). clrMain replaces two upstream files: ResourceReader.skiko.kt and
+       ResourceState.blocking.kt. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXComponentsResourcesName)</AssemblyName>
+    <PackageId>$(DotKtXComponentsResourcesName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion)</Version>
+    <Authors>JetBrains</Authors>
+    <Description>CLR port of org.jetbrains.compose.components:components-resources 1.13.0 for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=org.jetbrains.compose.resources.InternalResourceApi -opt-in=org.jetbrains.compose.resources.ExperimentalResourceApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <KotlinCompile Remove="skikoMain/kotlin/org/jetbrains/compose/resources/ResourceReader.skiko.kt;blockingMain/kotlin/org/jetbrains/compose/resources/ResourceState.blocking.kt" />
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj;../UiUtil/UiUtil.ktproj;../UiUnit/UiUnit.ktproj;../UiGraphics/UiGraphics.ktproj;../UiText/UiText.ktproj;../Ui/Ui.ktproj" />
+    <ProjectReference Include="../Skiko/Skiko.ktproj;../UiSkiko/UiSkiko.ktproj;../Foundation/Foundation.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Consumes the separately built DotKtX.JetBrains.Compose.Components.Resources assembly, like an app would. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=org.jetbrains.compose.resources.InternalResourceApi -opt-in=org.jetbrains.compose.resources.ExperimentalResourceApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="../_shared/UiQueue.kt" />
+    <KotlinCompile Remove="composeResources/**;embedded/**" />
+    <!-- On-disk resources next to the assembly (what a TPK does with res/). -->
+    <Content Include="composeResources/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Embedded manifest resource with the resource path as logical name. -->
+    <EmbeddedResource Include="embedded/hello.txt" LogicalName="composeResources/dotktx.smoke.generated.resources/files/hello.txt" />
+  </ItemGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/ComponentsResources/ComponentsResources.ktproj" />
+    <ProjectReference Include="../../src/Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../../src/Ui/Ui.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

@@ -9,3 +9,8 @@ dist/
 
 # Optional reference checkout; never required by build, test, or pack
 upstream/
+__pycache__/
+
+# scripts/use-dotkt.sh fills it; NuGet needs the folder
+patched-feed/*
+!patched-feed/.gitkeep

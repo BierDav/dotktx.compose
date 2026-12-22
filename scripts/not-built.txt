@@ -1,0 +1,7 @@
+# Modules in src/ that are left out of the build, one name per line. No semicolons in here: scripts/modules.proj reads it.
+# Quay does not use them. bir2cir fails on Material3AdaptiveLayout: "@ClrName on PaneExpansionAnchor.description cannot
+# be applied independently", an abstract property with a @Composable getter that anonymous objects override.
+# Material3AdaptiveNavigation needs that module.
+# To try them again: dotnet build scripts/modules.proj -c Release -p:Modules=Material3AdaptiveNavigation
+Material3AdaptiveLayout
+Material3AdaptiveNavigation

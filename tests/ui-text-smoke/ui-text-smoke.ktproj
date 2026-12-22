@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Backend-independent ui-text smoke (locale, annotated strings, styles, font-from-bytes descriptors).
+       Paragraph measurement needs the Skia text backend (ui-skiko text, see docs/clr-notes-compose-ui-text.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.text.ExperimentalTextApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <!-- paragraph/ is its own project. -->
+    <KotlinCompile Remove="paragraph/**" />
+    <ProjectReference Include="../../src/UiText/UiText.ktproj" />
+  </ItemGroup>
+</Project>

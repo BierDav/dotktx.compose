@@ -77,7 +77,7 @@ internal actual constructor(persistentList: PersistentList<T>) :
 
     actual override fun indexOf(element: T): Int = readable.list.indexOf(element)
 
-    actual override fun isEmpty(): Boolean = readable.list.isEmpty()
+    actual override fun isEmpty(): Boolean = readable.list.size == 0
 
     actual override fun iterator(): MutableIterator<T> = listIterator()
 
@@ -97,7 +97,7 @@ internal actual constructor(persistentList: PersistentList<T>) :
 
     @Suppress("UNCHECKED_CAST")
     override fun toString(): String =
-        (firstStateRecord as StateListStateRecord<T>).withCurrent {
+        (firstStateRecord as StateListStateRecord<T>).withCurrent(this) {
             "SnapshotStateList(value=${it.list})@${hashCode()}"
         }
 

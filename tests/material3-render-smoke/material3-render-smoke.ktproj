@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Draws Material 3 components into a Skia raster surface and operates them. Needs libskiko, like render-smoke. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.material3.ExperimentalMaterial3Api -opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <KotlinCompile Include="../_shared/UiQueue.kt" />
+    <ProjectReference Include="../../src/Material3/Material3.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

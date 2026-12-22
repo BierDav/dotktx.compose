@@ -1,0 +1,15 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Strings, arrays and numbers written to a SavedState and read back. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="Main.kt" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <ProjectReference Include="../../src/SavedState/SavedState.ktproj" />
+  </ItemGroup>
+</Project>

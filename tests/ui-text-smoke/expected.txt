@@ -1,0 +1,7 @@
+text=Hello, Quay! spans=1 bold=7..11
+style fontSize=16.sp weight=500 align=Center
+locale language=de region=AT tag=de-AT rtl=False
+locale ar rtl=True
+upper=STRASSE
+family=FontListFontFamily
+ok

@@ -1,0 +1,19 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Lays out Row/Column/Box (foundation-layout) and AnimatedVisibility (animation) in a headless
+       ComposeScene (src/Ui ClrComposeHost) and checks the placed bounds. Nothing is drawn. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <KotlinCompile Include="../_shared/UiQueue.kt" />
+    <ProjectReference Include="../../src/Animation/Animation.ktproj" />
+    <ProjectReference Include="../../src/FoundationLayout/FoundationLayout.ktproj" />
+    <ProjectReference Include="../../src/Ui/Ui.ktproj" />
+    <ProjectReference Include="../../src/Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../../src/UiUnit/*.ktproj;../../src/UiGeometry/*.ktproj;../../src/AnimationCore/*.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

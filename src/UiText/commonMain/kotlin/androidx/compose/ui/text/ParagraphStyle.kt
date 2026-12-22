@@ -1,0 +1,505 @@
+/*
+ * Copyright 2019 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package androidx.compose.ui.text
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.ui.text.internal.checkPrecondition
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.style.TextMotion
+import androidx.compose.ui.text.style.lerp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.isUnspecified
+import kotlin.jvm.JvmName
+
+private val DefaultLineHeight = TextUnit.Unspecified
+
+/**
+ * Paragraph styling configuration.
+ *
+ * Defines styling parameters that apply to a whole paragraph (e.g., alignment, line height).
+ *
+ * In contrast to [SpanStyle] which applies at character level, [ParagraphStyle] separates the
+ * marked text into a new paragraph, as if a line feed character was inserted.
+ *
+ * @sample androidx.compose.ui.text.samples.ParagraphStyleSample
+ * @sample androidx.compose.ui.text.samples.ParagraphStyleAnnotatedStringsSample
+ * @sample androidx.compose.ui.text.samples.AnnotatedStringBuilderPushParagraphStyleSample
+ * @param textAlign alignment of the text within the lines of the paragraph.
+ * @param textDirection algorithm used to resolve the final text direction: Left To Right or Right
+ *   To Left.
+ * @param lineHeight line height
+ * @param textIndent paragraph indentation
+ * @param platformStyle platform-specific parameters
+ * @param lineHeightStyle line height distribution configuration
+ * @param lineBreak line breaking rules.
+ * @param hyphens hyphenation configuration.
+ * @param textMotion character placement optimization.
+ * @see Paragraph
+ * @see AnnotatedString
+ * @see SpanStyle
+ * @see TextStyle
+ */
+@Immutable
+public class ParagraphStyle(
+    public val textAlign: TextAlign = TextAlign.Unspecified,
+    public val textDirection: TextDirection = TextDirection.Unspecified,
+    public val lineHeight: TextUnit = TextUnit.Unspecified,
+    public val textIndent: TextIndent? = null,
+    public val platformStyle: PlatformParagraphStyle? = null,
+    public val lineHeightStyle: LineHeightStyle? = null,
+    public val lineBreak: LineBreak = LineBreak.Unspecified,
+    public val hyphens: Hyphens = Hyphens.Unspecified,
+    public val textMotion: TextMotion? = null,
+) : AnnotatedString.Annotation {
+    @Deprecated("Kept for backwards compatibility.", level = DeprecationLevel.WARNING)
+    @get:JvmName("getTextAlign-buA522U") // b/320819734
+    @Suppress("unused", "RedundantNullableReturnType", "PropertyName")
+    public val deprecated_boxing_textAlign: TextAlign?
+        get() = this.textAlign
+
+    @Deprecated("Kept for backwards compatibility.", level = DeprecationLevel.WARNING)
+    @get:JvmName("getTextDirection-mmuk1to") // b/320819734
+    @Suppress("unused", "RedundantNullableReturnType", "PropertyName")
+    public val deprecated_boxing_textDirection: TextDirection?
+        get() = this.textDirection
+
+    @Deprecated("Kept for backwards compatibility.", level = DeprecationLevel.WARNING)
+    @get:JvmName("getHyphens-EaSxIns") // b/320819734
+    @Suppress("unused", "RedundantNullableReturnType", "PropertyName")
+    public val deprecated_boxing_hyphens: Hyphens?
+        get() = this.hyphens
+
+    @Deprecated("Kept for backwards compatibility.", level = DeprecationLevel.WARNING)
+    @get:JvmName("getLineBreak-LgCVezo") // b/320819734
+    @Suppress("unused", "RedundantNullableReturnType", "PropertyName")
+    public val deprecated_boxing_lineBreak: LineBreak?
+        get() = this.lineBreak
+
+    // CLR: the HIDDEN constructors taking nullable TextAlign, TextDirection, LineBreak and Hyphens are left out.
+    // They exist for old binaries only, and nullability is not part of a CLR signature, so they collide.
+
+    @Deprecated(
+        "ParagraphStyle constructors that do not take new stable parameters " +
+            "like LineHeightStyle, LineBreak, Hyphens are deprecated. Please use the new stable " +
+            "constructor.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public constructor(
+        textAlign: TextAlign? = null,
+        textDirection: TextDirection? = null,
+        lineHeight: TextUnit = TextUnit.Unspecified,
+        textIndent: TextIndent? = null,
+    ) : this(
+        textAlign = textAlign ?: TextAlign.Unspecified,
+        textDirection = textDirection ?: TextDirection.Unspecified,
+        lineHeight = lineHeight,
+        textIndent = textIndent,
+        platformStyle = null,
+        lineHeightStyle = null,
+        lineBreak = LineBreak.Unspecified,
+        hyphens = Hyphens.Unspecified,
+        textMotion = null,
+    )
+
+    @Deprecated(
+        "ParagraphStyle constructors that do not take new stable parameters " +
+            "like LineHeightStyle, LineBreak, Hyphens are deprecated. Please use the new stable " +
+            "constructors.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public constructor(
+        textAlign: TextAlign? = null,
+        textDirection: TextDirection? = null,
+        lineHeight: TextUnit = TextUnit.Unspecified,
+        textIndent: TextIndent? = null,
+        platformStyle: PlatformParagraphStyle? = null,
+        lineHeightStyle: LineHeightStyle? = null,
+    ) : this(
+        textAlign = textAlign ?: TextAlign.Unspecified,
+        textDirection = textDirection ?: TextDirection.Unspecified,
+        lineHeight = lineHeight,
+        textIndent = textIndent,
+        platformStyle = platformStyle,
+        lineHeightStyle = lineHeightStyle,
+        lineBreak = LineBreak.Unspecified,
+        hyphens = Hyphens.Unspecified,
+        textMotion = null,
+    )
+
+    @Deprecated(
+        "ParagraphStyle constructors that do not take new stable parameters " +
+            "like LineBreak, Hyphens, TextMotion are deprecated. Please use the new stable " +
+            "constructors.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public constructor(
+        textAlign: TextAlign? = null,
+        textDirection: TextDirection? = null,
+        lineHeight: TextUnit = TextUnit.Unspecified,
+        textIndent: TextIndent? = null,
+        platformStyle: PlatformParagraphStyle? = null,
+        lineHeightStyle: LineHeightStyle? = null,
+        lineBreak: LineBreak? = null,
+        hyphens: Hyphens? = null,
+    ) : this(
+        textAlign = textAlign ?: TextAlign.Unspecified,
+        textDirection = textDirection ?: TextDirection.Unspecified,
+        lineHeight = lineHeight,
+        textIndent = textIndent,
+        platformStyle = platformStyle,
+        lineHeightStyle = lineHeightStyle,
+        lineBreak = lineBreak ?: LineBreak.Unspecified,
+        hyphens = hyphens ?: Hyphens.Unspecified,
+        textMotion = null,
+    )
+
+    init {
+        if (lineHeight != TextUnit.Unspecified) {
+            // Since we are checking if it's negative, no need to convert Sp into Px at this point.
+            checkPrecondition(lineHeight.value >= 0f) {
+                "lineHeight can't be negative (${lineHeight.value})"
+            }
+        }
+    }
+
+    /**
+     * Returns a new paragraph style that is a combination of this style and the given [other]
+     * style.
+     *
+     * If the given paragraph style is null, returns this paragraph style.
+     *
+     * @param other style to merge
+     */
+    @Stable
+    public fun merge(other: ParagraphStyle? = null): ParagraphStyle {
+        if (other == null) return this
+
+        return fastMerge(
+            textAlign = other.textAlign,
+            textDirection = other.textDirection,
+            lineHeight = other.lineHeight,
+            textIndent = other.textIndent,
+            platformStyle = other.platformStyle,
+            lineHeightStyle = other.lineHeightStyle,
+            lineBreak = other.lineBreak,
+            hyphens = other.hyphens,
+            textMotion = other.textMotion,
+        )
+    }
+
+    /** Plus operator overload that applies a [merge]. */
+    @Stable public operator fun plus(other: ParagraphStyle): ParagraphStyle = this.merge(other)
+
+    @Deprecated(
+        "ParagraphStyle copy constructors that do not take new stable parameters " +
+            "like LineHeightStyle, LineBreak, Hyphens are deprecated. Please use the new stable " +
+            "copy constructor.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public fun copy(
+        textAlign: TextAlign? = this.textAlign,
+        textDirection: TextDirection? = this.textDirection,
+        lineHeight: TextUnit = this.lineHeight,
+        textIndent: TextIndent? = this.textIndent,
+    ): ParagraphStyle {
+        return ParagraphStyle(
+            textAlign = textAlign ?: TextAlign.Unspecified,
+            textDirection = textDirection ?: TextDirection.Unspecified,
+            lineHeight = lineHeight,
+            textIndent = textIndent,
+            platformStyle = this.platformStyle,
+            lineHeightStyle = this.lineHeightStyle,
+            lineBreak = this.lineBreak,
+            hyphens = this.hyphens,
+            textMotion = this.textMotion,
+        )
+    }
+
+    @Deprecated(
+        "ParagraphStyle copy constructors that do not take new stable parameters " +
+            "like LineHeightStyle, LineBreak, Hyphens are deprecated. Please use the new stable " +
+            "copy constructor.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public fun copy(
+        textAlign: TextAlign? = this.textAlign,
+        textDirection: TextDirection? = this.textDirection,
+        lineHeight: TextUnit = this.lineHeight,
+        textIndent: TextIndent? = this.textIndent,
+        platformStyle: PlatformParagraphStyle? = this.platformStyle,
+        lineHeightStyle: LineHeightStyle? = this.lineHeightStyle,
+    ): ParagraphStyle {
+        return ParagraphStyle(
+            textAlign = textAlign ?: TextAlign.Unspecified,
+            textDirection = textDirection ?: TextDirection.Unspecified,
+            lineHeight = lineHeight,
+            textIndent = textIndent,
+            platformStyle = platformStyle,
+            lineHeightStyle = lineHeightStyle,
+            lineBreak = this.lineBreak,
+            hyphens = this.hyphens,
+            textMotion = this.textMotion,
+        )
+    }
+
+    @Deprecated(
+        "ParagraphStyle copy constructors that do not take new stable parameters " +
+            "like LineBreak, Hyphens, TextMotion are deprecated. Please use the new stable " +
+            "copy constructor.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public fun copy(
+        textAlign: TextAlign? = this.textAlign,
+        textDirection: TextDirection? = this.textDirection,
+        lineHeight: TextUnit = this.lineHeight,
+        textIndent: TextIndent? = this.textIndent,
+        platformStyle: PlatformParagraphStyle? = this.platformStyle,
+        lineHeightStyle: LineHeightStyle? = this.lineHeightStyle,
+        lineBreak: LineBreak? = this.lineBreak,
+        hyphens: Hyphens? = this.hyphens,
+    ): ParagraphStyle {
+        return ParagraphStyle(
+            textAlign = textAlign ?: TextAlign.Unspecified,
+            textDirection = textDirection ?: TextDirection.Unspecified,
+            lineHeight = lineHeight,
+            textIndent = textIndent,
+            platformStyle = platformStyle,
+            lineHeightStyle = lineHeightStyle,
+            lineBreak = lineBreak ?: LineBreak.Unspecified,
+            hyphens = hyphens ?: Hyphens.Unspecified,
+            textMotion = this.textMotion,
+        )
+    }
+
+    @Deprecated(
+        "ParagraphStyle copy constructors that take nullable TextAlign, " +
+            "TextDirection, LineBreak, and Hyphens are deprecated. Please use a new constructor " +
+            "where these parameters are non-nullable. Null value has been replaced by a special " +
+            "Unspecified object for performance reason.",
+        level = DeprecationLevel.HIDDEN,
+    )
+    public fun copy(
+        textAlign: TextAlign? = this.textAlign,
+        textDirection: TextDirection? = this.textDirection,
+        lineHeight: TextUnit = this.lineHeight,
+        textIndent: TextIndent? = this.textIndent,
+        platformStyle: PlatformParagraphStyle? = this.platformStyle,
+        lineHeightStyle: LineHeightStyle? = this.lineHeightStyle,
+        lineBreak: LineBreak? = this.lineBreak,
+        hyphens: Hyphens? = this.hyphens,
+        textMotion: TextMotion? = this.textMotion,
+    ): ParagraphStyle {
+        return ParagraphStyle(
+            textAlign = textAlign ?: TextAlign.Unspecified,
+            textDirection = textDirection ?: TextDirection.Unspecified,
+            lineHeight = lineHeight,
+            textIndent = textIndent,
+            platformStyle = platformStyle,
+            lineHeightStyle = lineHeightStyle,
+            lineBreak = lineBreak ?: LineBreak.Unspecified,
+            hyphens = hyphens ?: Hyphens.Unspecified,
+            textMotion = textMotion,
+        )
+    }
+
+    public fun copy(
+        textAlign: TextAlign = this.textAlign,
+        textDirection: TextDirection = this.textDirection,
+        lineHeight: TextUnit = this.lineHeight,
+        textIndent: TextIndent? = this.textIndent,
+        platformStyle: PlatformParagraphStyle? = this.platformStyle,
+        lineHeightStyle: LineHeightStyle? = this.lineHeightStyle,
+        lineBreak: LineBreak = this.lineBreak,
+        hyphens: Hyphens = this.hyphens,
+        textMotion: TextMotion? = this.textMotion,
+    ): ParagraphStyle {
+        return ParagraphStyle(
+            textAlign = textAlign,
+            textDirection = textDirection,
+            lineHeight = lineHeight,
+            textIndent = textIndent,
+            platformStyle = platformStyle,
+            lineHeightStyle = lineHeightStyle,
+            lineBreak = lineBreak,
+            hyphens = hyphens,
+            textMotion = textMotion,
+        )
+    }
+
+    public override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is ParagraphStyle) return false
+
+        if (textAlign != other.textAlign) return false
+        if (textDirection != other.textDirection) return false
+        if (lineHeight != other.lineHeight) return false
+        if (textIndent != other.textIndent) return false
+        if (platformStyle != other.platformStyle) return false
+        if (lineHeightStyle != other.lineHeightStyle) return false
+        if (lineBreak != other.lineBreak) return false
+        if (hyphens != other.hyphens) return false
+        if (textMotion != other.textMotion) return false
+
+        return true
+    }
+
+    public override fun hashCode(): Int {
+        var result = textAlign.hashCode()
+        result = 31 * result + textDirection.hashCode()
+        result = 31 * result + lineHeight.hashCode()
+        result = 31 * result + (textIndent?.hashCode() ?: 0)
+        result = 31 * result + (platformStyle?.hashCode() ?: 0)
+        result = 31 * result + (lineHeightStyle?.hashCode() ?: 0)
+        result = 31 * result + lineBreak.hashCode()
+        result = 31 * result + hyphens.hashCode()
+        result = 31 * result + (textMotion?.hashCode() ?: 0)
+        return result
+    }
+
+    public override fun toString(): String {
+        return "ParagraphStyle(" +
+            "textAlign=$textAlign, " +
+            "textDirection=$textDirection, " +
+            "lineHeight=$lineHeight, " +
+            "textIndent=$textIndent, " +
+            "platformStyle=$platformStyle, " +
+            "lineHeightStyle=$lineHeightStyle, " +
+            "lineBreak=$lineBreak, " +
+            "hyphens=$hyphens, " +
+            "textMotion=$textMotion" +
+            ")"
+    }
+}
+
+/**
+ * Interpolate between two [ParagraphStyle]s.
+ *
+ * This will not work well if the styles don't set the same fields.
+ *
+ * The [fraction] argument represents position on the timeline, with 0.0 meaning that the
+ * interpolation has not started, returning [start] (or something equivalent to [start]), 1.0
+ * meaning that the interpolation has finished, returning [stop] (or something equivalent to
+ * [stop]), and values in between meaning that the interpolation is at the relevant point on the
+ * timeline between [start] and [stop]. The interpolation can be extrapolated beyond 0.0 and 1.0, so
+ * negative values and values greater than 1.0 are valid.
+ */
+@Stable
+public fun lerp(start: ParagraphStyle, stop: ParagraphStyle, fraction: Float): ParagraphStyle {
+    return ParagraphStyle(
+        textAlign = lerpDiscrete(start.textAlign, stop.textAlign, fraction),
+        textDirection = lerpDiscrete(start.textDirection, stop.textDirection, fraction),
+        lineHeight = lerpTextUnitInheritable(start.lineHeight, stop.lineHeight, fraction),
+        textIndent =
+            lerp(start.textIndent ?: TextIndent.None, stop.textIndent ?: TextIndent.None, fraction),
+        platformStyle = lerpPlatformStyle(start.platformStyle, stop.platformStyle, fraction),
+        lineHeightStyle = lerpDiscrete(start.lineHeightStyle, stop.lineHeightStyle, fraction),
+        lineBreak = lerpDiscrete(start.lineBreak, stop.lineBreak, fraction),
+        hyphens = lerpDiscrete(start.hyphens, stop.hyphens, fraction),
+        textMotion = lerpDiscrete(start.textMotion, stop.textMotion, fraction),
+    )
+}
+
+private fun lerpPlatformStyle(
+    start: PlatformParagraphStyle?,
+    stop: PlatformParagraphStyle?,
+    fraction: Float,
+): PlatformParagraphStyle? {
+    if (start == null && stop == null) return null
+    val startNonNull = start ?: PlatformParagraphStyle.Default
+    val stopNonNull = stop ?: PlatformParagraphStyle.Default
+    return lerp(startNonNull, stopNonNull, fraction)
+}
+
+internal fun resolveParagraphStyleDefaults(style: ParagraphStyle, direction: LayoutDirection) =
+    ParagraphStyle(
+        textAlign =
+            if (style.textAlign == TextAlign.Unspecified) TextAlign.Start else style.textAlign,
+        textDirection = resolveTextDirection(direction, style.textDirection),
+        lineHeight = if (style.lineHeight.isUnspecified) DefaultLineHeight else style.lineHeight,
+        textIndent = style.textIndent ?: TextIndent.None,
+        platformStyle = style.platformStyle,
+        lineHeightStyle = style.lineHeightStyle,
+        lineBreak =
+            if (style.lineBreak == LineBreak.Unspecified) LineBreak.Simple else style.lineBreak,
+        hyphens = if (style.hyphens == Hyphens.Unspecified) Hyphens.None else style.hyphens,
+        textMotion = style.textMotion ?: TextMotion.Static,
+    )
+
+internal fun ParagraphStyle.fastMerge(
+    textAlign: TextAlign,
+    textDirection: TextDirection,
+    lineHeight: TextUnit,
+    textIndent: TextIndent?,
+    platformStyle: PlatformParagraphStyle?,
+    lineHeightStyle: LineHeightStyle?,
+    lineBreak: LineBreak,
+    hyphens: Hyphens,
+    textMotion: TextMotion?,
+): ParagraphStyle {
+    // prioritize the parameters to Text in diffs here
+    /** textAlign: TextAlign? lineHeight: TextUnit */
+
+    // any new vals should do a pre-merge check here
+    val requiresAlloc =
+        textAlign != TextAlign.Unspecified && textAlign != this.textAlign ||
+            lineHeight.isSpecified && lineHeight != this.lineHeight ||
+            textIndent != null && textIndent != this.textIndent ||
+            textDirection != TextDirection.Unspecified && textDirection != this.textDirection ||
+            platformStyle != null && platformStyle != this.platformStyle ||
+            lineHeightStyle != null && lineHeightStyle != this.lineHeightStyle ||
+            lineBreak != LineBreak.Unspecified && lineBreak != this.lineBreak ||
+            hyphens != Hyphens.Unspecified && hyphens != this.hyphens ||
+            textMotion != null && textMotion != this.textMotion
+
+    if (!requiresAlloc) {
+        return this
+    }
+
+    return ParagraphStyle(
+        lineHeight =
+            if (lineHeight.isUnspecified) {
+                this.lineHeight
+            } else {
+                lineHeight
+            },
+        textIndent = textIndent ?: this.textIndent,
+        textAlign = if (textAlign != TextAlign.Unspecified) textAlign else this.textAlign,
+        textDirection =
+            if (textDirection != TextDirection.Unspecified) textDirection else this.textDirection,
+        platformStyle = mergePlatformStyle(platformStyle),
+        lineHeightStyle = lineHeightStyle ?: this.lineHeightStyle,
+        lineBreak = if (lineBreak != LineBreak.Unspecified) lineBreak else this.lineBreak,
+        hyphens = if (hyphens != Hyphens.Unspecified) hyphens else this.hyphens,
+        textMotion = textMotion ?: this.textMotion,
+    )
+}
+
+private fun ParagraphStyle.mergePlatformStyle(
+    other: PlatformParagraphStyle?
+): PlatformParagraphStyle? {
+    if (platformStyle == null) return other
+    if (other == null) return platformStyle
+    return platformStyle.merge(other)
+}

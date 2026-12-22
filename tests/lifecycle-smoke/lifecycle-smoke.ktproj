@@ -1,0 +1,19 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Consumes the separately built lifecycle assemblies, as an app would. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="Main.kt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../../src/Collection/Collection.ktproj" />
+    <ProjectReference Include="../../src/LifecycleCommon/LifecycleCommon.ktproj" />
+    <ProjectReference Include="../../src/LifecycleRuntime/LifecycleRuntime.ktproj" />
+    <ProjectReference Include="../../src/LifecycleViewModel/LifecycleViewModel.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

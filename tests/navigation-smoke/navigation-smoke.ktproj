@@ -1,0 +1,22 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Runs navigationevent (+ compose) against the library projects: a host feeds the TV's Back key as a
+       NavigationEventInput, the way Quay's TvRemoteScope does. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="Main.kt" />
+  </ItemGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/NavigationEvent/NavigationEvent.ktproj" />
+    <ProjectReference Include="../../src/NavigationEventCompose/NavigationEventCompose.ktproj" />
+    <ProjectReference Include="../../src/Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../../src/Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../../src/RuntimeAnnotation/RuntimeAnnotation.ktproj" />
+    <ProjectReference Include="../../src/Collection/Collection.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
