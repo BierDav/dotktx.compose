@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One of the test programs as a native executable (NativeAOT), as on the TV. KotlinDir is its output directory,
+       KotlinRoots the rd.xml that AotRoots of BierDav/dotktx.compose.tizen wrote for it. See the aot job in compose-ui.yml.
+       .NET 11: the ilc of .NET 10 crashes on the coroutines library, and ilc 11.0.0 emits code that crashes. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>aot-test</AssemblyName>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <AotVersion>11.0.1</AotVersion>
+    <RuntimeFrameworkVersion>$(AotVersion)</RuntimeFrameworkVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(KotlinDir)/*.dll" Private="true" />
+    <RdXmlFile Include="$(KotlinRoots)" />
+  </ItemGroup>
+  <Target Name="PinILCompiler" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownILCompilerPack Condition="'%(TargetFramework)' == '$(TargetFramework)'" ILCompilerPackVersion="$(AotVersion)" />
+    </ItemGroup>
+  </Target>
+</Project>

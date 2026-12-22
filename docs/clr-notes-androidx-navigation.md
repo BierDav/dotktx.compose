@@ -13,7 +13,7 @@ Sources: compose-multiplatform-core tag **v1.13.0** (sha 6bc0ecd7). Upstream ver
 | LifecycleViewModelNavigation3 | DotKtX.AndroidX.Lifecycle.ViewModel.Navigation3 | commonMain |
 
 Which modules build is in the summary of each CI run. `tests/navigation-smoke` covers navigationevent and
-`tests/host-smoke` Back in dialogs; navigation3 only compiles so far, nothing runs it.
+`tests/host-smoke` Back in dialogs, `tests/navigation3-smoke` `NavDisplay` (push, Back, replace, saved state).
 
 `Navigation3Ui`: `NavDisplay`'s `addNewOverlayScenes` is a function of its own (`suspend-inline-local`, see
 clr-notes-dotkt-bugs.md).

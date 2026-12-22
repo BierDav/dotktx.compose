@@ -303,9 +303,13 @@ public object AnimatedContentDefaults {
 
     /** Default [ContentTransform] used in [AnimatedContent] if none is specified. */
     internal val ContentTransform: ContentTransform =
-        (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
-                scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
-            .togetherWith(fadeOut(animationSpec = tween(90)))
+        // DOTKT-BUG(object-init-cycle): upstream uses `togetherWith`, whose default argument reads this object.
+        ContentTransform(
+            fadeIn(animationSpec = tween(220, delayMillis = 90)) +
+                scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)),
+            fadeOut(animationSpec = tween(90)),
+            sizeTransform = SizeTransform,
+        )
 }
 
 @Deprecated(

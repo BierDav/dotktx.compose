@@ -10,8 +10,8 @@ mixed      `int + long > x`: arithmetic whose left operand is narrower than its 
 try-loop   A suspend call inside `try` inside a loop runs once; later iterations reuse its first result. Move the
            whole try into a suspend function. A callee marked `?` is inlined and may contain a loop or a try.
 loop-jump  In a suspend function, a `for` over a range or array without a suspend call, whose body has return, break,
-           continue or throw inside a value (`val x = next() ?: return`): that value is computed once, before the
-           loop. Use while.
+           continue or throw inside a value (`val x = next() ?: return`, `x!!`): that value is computed once, before
+           the loop. So is an inline check with a message, `check(x) { "…" }`. Use while.
 elvis      `a ?: b` with a nullable primitive `a` and a `b` of another type: garbage or InvalidProgramException.
            Use `if (a != null) a else b`.
 substring  `s.substring(n)` passed directly to a CharSequence parameter, as in s.substring(n).split(' '):
@@ -195,6 +195,7 @@ def loop_jumps(o,cur,suspends):
         if k in LAMBDAS or k is None and 'body' in o and 'params' in o: suspends=has(list(o.values()),call)
         if suspends and not has(o,call):
             if k in('forIn','forArray') and has(o.get('body'),jump): bad.add((*cur,'loop-jump',k))
+            elif k in('forIn','forArray') and has(o.get('body'),lambda c:c.get('k')=='callInline'): look.add((*cur,'loop-jump','inlined call in the loop, wrong if it is a check with a message lambda'))
             if k=='callInline' and has(o.get('args'),jump): look.add((*cur,'loop-jump','inlined call, if it loops over a range'))
         for v in o.values(): loop_jumps(v,cur,suspends)
 
