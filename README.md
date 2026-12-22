@@ -2,7 +2,8 @@
 
 A CLR port of the Compose runtime for DotKt, aiming to make DotKtX.UI a true Compose-based UI library.
 Sources come from `JetBrains/compose-multiplatform-core` tag **v1.13.0** (`81dc2711`, the version Quay uses), built with
-`DotKt.Sdk.Mpp` **0.9.41**. The stock Kotlin Compose compiler plugin
+a patched build of `DotKt.Sdk.Mpp` **0.9.41**, until DotKt releases the fixes: `scripts/use-dotkt.sh` downloads it (run it
+once before the first build), `scripts/use-dotkt.sh <build>` switches to another one. The stock Kotlin Compose compiler plugin
 (`kotlin-compose-compiler-plugin-embeddable` **2.4.21**, matching DotKt.Toolchain's embedded compiler)
 runs inside kotc through `DotKtCompilerPlugin`.
 
@@ -50,7 +51,7 @@ package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enoug
 Every package depends on the exact `DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU`
 (**0.9.14**) versions it was built with (DotKt 0.9.x has no stable ABI).
 
-## Status (2026-12-21, DotKt SDK 0.9.41)
+## Status (2026-12-22, DotKt SDK 0.9.41 with the patches of 0.9.42-bierdav.5)
 
 | Step | State |
 |---|---|

@@ -51,6 +51,10 @@ jobs:
             artifacts/mtimes.json
           key: build-${{ runner.os }}-${{ hashFiles('global.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: build-${{ runner.os }}-${{ hashFiles('global.json') }}-
+      - name: Download the patched DotKt SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/use-dotkt.sh
       - run: python3 scripts/ci-mtime.py restore
       - name: Build modules and tests
         id: build
@@ -88,6 +92,7 @@ jobs:
             artifacts/bin/material3-render-smoke/Release/net10.0/*.dll
             artifacts/bin/navigation3-smoke/Release/net10.0/*.dll
             artifacts/bin/gestures-smoke/Release/net10.0/*.dll
+            artifacts/bin/paused-composition-smoke/Release/net10.0/*.dll
       - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
         if: ${{ !cancelled() }}
         env:
@@ -128,7 +133,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [render-smoke, material3-render-smoke, navigation3-smoke, gestures-smoke]
+        test: [render-smoke, material3-render-smoke, navigation3-smoke, gestures-smoke, paused-composition-smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
