@@ -16,8 +16,8 @@ internal fun toCodePoint(high: Char, low: Char): CodePoint =
 
 internal fun Int.charCount(): Int = if (this >= MIN_SUPPLEMENTARY_CODE_POINT) 2 else 1
 
-internal val CharSequence.codePoints
-    get() = codePointsAt(0)
+// CLR: functions, not properties: DotKt miscompiles extension properties on CharSequence (garbage at run time).
+internal fun CharSequence.codePoints() = codePointsAt(0)
 
 internal fun CharSequence.codePointsAt(index: Int) = sequence {
     var current = index
@@ -29,7 +29,7 @@ internal fun CharSequence.codePointsAt(index: Int) = sequence {
 }
 
 internal fun CharSequence.codePointsAsIntArray(): IntArray =
-    codePointsAt(0).toList().toIntArray() // CLR: ilemit cannot find get_codePoints (DotKt 0.9.37)
+    codePoints().toList().toIntArray()
 
 /**
  * Returns the character (Unicode code point) at the specified index.

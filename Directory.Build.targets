@@ -7,6 +7,10 @@
   <PropertyGroup>
     <WarningsAsErrors>$(WarningsAsErrors);NU1605;NU1608</WarningsAsErrors>
   </PropertyGroup>
+  <!-- scripts/modules.proj -t:PackModules: packs only what an earlier build produced. -->
+  <Target Name="PackIfBuilt">
+    <CallTarget Targets="Pack" Condition="Exists('$(TargetPath)')" />
+  </Target>
   <Target Name="CheckDotKtSdkVersion" BeforeTargets="CollectPackageReferences;PrepareForBuild"
           Condition="'$(MSBuildProjectExtension)' == '.ktproj'">
     <PropertyGroup>

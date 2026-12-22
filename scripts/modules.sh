@@ -4,9 +4,7 @@
 # Every workstream on clr/compose-ui owns one src/<Module> directory with exactly one
 # src/<Module>/<Module>.ktproj (or .csproj/.proj). Add your module to MODULE_ORDER after everything it
 # references; modules that are listed but not present yet are skipped, and modules that are present
-# but not listed are built last, in alphabetical order. After changing the list, run
-# scripts/gen-workflow-steps.sh to regenerate the module steps of .github/workflows/compose-ui.yml (CI still
-# builds a module without a step, in its catch-all "Remaining modules" step).
+# but not listed are built last, in alphabetical order. CI uses scripts/modules.proj instead.
 MODULE_ORDER=(
   # Compose runtime (compose-runtime-bump)
   Compiler Annotation RuntimeAnnotation Collection Runtime
@@ -27,9 +25,6 @@ MODULE_ORDER=(
   Material3AdaptiveNavigation Material3AdaptiveNavigation3 Material3NavigationSuite
   ComponentsResources
 )
-
-# Built by CI's first step, which must pass; every other module is a continue-on-error step.
-RUNTIME_MODULES="Compiler Annotation RuntimeAnnotation Collection Runtime"
 
 # Prints the project file of a module directory, or nothing.
 module_project() {

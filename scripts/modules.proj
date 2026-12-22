@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+  <!-- Builds modules in one MSBuild graph, so modules that don't depend on each other compile in parallel. A failed
+       module fails the build, but every module that doesn't depend on it is still built.
+         dotnet build scripts/modules.proj -c Release -m                         every module in src/
+         dotnet build scripts/modules.proj -c Release -m -p:Modules="Ui%3BSkiko"   these and what they reference
+         dotnet build scripts/modules.proj -c Release -m -p:Tests=true            also every project in tests/
+       Pack what was built (restore first, with the same DotKtXVersionSuffix, so package dependencies get it too):
+         dotnet msbuild scripts/modules.proj -restore -t:PackModules -m -p:Configuration=Release -p:DotKtXVersionSuffix=… -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <_Module Include="$([MSBuild]::Unescape('$(Modules)'))" Condition="'$(Modules)' != ''" />
+    <_ModuleProject Include="@(_Module->'../src/%(Identity)/%(Identity).ktproj')" />
+    <_ModuleProject Include="../src/*/*.ktproj" Condition="'$(Modules)' == ''" />
+    <ProjectReference Include="@(_ModuleProject)" ReferenceOutputAssembly="false" />
+    <!-- package-smoke consumes the packed packages (scripts/verify-packages.sh). -->
+    <ProjectReference Include="../tests/**/*.ktproj" Exclude="../tests/package-smoke/*.ktproj" ReferenceOutputAssembly="false" Condition="'$(Tests)' == 'true'" />
+  </ItemGroup>
+  <Target Name="CheckModules" BeforeTargets="CollectPackageReferences;PrepareForBuild">
+    <Error Condition="'%(_ModuleProject.Identity)' != '' And !Exists('%(_ModuleProject.Identity)')" Text="No project %(_ModuleProject.Identity)" />
+  </Target>
+  <Target Name="PackModules">
+    <MSBuild Projects="@(_ModuleProject)" Targets="PackIfBuilt" BuildInParallel="true" Properties="NoBuild=true" />
+    <MSBuild Projects="../src/Compiler/Compiler.proj" Targets="Pack" />
+  </Target>
+</Project>
