@@ -863,8 +863,10 @@ internal class SuspendingPointerInputModifierNodeImpl(
             timeMillis: Long,
             block: suspend AwaitPointerEventScope.() -> T,
         ): T? {
+            // DOTKT-BUG(suspend-nullable-generic-try): upstream is `withTimeout(timeMillis, block)`.
+            @Suppress("UNCHECKED_CAST")
             return try {
-                withTimeout(timeMillis, block)
+                withTimeout<Any?>(timeMillis, block) as T?
             } catch (_: PointerEventTimeoutCancellationException) {
                 null
             }

@@ -24,7 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-internal expect val PostDelayedDispatcher: CoroutineContext
+// CLR: `expect val PostDelayedDispatcher` is a plain declaration in clrMain (DotKt has one common and one platform fragment).
 
 @OptIn(DelicateCoroutinesApi::class)
 internal actual fun postDelayed(delayMillis: Long, block: () -> Unit): Any {

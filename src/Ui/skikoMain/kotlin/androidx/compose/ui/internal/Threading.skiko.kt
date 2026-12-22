@@ -16,4 +16,4 @@
 
 package androidx.compose.ui.internal
 
-internal expect fun getCurrentThreadId(): Long
+// CLR: `expect fun getCurrentThreadId` is a plain declaration in clrMain (DotKt has one common and one platform fragment).

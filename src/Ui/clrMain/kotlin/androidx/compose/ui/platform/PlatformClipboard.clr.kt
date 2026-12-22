@@ -55,9 +55,9 @@ internal class ClrPlatformClipboard : Clipboard {
 }
 
 @Suppress("DEPRECATION")
-internal actual fun createPlatformClipboardManager(): ClipboardManager = ClrPlatformClipboardManager()
+internal fun createPlatformClipboardManager(): ClipboardManager = ClrPlatformClipboardManager()
 
-internal actual fun createPlatformClipboard(): Clipboard = ClrPlatformClipboard()
+internal fun createPlatformClipboard(): Clipboard = ClrPlatformClipboard()
 
 /** A plain-text clipboard item. */
 actual class ClipEntry internal constructor() {

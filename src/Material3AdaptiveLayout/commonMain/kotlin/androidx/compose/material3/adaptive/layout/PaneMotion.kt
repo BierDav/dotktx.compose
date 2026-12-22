@@ -24,7 +24,6 @@ import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.TwoWayConverter
-import androidx.compose.animation.core.VectorizedAnimationSpec
 import androidx.compose.animation.core.VectorizedFiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -774,7 +773,7 @@ internal class DerivedSizeAnimationSpec(private val boundsSpec: FiniteAnimationS
     FiniteAnimationSpec<IntSize> {
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<IntSize, V>
-    ): VectorizedAnimationSpec<V> =
+    ): VectorizedFiniteAnimationSpec<V> =
         boundsSpec.vectorize(
             object : TwoWayConverter<IntRect, V> {
                 override val convertFromVector: (V) -> IntRect = { vector ->
@@ -799,7 +798,7 @@ internal class DerivedOffsetAnimationSpec(private val boundsSpec: FiniteAnimatio
     FiniteAnimationSpec<IntOffset> {
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<IntOffset, V>
-    ): VectorizedAnimationSpec<V> =
+    ): VectorizedFiniteAnimationSpec<V> =
         boundsSpec.vectorize(
             object : TwoWayConverter<IntRect, V> {
                 override val convertFromVector: (V) -> IntRect = { vector ->
@@ -830,11 +829,8 @@ internal class DelayedSpringSpec<T>(
 
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> =
-        DelayedVectorizedSpringSpec(
-            originalSpringSpec.vectorize(converter) as VectorizedFiniteAnimationSpec<V>,
-            delayedRatio,
-        )
+    ): VectorizedFiniteAnimationSpec<V> =
+        DelayedVectorizedSpringSpec(originalSpringSpec.vectorize(converter), delayedRatio)
 }
 
 private class DelayedVectorizedSpringSpec<V : AnimationVector>(

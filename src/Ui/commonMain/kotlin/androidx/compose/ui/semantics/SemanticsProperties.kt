@@ -600,7 +600,8 @@ internal inline fun <T> AccessibilityKey(name: String, noinline mergePolicy: (T?
  *   resulting AccessibilityAction's label/action will be the label/action of the outermost modifier
  *   with this key and nonnull label/action, or null if no nonnull label/action is found.
  */
-public class AccessibilityAction<T : Function<Boolean>>(
+// DOTKT-BUG(function-bound): upstream has the bound `T : Function<Boolean>` here and on ActionPropertyKey.
+public class AccessibilityAction<T>(
     public val label: String?,
     public val action: T?,
 ) {
@@ -627,7 +628,7 @@ public class AccessibilityAction<T : Function<Boolean>>(
 
 @Suppress("NOTHING_TO_INLINE")
 // inline to break static initialization cycle issue
-private inline fun <T : Function<Boolean>> ActionPropertyKey(name: String) =
+private inline fun <T> ActionPropertyKey(name: String) =
     AccessibilityKey<AccessibilityAction<T>>(
         name = name,
         mergePolicy = { parentValue, childValue ->

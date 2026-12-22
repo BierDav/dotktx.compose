@@ -16,4 +16,4 @@
 
 package androidx.compose.ui.platform
 
-internal expect fun createPlatformUriHandler(): UriHandler
+// CLR: `expect fun createPlatformUriHandler` is a plain declaration in clrMain (DotKt has one common and one platform fragment).

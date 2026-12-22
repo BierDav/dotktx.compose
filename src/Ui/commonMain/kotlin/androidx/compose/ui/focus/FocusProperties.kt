@@ -277,7 +277,13 @@ internal class FocusPropertiesImpl : FocusProperties {
  * @sample androidx.compose.ui.samples.FocusPropertiesSample
  */
 public fun Modifier.focusProperties(scope: FocusProperties.() -> Unit): Modifier =
-    this then FocusPropertiesElement(scope)
+    this then FocusPropertiesElement(FocusPropertiesFunction(scope))
+
+// DOTKT-BUG(sam-reference): upstream is `FocusPropertiesElement(scope)`. Like Kotlin's own conversion, equal functions
+// give equal scopes, so an unchanged modifier doesn't update its node.
+private data class FocusPropertiesFunction(val function: FocusProperties.() -> Unit) : FocusPropertiesScope {
+    override fun apply(focusProperties: FocusProperties) = focusProperties.function()
+}
 
 private data class FocusPropertiesElement(val scope: FocusPropertiesScope) :
     ModifierNodeElement<FocusPropertiesNode>() {

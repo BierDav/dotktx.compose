@@ -35,8 +35,7 @@
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
-    <!-- Owned by other workstreams on clr/compose-ui (compose-runtime-bump, compose-ui-base, compose-ui-graphics). -->
-    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../RuntimeSaveable/RuntimeSaveable.ktproj')" />
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" />
     <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
     <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
     <ProjectReference Include="../UiUnit/UiUnit.ktproj" />

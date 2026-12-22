@@ -31,10 +31,9 @@
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
     <ProjectReference Include="../Compiler/Compiler.proj" />
-    <!-- Owned by other workstreams on clr/compose-ui: wildcards match nothing until a module lands. -->
-    <ProjectReference Include="../UiUtil/*.ktproj;../UiGeometry/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj;../UiText/*.ktproj" />
-    <ProjectReference Include="../RuntimeSaveable/*.ktproj;../UiBackhandler/*.ktproj;../Ui/*.ktproj;../AnimationCore/*.ktproj;../Animation/*.ktproj" />
-    <ProjectReference Include="../FoundationLayout/*.ktproj;../Foundation/*.ktproj" />
+    <ProjectReference Include="../UiUtil/UiUtil.ktproj;../UiGeometry/UiGeometry.ktproj;../UiUnit/UiUnit.ktproj;../UiGraphics/UiGraphics.ktproj;../UiText/UiText.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj;../UiBackhandler/UiBackhandler.ktproj;../Ui/Ui.ktproj;../AnimationCore/AnimationCore.ktproj;../Animation/Animation.ktproj" />
+    <ProjectReference Include="../FoundationLayout/FoundationLayout.ktproj;../Foundation/Foundation.ktproj" />
     <ProjectReference Include="../MaterialRipple/MaterialRipple.ktproj" />
     <ProjectReference Include="../Material3Ripple/Material3Ripple.ktproj" />
     <ProjectReference Include="../GraphicsShapes/GraphicsShapes.ktproj" />

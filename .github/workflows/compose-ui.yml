@@ -79,11 +79,15 @@ jobs:
           name: packages
           path: artifacts/packages/*.nupkg
           compression-level: 0
+      - name: Every type loads
+        if: ${{ !cancelled() }}
+        run: bash scripts/ci.sh types
       - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core
           mkdir -p artifacts/native
           gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O artifacts/native/libskiko.so --clobber
       - name: Tests

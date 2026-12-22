@@ -24,9 +24,16 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.pow
 
+// DOTKT-BUG(object-init-cycle): Rgb's constructor reads these while ColorSpaces initializes; upstream reads ColorSpaces.
+internal object ColorSpacesInit {
+    val SrgbPrimaries = floatArrayOf(0.640f, 0.330f, 0.300f, 0.600f, 0.150f, 0.060f)
+    val Ntsc1953Primaries = floatArrayOf(0.67f, 0.33f, 0.21f, 0.71f, 0.14f, 0.08f)
+    var srgb: Rgb? = null
+}
+
 public object ColorSpaces {
-    internal val SrgbPrimaries = floatArrayOf(0.640f, 0.330f, 0.300f, 0.600f, 0.150f, 0.060f)
-    internal val Ntsc1953Primaries = floatArrayOf(0.67f, 0.33f, 0.21f, 0.71f, 0.14f, 0.08f)
+    internal val SrgbPrimaries = ColorSpacesInit.SrgbPrimaries
+    internal val Ntsc1953Primaries = ColorSpacesInit.Ntsc1953Primaries
     internal val Bt2020Primaries = floatArrayOf(0.708f, 0.292f, 0.170f, 0.797f, 0.131f, 0.046f)
     internal val SrgbTransferParameters =
         TransferParameters(2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045)
@@ -63,6 +70,7 @@ public object ColorSpaces {
      */
     public val Srgb: Rgb =
         Rgb("sRGB IEC61966-2.1", SrgbPrimaries, Illuminant.D65, SrgbTransferParameters, id = 0)
+            .also { ColorSpacesInit.srgb = it }
 
     /**
      * [RGB][Rgb] color space sRGB standardized as IEC 61966-2.1:1999.

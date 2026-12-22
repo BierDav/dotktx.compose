@@ -25,12 +25,12 @@
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
     <ProjectReference Include="../Compiler/Compiler.proj" />
-    <ProjectReference Include="../RuntimeSaveable/*.ktproj" />
-    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj;../UiText/*.ktproj;../Ui/*.ktproj" />
-    <ProjectReference Include="../AnimationCore/*.ktproj;../Animation/*.ktproj;../FoundationLayout/*.ktproj;../Foundation/*.ktproj" />
-    <ProjectReference Include="../LifecycleCommon/*.ktproj;../LifecycleRuntime/*.ktproj;../LifecycleRuntimeCompose/*.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj;../UiUtil/UiUtil.ktproj;../UiUnit/UiUnit.ktproj;../UiGraphics/UiGraphics.ktproj;../UiText/UiText.ktproj;../Ui/Ui.ktproj" />
+    <ProjectReference Include="../AnimationCore/AnimationCore.ktproj;../Animation/Animation.ktproj;../FoundationLayout/FoundationLayout.ktproj;../Foundation/Foundation.ktproj" />
+    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj;../LifecycleRuntime/LifecycleRuntime.ktproj;../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj" />
     <ProjectReference Include="../Material3AdaptiveWindowCore/Material3AdaptiveWindowCore.ktproj;../Material3Adaptive/Material3Adaptive.ktproj;../Material3AdaptiveLayout/Material3AdaptiveLayout.ktproj" />
-    <ProjectReference Include="../NavigationEvent/*.ktproj;../NavigationEventCompose/*.ktproj" />
+    <ProjectReference Include="../NavigationEvent/NavigationEvent.ktproj;../NavigationEventCompose/NavigationEventCompose.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />

@@ -498,4 +498,4 @@ internal class SliderAdapter(
 
 
 // Because k/js and k/wasm don't have runBlocking
-internal expect fun runBlockingIfPossible(block: suspend CoroutineScope.() -> Unit)
+// CLR: `expect fun runBlockingIfPossible` is a plain declaration in nativeMain (DotKt has one common and one platform fragment).

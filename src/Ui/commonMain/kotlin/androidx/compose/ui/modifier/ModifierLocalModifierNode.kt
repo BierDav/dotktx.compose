@@ -101,7 +101,8 @@ internal class MultiLocalMap(
 internal object EmptyMap : ModifierLocalMap() {
     override fun <T> set(key: ModifierLocal<T>, value: T) = error("")
 
-    override fun <T> get(key: ModifierLocal<T>): T = error("")
+    // DOTKT-BUG(nullable-generic-override): upstream returns T.
+    override fun <T> get(key: ModifierLocal<T>): T? = error("")
 
     override fun contains(key: ModifierLocal<*>): Boolean = false
 }

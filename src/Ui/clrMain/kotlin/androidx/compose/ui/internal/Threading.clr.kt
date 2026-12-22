@@ -17,4 +17,4 @@
 package androidx.compose.ui.internal
 
 // Managed thread IDs are unique per live thread, like the Native @ThreadLocal counter they replace.
-internal actual fun getCurrentThreadId(): Long = System.Environment.CurrentManagedThreadId.toLong()
+internal fun getCurrentThreadId(): Long = System.Environment.CurrentManagedThreadId.toLong()

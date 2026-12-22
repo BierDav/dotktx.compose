@@ -66,6 +66,7 @@ public fun rememberNavBackStack(
             "`NavKey` open polymorphism. Define it with: `polymorphic(NavKey::class) { ... }`"
     }
     return rememberSerializable(
+        inputs = arrayOf<Any?>(), // DOTKT-BUG(omitted-vararg-named-arguments): upstream omits it.
         configuration = configuration,
         serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class)),
     ) {

@@ -556,7 +556,8 @@ public class VectorizedSnapSpec<V : AnimationVector>(override val delayMillis: I
         targetValue: V,
         initialVelocity: V,
     ): V {
-        return if (playTimeNanos < delayMillis * MillisToNanos) {
+        // DOTKT-BUG(mixed-width): upstream is `delayMillis * MillisToNanos`.
+        return if (playTimeNanos < MillisToNanos * delayMillis) {
             initialValue
         } else {
             targetValue

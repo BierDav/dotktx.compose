@@ -1,6 +1,6 @@
 <Project Sdk="DotKt.Sdk.Mpp">
-  <!-- androidx.compose.ui from compose-multiplatform-core v1.13.0: commonMain + skikoMain as common
-       sources; nonJvmMain + nativeMain (minus Kotlin/Native-only files) + clrMain as the CLR fragment. -->
+  <!-- androidx.compose.ui from compose-multiplatform-core v1.13.0: commonMain as common sources; skikoMain,
+       nonJvmMain + nativeMain (minus Kotlin/Native-only files) + clrMain as the CLR fragment. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <AssemblyName>$(DotKtXUiName)</AssemblyName>
@@ -15,24 +15,21 @@
 
   <ItemGroup>
     <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
-    <DotKtCommon Include="skikoMain/kotlin/**/*.kt" />
   </ItemGroup>
 
   <Import Project="../../eng/ComposeCompilerPlugin.targets" />
 
-  <!-- Sibling modules on clr/compose-ui owned by other workstreams. Wildcards match nothing until a
-       module lands, so this project picks each one up as soon as it is on the branch. -->
   <ItemGroup>
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
     <ProjectReference Include="../Compiler/Compiler.proj" />
-    <ProjectReference Include="../RuntimeSaveable/*.ktproj;../RuntimeRetain/*.ktproj" />
-    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj" />
-    <ProjectReference Include="../UiGraphics/*.ktproj;../UiText/*.ktproj;../UiSkiko/*.ktproj;../Skiko/*.ktproj" />
-    <ProjectReference Include="../LifecycleCommon/*.ktproj;../LifecycleRuntime/*.ktproj;../LifecycleRuntimeCompose/*.ktproj;../LifecycleViewModel/*.ktproj;../LifecycleViewModelCompose/*.ktproj;../LifecycleViewModelSavedState/*.ktproj" />
-    <ProjectReference Include="../SavedState/*.ktproj;../SavedStateCompose/*.ktproj" />
-    <ProjectReference Include="../NavigationEvent/*.ktproj;../NavigationEventCompose/*.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj;../RuntimeRetain/RuntimeRetain.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj;../UiUtil/UiUtil.ktproj;../UiUnit/UiUnit.ktproj" />
+    <ProjectReference Include="../UiGraphics/UiGraphics.ktproj;../UiText/UiText.ktproj;../UiSkiko/UiSkiko.ktproj;../Skiko/Skiko.ktproj" />
+    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj;../LifecycleRuntime/LifecycleRuntime.ktproj;../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj;../LifecycleViewModel/LifecycleViewModel.ktproj;../LifecycleViewModelCompose/LifecycleViewModelCompose.ktproj;../LifecycleViewModelSavedState/LifecycleViewModelSavedState.ktproj" />
+    <ProjectReference Include="../SavedState/SavedState.ktproj;../SavedStateCompose/SavedStateCompose.ktproj" />
+    <ProjectReference Include="../NavigationEvent/NavigationEvent.ktproj;../NavigationEventCompose/NavigationEventCompose.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />

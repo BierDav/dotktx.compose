@@ -16,26 +16,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Use androidx.graphics.shapes (graphics-shapes 1.0.1); compiled once src/GraphicsShapes lands. -->
-    <_FoundationExcluded Condition="!Exists('../GraphicsShapes/GraphicsShapes.ktproj')" Include="commonMain/kotlin/androidx/compose/foundation/shape/PolygonShape.kt;commonMain/kotlin/androidx/compose/foundation/shape/MorphPolygonShape.kt" />
-    <KotlinCompile Remove="@(_FoundationExcluded)" />
-    <Compile Remove="@(_FoundationExcluded)" />
-    <DotKtCommon Include="commonMain/kotlin/**/*.kt;skikoMain/kotlin/androidx/compose/foundation/v2/Scrollbar.skiko.kt"
-                 Exclude="@(_FoundationExcluded)" />
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
   </ItemGroup>
 
   <Import Project="../../eng/ComposeCompilerPlugin.targets" />
 
-  <!-- Sibling modules on clr/compose-ui owned by other workstreams. Wildcards match nothing until a
-       module lands, so this project picks each one up as soon as it is on the branch. -->
   <ItemGroup>
     <ProjectReference Include="../Annotation/Annotation.ktproj" />
     <ProjectReference Include="../Collection/Collection.ktproj" />
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
-    <ProjectReference Include="../RuntimeSaveable/*.ktproj" />
-    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj;../UiText/*.ktproj" />
-    <ProjectReference Include="../Ui/*.ktproj;../AnimationCore/*.ktproj;../Animation/*.ktproj;../FoundationLayout/*.ktproj" />
-    <ProjectReference Include="../GraphicsShapes/*.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj;../UiUtil/UiUtil.ktproj;../UiUnit/UiUnit.ktproj;../UiGraphics/UiGraphics.ktproj;../UiText/UiText.ktproj" />
+    <ProjectReference Include="../Ui/Ui.ktproj;../AnimationCore/AnimationCore.ktproj;../Animation/Animation.ktproj;../FoundationLayout/FoundationLayout.ktproj" />
+    <ProjectReference Include="../GraphicsShapes/GraphicsShapes.ktproj" />
     <ProjectReference Include="../Compiler/Compiler.proj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />

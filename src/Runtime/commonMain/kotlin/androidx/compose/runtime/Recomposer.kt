@@ -1876,7 +1876,8 @@ private class NestedContentMap {
     operator fun contains(key: MovableContent<Any?>) = key in contentMap
 
     fun usedContainer(reference: MovableContentStateReference) {
-        containerMap.forEachValue(reference) { value ->
+        // DOTKT-BUG(value-class-inline-bad-image): upstream is `containerMap.forEachValue(reference) { … }`.
+        containerMap[reference].forEach { value ->
             contentMap.removeValueIf(value) { it.container == reference }
         }
     }

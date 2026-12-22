@@ -30,7 +30,7 @@
     <ProjectReference Include="../UiUtil/UiUtil.ktproj" />
     <ProjectReference Include="../UiGeometry/UiGeometry.ktproj" />
     <ProjectReference Include="../UiUnit/UiUnit.ktproj" />
-    <ProjectReference Include="../Skiko/*.ktproj" />
+    <ProjectReference Include="../Skiko/Skiko.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
