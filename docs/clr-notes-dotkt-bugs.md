@@ -40,6 +40,28 @@ The goal is to build on plain upstream DotKt. Each workaround is small and marke
 
 "retest" is `tests/retest` in BierDav/dotkt, branch `clr/retest-0.9.41`.
 
+### With the patched DotKt SDK, build 5 (0.9.42-bierdav.5)
+
+Fixed: `suspend-inline-local`, `try-loop`, `loop-jump`, `elvis-nullable-primitive`, `safe-call-primitive`, `mixed-width`,
+`nullable-enum-composable`, and navigation3 pages declared with `entry<T>` (`tests/navigation3-smoke`). The workarounds
+for `suspend-inline-local`, `try-loop`, `elvis-nullable-primitive` and `mixed-width` are therefore unnecessary: with
+upstream's code at all their markers, every module and test builds, ILVerify finds nothing new, and the UI tests pass
+(macOS, JIT). They stay while plain DotKt is the goal and has not released the fixes. When they go,
+`scripts/find-dotkt-bugs.py` must stop reporting those patterns.
+
+Not fixed, tried again with small programs: `sam-reference`, `composable-sam`, `object-init-cycle`, `charsequence-check`,
+`covariant-charsequence`, `anonymous-generic-member`, `suspend-nullable-generic-try`, `private-constructor-reference`. The
+others in the table were not tried again.
+
+### Generic objects created by reflection (NativeAOT)
+
+A constructor of a generic class that gets a value of a star-projected or `out` type (`KClass<out K>`, `Applier<*>`)
+becomes a call of `starProjectionConstruct`, which closes the type at run time. NativeAOT then throws
+NotSupportedException "'…`1[…]' is missing native code or metadata", unless the roots that AotRoots writes contain the
+type. In build 91: `EntryClassProvider` (`entry<T>`), `OffsetApplier` (movable content that moves behind other nodes),
+`MutableStateFlowSerializer`, and in the libraries `SelectInstanceWithOwner` (`Mutex.onLock`) and `PolymorphicSerializer`.
+`tests/navigation3-smoke` and `tests/paused-composition-smoke` cover the first two.
+
 Not DotKt bugs, but CLR differences: `Appendable` is `System.Text.StringBuilder` and can't be implemented (documented
 upstream), so `AnnotatedString.Builder` and `TextFieldBuffer` keep their `append` functions without the interface;
 constructors that differ only in nullability of value-class parameters have one CLR

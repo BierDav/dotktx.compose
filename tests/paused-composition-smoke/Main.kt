@@ -1,12 +1,16 @@
 // PausableComposition: resume at once and in steps, isComplete, apply, a state change between resume and apply, wrong
 // use, and cancel. Its state is an enum in an atomic, where DotKt's compareAndSet always fails (atomic-boxed-value).
+// And movable content that moves behind other nodes: DotKt created OffsetApplier by reflection, which NativeAOT only can with roots for it.
 import androidx.compose.runtime.AbstractApplier
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ComposeNode
 import androidx.compose.runtime.PausableComposition
 import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.Composition
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -44,6 +48,21 @@ fun Content() {
     Text("count ${count.value}")
     Text("b")
     Text("c")
+}
+
+val inSecond = mutableStateOf(false)
+var created = 0
+
+@Composable
+fun Group(content: @Composable () -> Unit) {
+    ComposeNode<Node, Nodes>(factory = { Node() }, update = {}, content = content)
+}
+
+@Composable
+fun Moving() {
+    val moved = remember { movableContentOf { val id = remember { ++created }; Text("moved $id"); Text("too") } }
+    Group { Text("a"); if (!inSecond.value) moved() }
+    Group { Text("b"); Text("c"); if (inSecond.value) moved(); Text("d") }
 }
 
 fun Node.texts() = children.joinToString { it.text }
@@ -106,6 +125,17 @@ fun main() = runBlocking {
     check("resume after cancel", failure { started.resume { false } }, "The paused composition has been cancelled")
     check("nothing was applied", cancelled.texts(), "")
     dropped.dispose()
+
+    val moving = Node()
+    val movable = Composition(Nodes(moving), recomposer)
+    movable.setContent { Moving() }
+    for (n in 1..4) {
+        check("movable content $n: first group", moving.children[0].texts(), if (inSecond.value) "a" else "a, moved 1, too")
+        check("movable content $n: second group", moving.children[1].texts(), if (inSecond.value) "b, c, moved 1, too, d" else "b, c, d")
+        inSecond.value = !inSecond.value
+        frame()
+    }
+    movable.dispose()
 
     recomposer.cancel()
     runner.join()
