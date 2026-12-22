@@ -2247,7 +2247,8 @@ public object SearchBarDefaults {
                                 animationSpec = MotionSchemeKeyTokens.FastEffects.value(),
                             )
                         Box(
-                            Modifier.textFieldBackground(containerColor::value, shape)
+                            // DOTKT-BUG(sam-reference): upstream is `containerColor::value`.
+                            Modifier.textFieldBackground({ containerColor.value }, shape)
                                 .then(
                                     if (
                                         !isInTouchMode &&
@@ -2456,7 +2457,8 @@ public object SearchBarDefaults {
                                 animationSpec = MotionSchemeKeyTokens.FastEffects.value(),
                             )
                         Box(
-                            Modifier.textFieldBackground(containerColor::value, shape)
+                            // DOTKT-BUG(sam-reference): upstream is `containerColor::value`.
+                            Modifier.textFieldBackground({ containerColor.value }, shape)
                                 .then(
                                     if (
                                         LocalRippleThemeConfiguration.current.focus
@@ -2606,7 +2608,8 @@ public object SearchBarDefaults {
                                     animationSpec = MotionSchemeKeyTokens.FastEffects.value(),
                                 )
                             Box(
-                                Modifier.textFieldBackground(containerColor::value, inputFieldShape)
+                                // DOTKT-BUG(sam-reference): upstream is `containerColor::value`.
+                                Modifier.textFieldBackground({ containerColor.value }, inputFieldShape)
                             )
                         },
                     )

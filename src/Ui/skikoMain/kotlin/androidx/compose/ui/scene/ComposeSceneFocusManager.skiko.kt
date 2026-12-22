@@ -66,6 +66,14 @@ class ComposeSceneFocusManager internal constructor(
     }
 
     /**
+     * Moves focus in [focusDirection] within the layer that has the keyboard focus: the topmost focusable dialog or
+     * popup, otherwise the main content. Not in upstream; ClrComposeHost uses it for D-pad keys.
+     */
+    internal fun moveFocus(focusDirection: FocusDirection): Boolean = measureAndLayoutThen {
+        focusOwner().moveFocus(focusDirection)
+    }
+
+    /**
      * Release focus from [ComposeScene].
      */
     fun releaseFocus() = measureAndLayoutThen { focusOwner().releaseFocus() }

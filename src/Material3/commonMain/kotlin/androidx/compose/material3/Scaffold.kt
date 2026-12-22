@@ -243,12 +243,12 @@ private fun ScaffoldLayout(
             }
         }
 
+        // DOTKT-BUG(elvis-nullable-primitive): upstream is `fabOffsetFromBottom ?: bottomBarHeight ?: …getBottom(…)`.
         val snackbarOffsetFromBottom =
             if (snackbarHeight != 0) {
                 snackbarHeight +
-                    (fabOffsetFromBottom
-                        ?: bottomBarHeight
-                        ?: contentWindowInsets.getBottom(this@SubcomposeLayout))
+                    if (fabOffsetFromBottom != null) fabOffsetFromBottom
+                    else bottomBarHeight ?: contentWindowInsets.getBottom(this@SubcomposeLayout)
             } else {
                 0
             }

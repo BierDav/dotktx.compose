@@ -129,7 +129,7 @@ internal actual class SortedSet<E> actual constructor(
     /**
      * Returns whether the set is empty.
      */
-    actual fun isEmpty(): Boolean = itemTree.isEmpty()
+    actual fun isEmpty(): Boolean = itemTree.size == 0
 
     /**
      * Returns whether the set contains the given element.

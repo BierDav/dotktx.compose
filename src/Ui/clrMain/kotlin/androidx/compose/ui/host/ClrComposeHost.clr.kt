@@ -18,8 +18,6 @@ package androidx.compose.ui.host
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas
@@ -40,6 +38,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ClrMainDispatcher
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.Runnable
 import org.jetbrains.skia.impl.NativeReleaseQueue
 
@@ -54,9 +53,52 @@ class HostUiDispatcher(private val post: (() -> Unit) -> Unit) : CoroutineDispat
 }
 
 /**
+ * `Dispatchers.Main` belongs to the newest open host, because each may have its own thread (a new one after a lost GPU
+ * context). When that host closes, the one opened before it takes over again. After the last one closed, Main keeps
+ * posting to it until the next host opens. A dispatcher that the app installed itself is never replaced.
+ */
+private object HostMainDispatchers {
+    private val lock = Any()
+    private val hosts = ArrayList<HostMain>()
+    private var installed: MainCoroutineDispatcher? = null
+
+    fun open(host: HostMain) {
+        System.Threading.Monitor.Enter(lock)
+        try {
+            hosts.add(host)
+            install(host)
+        } finally {
+            System.Threading.Monitor.Exit(lock)
+        }
+    }
+
+    fun close(host: HostMain) {
+        System.Threading.Monitor.Enter(lock)
+        try {
+            val last = hosts.size - 1
+            val wasNewest = last >= 0 && hosts[last] === host
+            hosts.remove(host)
+            if (wasNewest && last > 0) install(hosts[last - 1])
+        } finally {
+            System.Threading.Monitor.Exit(lock)
+        }
+    }
+
+    private fun install(host: HostMain) {
+        val current = ClrMainDispatcher.dispatcher
+        if (current != null && current !== installed) return
+        installed = ClrMainDispatcher.install(host.post) {
+            System.Environment.CurrentManagedThreadId == host.uiThread
+        }
+    }
+}
+
+private class HostMain(val post: (() -> Unit) -> Unit, val uiThread: Int)
+
+/**
  * The minimal surface a CLR host (BierDav/dotktx.compose.tizen) drives: one window-sized
  * [ComposeScene] on a single UI thread. Create it and call all members on that thread.
- * It installs `Dispatchers.Main` unless the app has already called [ClrMainDispatcher.install].
+ * It installs `Dispatchers.Main` for its thread unless the app has called [ClrMainDispatcher.install] itself.
  *
  * Frame loop: when [onInvalidate] fires, schedule a vsync/timer callback that calls
  * [render] with the frame time in nanoseconds and the Skia-backed canvas of the window surface,
@@ -71,14 +113,13 @@ class ClrComposeHost(
     platformContext: PlatformContext = PlatformContext.Empty(),
     private val onInvalidate: () -> Unit = {},
 ) : AutoCloseable {
+    // Compose needs Dispatchers.Main (delayed layout callbacks, font cache).
+    private val main = HostMain(post, System.Environment.CurrentManagedThreadId)
+
     init {
         // ui-skiko: install the Skia backends of ui-graphics and ui-text (idempotent).
         registerSkikoComposeImplementation()
-        // Compose needs Dispatchers.Main (delayed layout callbacks, font cache). An app that installed its own keeps it.
-        if (ClrMainDispatcher.dispatcher == null) {
-            val uiThread = System.Environment.CurrentManagedThreadId
-            ClrMainDispatcher.install(post) { System.Environment.CurrentManagedThreadId == uiThread }
-        }
+        HostMainDispatchers.open(main)
     }
 
     val dispatcher: HostUiDispatcher = HostUiDispatcher(post)
@@ -107,17 +148,13 @@ class ClrComposeHost(
 
     /**
      * Like Android's ViewRootImpl: arrow keys that no node consumed move focus in that direction
-     * (skiko's root owner only maps Tab / DirectionCenter / Back). Needed for TV remotes.
+     * (skiko's root owner only maps Tab / DirectionCenter / Back). Needed for TV remotes. While a dialog or a focusable
+     * popup is open, focus moves only inside it.
      */
     var dpadFocusNavigation: Boolean = true
 
-    private var focusManager: FocusManager? = null
-
     fun setContent(content: @Composable () -> Unit) {
-        scene.setContent {
-            focusManager = LocalFocusManager.current
-            content()
-        }
+        scene.setContent(content = content)
     }
 
     fun resize(widthPx: Int, heightPx: Int) {
@@ -175,9 +212,7 @@ class ClrComposeHost(
             Key.DirectionRight -> FocusDirection.Right
             else -> return false
         }
-        val manager = focusManager ?: return false
-        scene.measureAndLayout()
-        return manager.moveFocus(direction)
+        return scene.focusManager.moveFocus(direction)
     }
 
     fun sendPointer(type: PointerEventType, x: Float, y: Float, timeMillis: Long, pointerType: PointerType = PointerType.Mouse) {
@@ -188,8 +223,15 @@ class ClrComposeHost(
     override fun close() {
         scene.close()
         frameRecomposer.close()
+        HostMainDispatchers.close(main)
         if (ownsReleaseQueue) {
             ownsReleaseQueue = false
+            // The scene's Skia objects are garbage now. Collect them here: a later collection would free them on the
+            // finalizer thread, when the GPU context may be gone. Finalizers only queue them, detach() frees them.
+            repeat(2) {
+                System.GC.Collect()
+                System.GC.WaitForPendingFinalizers()
+            }
             NativeReleaseQueue.detach()
         }
     }

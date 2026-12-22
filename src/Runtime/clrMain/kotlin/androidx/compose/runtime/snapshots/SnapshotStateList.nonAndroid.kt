@@ -77,7 +77,7 @@ internal actual constructor(persistentList: PersistentList<T>) :
 
     actual override fun indexOf(element: T): Int = readable.list.indexOf(element)
 
-    actual override fun isEmpty(): Boolean = readable.list.isEmpty()
+    actual override fun isEmpty(): Boolean = readable.list.size == 0
 
     actual override fun iterator(): MutableIterator<T> = listIterator()
 
