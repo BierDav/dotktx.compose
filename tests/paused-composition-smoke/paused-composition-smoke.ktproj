@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- PausableComposition, which lazy lists use to compose items ahead of time. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/Runtime/Runtime.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
