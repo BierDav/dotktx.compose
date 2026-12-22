@@ -8,6 +8,7 @@
   <ItemGroup>
     <KotlinCompile Include="../_shared/UiQueue.kt" />
     <ProjectReference Include="../../src/Navigation3Ui/Navigation3Ui.ktproj" />
+    <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
   </ItemGroup>

@@ -158,8 +158,10 @@ private abstract class BaseCircularWavyProgressElement<N : BaseCircularWavyProgr
     open val waveSpeed: Dp,
 ) : ModifierNodeElement<N>() {
 
-    // DOTKT-BUG(generic-override-chain): upstream overrides `update`, and the subclasses call `super.update(node)`.
-    protected fun updateBase(node: N) {
+    // DOTKT-BUG(generic-override-chain): upstream's subclasses override `update` and call `super.update(node)`.
+    protected abstract fun updateOwn(node: N)
+
+    final override fun update(node: N) {
         node.color = color
         node.trackColor = trackColor
         node.stroke = stroke
@@ -167,6 +169,7 @@ private abstract class BaseCircularWavyProgressElement<N : BaseCircularWavyProgr
         node.gapSize = gapSize
         node.wavelength = wavelength
         node.waveSpeed = waveSpeed
+        updateOwn(node)
     }
 
     override fun equals(other: Any?): Boolean {
@@ -422,8 +425,7 @@ private class DeterminateCircularWavyProgressElement(
             waveSpeedParameter = waveSpeed,
         )
 
-    override fun update(node: DeterminateCircularWavyProgressNode) {
-        updateBase(node)
+    override fun updateOwn(node: DeterminateCircularWavyProgressNode) {
         if (node.progress !== progress || node.amplitude !== amplitude) {
             node.progress = progress
             node.amplitude = amplitude
@@ -485,8 +487,7 @@ private class IndeterminateCircularWavyProgressElement(
             waveSpeedParameter = waveSpeed,
         )
 
-    override fun update(node: IndeterminateCircularWavyProgressNode) {
-        updateBase(node)
+    override fun updateOwn(node: IndeterminateCircularWavyProgressNode) {
         node.amplitude = amplitude
     }
 

@@ -154,8 +154,10 @@ private abstract class BaseLinearWavyProgressElement<N : BaseLinearWavyProgressN
     open val waveSpeed: Dp,
 ) : ModifierNodeElement<N>() {
 
-    // DOTKT-BUG(generic-override-chain): upstream overrides `update`, and the subclasses call `super.update(node)`.
-    protected fun updateBase(node: N) {
+    // DOTKT-BUG(generic-override-chain): upstream's subclasses override `update` and call `super.update(node)`.
+    protected abstract fun updateOwn(node: N)
+
+    final override fun update(node: N) {
         node.color = color
         node.trackColor = trackColor
         node.stroke = stroke
@@ -163,6 +165,7 @@ private abstract class BaseLinearWavyProgressElement<N : BaseLinearWavyProgressN
         node.gapSize = gapSize
         node.wavelength = wavelength
         node.waveSpeed = waveSpeed
+        updateOwn(node)
     }
 
     override fun equals(other: Any?): Boolean {
@@ -408,8 +411,7 @@ private class DeterminateLinearWavyProgressElement(
             waveSpeedParameter = waveSpeed,
         )
 
-    override fun update(node: DeterminateLinearWavyProgressNode) {
-        updateBase(node)
+    override fun updateOwn(node: DeterminateLinearWavyProgressNode) {
         node.stopSize = stopSize
         if (node.progress !== progress || node.amplitude !== amplitude) {
             node.progress = progress
@@ -593,8 +595,7 @@ private class IndeterminateLinearWavyProgressElement(
             waveSpeedParameter = waveSpeed,
         )
 
-    override fun update(node: IndeterminateLinearWavyProgressNode) {
-        updateBase(node)
+    override fun updateOwn(node: IndeterminateLinearWavyProgressNode) {
         node.firstLineHeadProgress = firstLineHeadProgress
         node.firstLineTailProgress = firstLineTailProgress
         node.secondLineHeadProgress = secondLineHeadProgress

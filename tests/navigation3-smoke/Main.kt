@@ -1,5 +1,6 @@
 // NavDisplay on ClrComposeHost: push, Back and replace, three rounds, with fades. Checks what is on
-// the screen, and that rememberSaveable state survives below another entry and is gone after a pop.
+// the screen, and that rememberSaveable state survives below another entry and is gone after a pop. Then
+// rememberNavBackStack: saved when the UI goes away, restored in the next one.
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -8,9 +9,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,9 +23,20 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.host.ClrComposeHost
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.platform.PlatformContext
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.serialization.NavBackStackSerializer
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.DirectNavigationEventInput
+import androidx.savedstate.serialization.SavedStateConfiguration
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
+import kotlinx.serialization.PolymorphicSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Surface
 
@@ -41,6 +56,44 @@ fun check(name: String, actual: Any?, expected: Any?) {
 val colors = mapOf("home" to Color.Red, "details" to Color.Green, "player" to Color.Blue)
 val back = mutableStateListOf("home")
 val surface = Surface.makeRasterN32Premul(W, H)
+
+@Serializable data object Home : NavKey
+@Serializable data class Details(val id: Int, val title: String) : NavKey
+
+val configuration = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(Home::class, Home.serializer())
+            subclass(Details::class, Details.serializer())
+        }
+    }
+}
+
+fun saveTests() {
+    val keys = listOf(Home, Details(7, "seven"), Details(8, "eight"))
+    // Not NavBackStack.serializer(…): DotKt bug generated-serializer-bound.
+    val serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class))
+    val saved = encodeToSavedState(serializer, NavBackStack<NavKey>(*keys.toTypedArray()), configuration)
+    check("NavBackStackSerializer", decodeFromSavedState(serializer, saved, configuration).toList(), keys)
+
+    var state: Map<String, List<Any?>>? = null
+    val seen = ArrayList<List<NavKey>>()
+    for (n in 1..3) {
+        val host = ClrComposeHost(post = { queue.post(it) }, widthPx = W, heightPx = H)
+        val registry = SaveableStateRegistry(restoredValues = state) { true }
+        lateinit var stack: NavBackStack<NavKey>
+        host.setContent {
+            CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
+                stack = rememberNavBackStack(configuration, Home)
+            }
+        }
+        seen.add(stack.toList())
+        stack.add(Details(n, "round $n"))
+        state = registry.performSave()
+        host.close()
+    }
+    check("rememberNavBackStack is restored", seen, listOf(listOf(Home), listOf(Home, Details(1, "round 1")), listOf(Home, Details(1, "round 1"), Details(2, "round 2"))))
+}
 
 fun fade() = fadeIn(tween(300)) togetherWith fadeOut(tween(300))
 
@@ -105,6 +158,7 @@ fun main() {
         check("$round: home kept its state", counts["home"], round)
     }
     host.close()
+    saveTests()
     println(if (failures == 0) "navigation3-smoke OK" else "navigation3-smoke: $failures FAILED")
     if (failures != 0) throw IllegalStateException("navigation3-smoke failed")
 }
