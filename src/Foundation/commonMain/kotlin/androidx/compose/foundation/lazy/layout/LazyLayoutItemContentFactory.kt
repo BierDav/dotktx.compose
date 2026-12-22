@@ -110,7 +110,8 @@ internal class LazyLayoutItemContentFactory(
     }
 }
 
-@Stable @JvmInline private value class StableValue<T>(val value: T)
+// DOTKT-BUG(generic-value-class-composable): upstream is `StableValue<T>(val value: T)`, without the cast below.
+@Stable @JvmInline private value class StableValue(val value: Any)
 
 /**
  * Hack around skippable functions to force skip SaveableStateProvider and Item block when nothing
@@ -119,11 +120,11 @@ internal class LazyLayoutItemContentFactory(
 @Composable
 private fun SkippableItem(
     itemProvider: LazyLayoutItemProvider,
-    saveableStateHolder: StableValue<SaveableStateHolder>,
+    saveableStateHolder: StableValue,
     index: Int,
-    key: StableValue<Any>,
+    key: StableValue,
 ) {
-    saveableStateHolder.value.SaveableStateProvider(key.value) {
+    (saveableStateHolder.value as SaveableStateHolder).SaveableStateProvider(key.value) {
         itemProvider.Item(index, key.value)
     }
 }

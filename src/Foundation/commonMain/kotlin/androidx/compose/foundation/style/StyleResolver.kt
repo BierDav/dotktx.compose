@@ -124,68 +124,70 @@ constructor(
         parentOverride = null
     }
 
-    private val _accessorScope: StyleResolverScope =
-        object : StyleResolverScope {
-            override val <T> StyleProperty<T>.value: T
-                get() =
-                    if (isLocal) {
-                        resolvedLocals.getOrElse(this) { resolveLocal(this) ?: defaultValue() }
-                    } else {
-                        resolvedProperties.getOrElse(this, defaultValue)
-                    }
+    private val _accessorScope: StyleResolverScope = AccessorScope()
 
-            override val StyleProperty<*>.isSet: Boolean
-                get() =
-                    if (isLocal) {
-                        if (this in resolvedLocals) {
-                            true
-                        } else {
-                            var result = false
-                            traverseAncestors {
-                                result = this@isSet in it.resolvedLocals
-                                !result
-                            }
-                            result
-                        }
-                    } else {
-                        this in resolvedProperties
-                    }
-
-            override fun <T> getOrNull(property: StyleProperty<T>): T? =
-                if (property.isLocal) {
-                    resolvedLocals.getOrNull(property) ?: resolveLocal(property)
+    // DOTKT-BUG(anonymous-generic-member): upstream is an anonymous object in _accessorScope.
+    private inner class AccessorScope : StyleResolverScope {
+        override val <T> StyleProperty<T>.value: T
+            get() =
+                if (isLocal) {
+                    resolvedLocals.getOrElse(this) { resolveLocal(this) ?: defaultValue() }
                 } else {
-                    resolvedProperties.getOrNull(property)
+                    resolvedProperties.getOrElse(this, defaultValue)
                 }
 
-            override fun anySet(properties: Set<StyleProperty<*>>): Boolean {
-                var anyLocals = false
-                var result = properties.any {
-                    if (it.isLocal) {
-                        anyLocals = true
-                        it in resolvedLocals
+        override val StyleProperty<*>.isSet: Boolean
+            get() =
+                if (isLocal) {
+                    if (this in resolvedLocals) {
+                        true
                     } else {
-                        it in resolvedProperties
+                        var result = false
+                        traverseAncestors {
+                            result = this@isSet in it.resolvedLocals
+                            !result
+                        }
+                        result
                     }
+                } else {
+                    this in resolvedProperties
                 }
-                if (!result && anyLocals) {
-                    traverseAncestors { ancestor ->
-                        result = properties.any { it in ancestor.resolvedLocals }
-                        !result
-                    }
-                }
-                return result
+
+        override fun <T> getOrNull(property: StyleProperty<T>): T? =
+            if (property.isLocal) {
+                resolvedLocals.getOrNull(property) ?: resolveLocal(property)
+            } else {
+                resolvedProperties.getOrNull(property)
             }
 
-            override val <T> CompositionLocal<T>.currentValue: T
-                get() = node.currentValueOf(this)
-
-            override val density: Float
-                get() = node.requireDensity().density
-
-            override val fontScale: Float
-                get() = node.requireDensity().fontScale
+        override fun anySet(properties: Set<StyleProperty<*>>): Boolean {
+            var anyLocals = false
+            var result = properties.any {
+                if (it.isLocal) {
+                    anyLocals = true
+                    it in resolvedLocals
+                } else {
+                    it in resolvedProperties
+                }
+            }
+            if (!result && anyLocals) {
+                traverseAncestors { ancestor ->
+                    result = properties.any { it in ancestor.resolvedLocals }
+                    !result
+                }
+            }
+            return result
         }
+
+        override val <T> CompositionLocal<T>.currentValue: T
+            get() = node.currentValueOf(this)
+
+        override val density: Float
+            get() = node.requireDensity().density
+
+        override val fontScale: Float
+            get() = node.requireDensity().fontScale
+    }
 
     @PublishedApi
     internal val accessorScope: StyleResolverScope

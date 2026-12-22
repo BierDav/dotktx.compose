@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Lays out and draws text for thousands of frames without closing anything: garbage collection must free the
+       native Skia objects, exactly once and on the render thread if there is one. Needs libskiko. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.text.ExperimentalTextApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <KotlinCompile Include="../_shared/NativeMemory.kt" />
+    <ProjectReference Include="../../src/UiText/UiText.ktproj" />
+    <ProjectReference Include="../../src/UiSkiko/UiSkiko.ktproj" />
+  </ItemGroup>
+</Project>

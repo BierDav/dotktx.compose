@@ -41,6 +41,7 @@ import androidx.lifecycle.ClrMainDispatcher
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
+import org.jetbrains.skia.impl.NativeReleaseQueue
 
 /**
  * Dispatches coroutines onto the host's UI thread. [post] must run the block later on that thread and
@@ -130,8 +131,16 @@ class ClrComposeHost(
         scene.measureAndLayout()
     }
 
+    private var ownsReleaseQueue = false
+
     /** [frame], then draws into [canvas] (a skia canvas wrapped with `asComposeCanvas()` from ui-skiko). */
     fun render(canvas: Canvas, nanoTime: Long) {
+        // Native Skia objects that were garbage collected are freed here, where the GPU context is current.
+        if (!ownsReleaseQueue) {
+            ownsReleaseQueue = true
+            NativeReleaseQueue.attach()
+        }
+        NativeReleaseQueue.drain()
         frameRecomposer.performFrame(nanoTime)
         scene.draw(canvas)
     }
@@ -175,8 +184,13 @@ class ClrComposeHost(
         scene.sendPointerEvent(eventType = type, position = Offset(x, y), timeMillis = timeMillis, type = pointerType)
     }
 
+    /** Call it where [render] is called, while the GPU context still exists. */
     override fun close() {
         scene.close()
         frameRecomposer.close()
+        if (ownsReleaseQueue) {
+            ownsReleaseQueue = false
+            NativeReleaseQueue.detach()
+        }
     }
 }
