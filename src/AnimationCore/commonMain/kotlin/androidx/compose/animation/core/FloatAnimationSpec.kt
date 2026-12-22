@@ -116,6 +116,7 @@ public interface FloatAnimationSpec : AnimationSpec<Float> {
      * [FloatAnimationSpec]. Every dimension of the [AnimationVector] will be animated using the
      * given [FloatAnimationSpec].
      */
+    // DOTKT-BUG(covariant-generic-override): upstream returns VectorizedFloatAnimationSpec<V>.
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<Float, V>
     ): VectorizedAnimationSpec<V> = VectorizedFloatAnimationSpec<V>(this)

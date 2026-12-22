@@ -128,7 +128,8 @@ internal fun SemanticsNode.sortByGeometryGroupings(
         returnList.addAll(row.second)
     }
 
-    returnList.sortWith(UnmergedConfigComparator)
+    // DOTKT-BUG(sam-reference): upstream is `sortWith(UnmergedConfigComparator)`.
+    returnList.sortWith { a, b -> UnmergedConfigComparator(a, b) }
 
     var i = 0
     // Afterwards, go in and add the containers' children.

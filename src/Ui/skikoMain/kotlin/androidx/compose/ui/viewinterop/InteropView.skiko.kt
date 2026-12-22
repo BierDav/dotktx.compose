@@ -51,8 +51,7 @@ internal abstract class TypedInteropViewHolder<T : InteropView>(
     group,
     compositeKeyHashCode,
 ) {
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("interopView")
+    // CLR: no @get:JvmName, DotKt rejects it on overridable members.
     override val interopView: T = factory()
 
     /**
@@ -197,4 +196,4 @@ private fun <T : InteropView> LayoutNode.requireViewFactoryHolder(): TypedIntero
  * and might have different from [InteropView] type. Not all platforms support interoperability
  * in this way, in which case the typealias will resolve to [Any].
  */
-internal expect class InteropViewGroup
+// CLR: `expect class InteropViewGroup` is a plain declaration in clrMain (DotKt has one common and one platform fragment).

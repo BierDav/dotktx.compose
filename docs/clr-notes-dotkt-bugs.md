@@ -7,18 +7,40 @@ The goal is to build on plain upstream DotKt. Each workaround is small and marke
 |---|---|---|---|
 | `charsequence-property` | Extension property on `CharSequence`: garbage or `AccessViolationException` at run time | Extension function | retest 03 |
 | `expect-abstract-member` | `expect` subclass is checked against abstract members that only the `actual` superclass has: compile error | Open member with a throwing default | `docs/repros/expect-actual-abstract-member` |
-| `sam-reference` | Function reference converted to a fun interface of another assembly: "SAM conversion has no projected CLR delegate target" | Lambda | - |
+| `sam-reference` | Function value or reference converted to a fun interface: "SAM conversion has no projected CLR delegate target" if the interface is in another assembly, `InvalidCastException` when called if it is in the same one (`Modifier.focusProperties`, so every clickable). The scanner finds both | Lambda | `docs/repros/sam-function-value` |
 | `private-constructor-reference` | Reference to a private nested class's constructor: `MethodAccessException` at run time | Lambda | retest 09c |
-| `covariant-generic-override` | Generic method overridden with a narrower return type: `TypeLoadException` when the class loads | Same return type everywhere, casts at the callers | retest 02 |
+| `covariant-generic-override` | Generic method overridden with a narrower return type, where the returned class has a `lateinit var` of type `V` or passes its `V` to another generic function: `TypeLoadException` when the overriding class loads | The interface's return type on four `vectorize` overrides (`AnimationSpec.kt`, `FloatAnimationSpec.kt`) | retest 02e-02g |
 | `suspend-inline-local` | ilemit "load unknown var" for nested inline lambdas in a suspend function | Non-suspend helper function | `docs/repros/suspend-inline-lambda-local` |
+| `object-init-cycle` | An object or companion whose initializer creates something that reads a property of that same object: `TypeInitializationException` (null instance) on first use. Kotlin sets the instance first. Functions and `const val` are fine | Hold the values in a second object | `docs/repros/object-init-cycle` |
+| `omitted-vararg-named-arguments` | bir2cir "frontend declaration identity … selects … but neither its semantic parameter signature" for `rememberSerializable(configuration = …, serializer = …) { }` with the leading vararg omitted. `rememberSaveable(saver = …) { }` is fine | Pass the empty array | - |
+| `covariant-charsequence` | A class that implements `CharSequence` directly and narrows `subSequence`'s return type: `TypeLoadException` (`AnnotatedString`, so all text). Other interfaces are fine | Abstract base class that redeclares `subSequence` | `docs/repros/covariant-charsequence` |
+| `anonymous-generic-member` | Anonymous object in a top-level property with a generic extension property: bir2cir "Source generic index 0 does not belong to frame of arity 0" | Named private object | `docs/repros/anonymous-generic-member` |
+| `suspend-nullable-generic-try` | Generic suspend member returning `T?` with `try { f(block) } catch { null }`: bir2cir "Unconsumed lowering fact on BirCallInstance" | Call `f<Any?>` and cast to `T?` | `docs/repros/suspend-nullable-generic-try` |
+| `elvis-nullable-primitive` | `a?.f() ?: b ?: c` with `Int?` operands: `InvalidProgramException` when the method runs | Early return | `docs/repros/elvis-nullable-primitive` |
+| `value-class-inline-bad-image` | `Recomposer.NestedContentMap.usedContainer` (generic inline function of a value class): `BadImageFormatException` when it is compiled at run time. A reduced version works, so there is no small repro yet | `get` and `forEach` instead of `forEachValue` | - |
+| `inherited-operator-flag` | An abstract class that inherits an abstract `operator fun` from an interface without redeclaring it: other modules get "'operator' modifier is required" (`Placeable.get`) | Redeclare it with `operator` | - |
+| `function-bound` | Type parameter bounded by `Function<R>`: `TypeLoadException`, a delegate violates the constraint (`AccessibilityAction`, so all semantics) | No bound | - |
+| `nullable-generic-override` | Generic method that returns `T?`, overridden as returning `T`: `TypeLoadException` | Same return type | - |
+| `mixed-width` | `int * long` with the narrower operand on the left, used directly in a comparison: `InvalidCastException` | Swap the operands | retest 01c |
 
 "retest" is `tests/retest` in BierDav/dotkt, branch `clr/retest-0.9.41`.
 
-Not DotKt bugs, but CLR differences: constructors that differ only in nullability of value-class parameters have one CLR
+Not DotKt bugs, but CLR differences: `Appendable` is `System.Text.StringBuilder` and can't be implemented (documented
+upstream), so `AnnotatedString.Builder` and `TextFieldBuffer` keep their `append` functions without the interface;
+constructors that differ only in nullability of value-class parameters have one CLR
 signature, so ui-text leaves out the HIDDEN ones (`ParagraphStyle`, `TextStyle`).
 
 ## Compiled without an error, wrong at run time
 
+Also known, from the other lanes: on linux-x64 with the JIT, a generic *interface* method with function-typed parameters
+and more arguments than fit in registers throws `TypeLoadException: Could not load TypeSpec` (arm64 and NativeAOT are
+fine; run such tests there instead of patching). `return` out of `try` in an inline function that is inlined into a
+suspend lambda can throw `InvalidCastException`: write `return try { block() } finally { }`.
+
+`dotnet run scripts/load-types.cs -- artifacts/bin` (`ci.sh types`) loads every type and JIT-compiles every non-generic
+method of the built modules without running them. It fails on a type that doesn't load and lists methods that don't
+compile. NativeAOT gives no warning for either.
+
 `scripts/find-dotkt-bugs.py` lists the sites (CI puts the counts in its summary): mixed-width comparisons, suspend calls
 in `try` in a loop, `?:` on nullable primitives, `substring(n)` as a `CharSequence`. Policy: record them, and patch only
-those that a test hits. `x ?: error(…)` is fine (measured), so the script does not count it.
+those that a test hits. The three hidden `pointerInput` overloads it lists can't be called from source. `x ?: error(…)` is fine (measured), so the script does not count it.

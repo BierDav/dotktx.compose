@@ -167,9 +167,9 @@ internal class InnerNodeCoordinator(layoutNode: LayoutNode) : NodeCoordinator(la
     }
 
     override fun calculateAlignmentLine(alignmentLine: AlignmentLine): Int {
-        return lookaheadDelegate?.calculateAlignmentLine(alignmentLine)
-            ?: alignmentLinesOwner.calculateAlignmentLines()[alignmentLine]
-            ?: AlignmentLine.Unspecified
+        // DOTKT-BUG(elvis-nullable-primitive): upstream is one `a?.b() ?: map[line] ?: Unspecified` chain.
+        lookaheadDelegate?.let { return it.calculateAlignmentLine(alignmentLine) }
+        return alignmentLinesOwner.calculateAlignmentLines()[alignmentLine] ?: AlignmentLine.Unspecified
     }
 
     override fun performDraw(canvas: Canvas, graphicsLayer: GraphicsLayer?) {

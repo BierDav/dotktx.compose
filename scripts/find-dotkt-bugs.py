@@ -13,6 +13,8 @@ elvis      `a ?: b` with a nullable primitive `a` and a `b` of another type: gar
            Use `if (a != null) a else b`.
 substring  `s.substring(n)` passed directly to a CharSequence parameter, as in s.substring(n).split(' '):
            EntryPointNotFoundException. Put it in a val or use substring(n, s.length).
+sam        A function value or reference passed where a fun interface is expected: InvalidCastException, or an error of
+           bir2cir when the interface is in another assembly. Pass a lambda that calls it: `{ handler(it) }`.
 charsequence-property  an extension property on CharSequence: garbage or AccessViolationException. Use a function.
 """
 import json,sys,pathlib,re,struct,zlib,collections
@@ -101,6 +103,17 @@ def static_type(o):
     return None
 substring_bindings=set()
 def is_substring(o): return isinstance(o,dict) and (o.get('method')=='substring' and len(o.get('args',[]))==2 or o.get('k')=='bindRef' and o.get('id') in substring_bindings)
+def is_function(o):
+    """a function value, or a reference to a function; a lambda converted to a fun interface is a newSam instead"""
+    return isinstance(o,dict) and (o.get('k') in('newDelegate','newClosure','newSuspendLambda') or isinstance(o.get('sty'),dict) and o['sty'].get('t')=='fn')
+def is_fun_interface(t):
+    """a named type that a function value cannot have otherwise"""
+    n=tname(t)
+    if n in(None,'nullable None'): return False
+    n=n.replace('nullable ','')
+    return n=='kotlin.Comparator' or not n.startswith(('kotlin.','System.','java.')) and '$' not in n
+substring_bindings=set()
+def is_substring(o): return isinstance(o,dict) and (o.get('method')=='substring' and len(o.get('args',[]))==2 or o.get('k')=='bindRef' and o.get('id') in substring_bindings)
 def patterns(o,cur):
     if isinstance(o,list):
         for v in o:
@@ -122,7 +135,12 @@ def patterns(o,cur):
     if isinstance(o.get('sig'),list) and isinstance(o.get('args'),list):
         for t,a in zip(o['sig'],o['args']):
             if tname(t) in('kotlin.CharSequence','nullable kotlin.CharSequence') and is_substring(a): bad.add((*at,'substring',str(o.get('method'))))
+    if k=='samConvert': bad.add((*at,'sam','converted',str(tname(o.get('type')))))
+    if k=='var' and is_function(o.get('init')) and is_fun_interface(o.get('type')): bad.add((*at,'sam','value',str(tname(o['type']))))
+    for t,a in zip(o.get('sig') or o.get('argTypes') or [],o.get('args') or []):
+        if is_function(a) and is_fun_interface(t): bad.add((*at,'sam',str(o.get('method') or 'constructor'),str(tname(t))))
     for b in o.get('bindings') or []:
+        if isinstance(b,dict) and is_function(b.get('expr')) and is_fun_interface(b.get('type')): bad.add((*at,'sam','inlined',str(tname(b['type']))))
         if isinstance(b,dict) and tname(b.get('type'))=='kotlin.CharSequence' and is_substring(b.get('expr')): bad.add((*at,'substring','inlined'))
     for v in o.values(): patterns(v,cur)
 
@@ -183,7 +201,7 @@ if __name__=='__main__':
     for m,g,f,l,kind,*rest in sorted(found,key=str):
         per[m][kind if g=='BAD' else 'look']+=1
         if not summary: print(g,m,f"{str(f).replace(str(ROOT)+'/','')}:{l}",kind,*rest)
-    cols=['mixed','try-loop','elvis','substring','charsequence-property','look']
+    cols=['mixed','try-loop','elvis','substring','sam','charsequence-property','look']
     print('| Module | '+' | '.join(cols)+' |'); print('|---'*(len(cols)+1)+'|')
     for m in mods: print(f'| {m} | '+' | '.join(str(per[m][c]) for c in cols)+' |')
     print(f'| total ({len(files)} files) | '+' | '.join(str(sum(p[c] for p in per.values())) for c in cols)+' |')

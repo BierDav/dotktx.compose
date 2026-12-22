@@ -37,10 +37,10 @@
     <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup Condition="'$(_SaveableHasSavedState)' == 'true'">
-    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleCommon/LifecycleCommon.ktproj')" />
+    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj" />
     <ProjectReference Include="../LifecycleRuntime/LifecycleRuntime.ktproj" />
-    <ProjectReference Include="../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj')" />
-    <ProjectReference Include="../SavedState/SavedState.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../SavedState/SavedState.ktproj')" />
+    <ProjectReference Include="../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj" />
+    <ProjectReference Include="../SavedState/SavedState.ktproj" />
     <ProjectReference Include="../SavedStateCompose/SavedStateCompose.ktproj" />
   </ItemGroup>
 </Project>

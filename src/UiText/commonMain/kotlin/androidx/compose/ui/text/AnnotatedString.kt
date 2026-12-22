@@ -85,7 +85,7 @@ public class AnnotatedString
 internal constructor(
     internal val annotations: List<Range<out Annotation>>?,
     public val text: String,
-) : CharSequence {
+) : CovariantCharSequence() { // DOTKT-BUG(covariant-charsequence): upstream is `: CharSequence`
 
     internal val spanStylesOrNull: List<Range<SpanStyle>>?
     /** All [SpanStyle] that have been applied to a range of this String */
@@ -424,7 +424,7 @@ internal constructor(
      * @sample androidx.compose.ui.text.samples.AnnotatedStringBuilderSample
      * @sample androidx.compose.ui.text.samples.AnnotatedStringBuilderAppendableSample
      */
-    public class Builder public constructor(capacity: Int = 16) : Appendable {
+    public class Builder public constructor(capacity: Int = 16) { // CLR: upstream is `: Appendable`, which is System.Text.StringBuilder and can't be implemented
 
         private data class MutableRange<T>(
             val item: T,
@@ -516,7 +516,7 @@ internal constructor(
          * @param text the text to append
          */
         @Suppress("BuilderSetStyle", "PARAMETER_NAME_CHANGED_ON_OVERRIDE")
-        public override fun append(text: CharSequence?): Builder {
+        public fun append(text: CharSequence?): Builder {
             if (text is AnnotatedString) {
                 append(text)
             } else {
@@ -540,7 +540,7 @@ internal constructor(
          * @param end The index after the last character in [text] to copy over (exclusive).
          */
         @Suppress("BuilderSetStyle", "PARAMETER_NAME_CHANGED_ON_OVERRIDE")
-        public override fun append(text: CharSequence?, start: Int, end: Int): Builder {
+        public fun append(text: CharSequence?, start: Int, end: Int): Builder {
             if (text is AnnotatedString) {
                 append(text, start, end)
             } else {
@@ -551,7 +551,7 @@ internal constructor(
 
         // Kdoc comes from interface method.
         @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
-        public override fun append(char: Char): Builder {
+        public fun append(char: Char): Builder {
             this.text.append(char)
             return this
         }

@@ -81,8 +81,9 @@ public interface AnimationSpec<T> {
  * @see [InfiniteRepeatableSpec]
  */
 public interface FiniteAnimationSpec<T> : AnimationSpec<T> {
-    // DOTKT-BUG(covariant-generic-override): upstream narrows vectorize()'s return type here and in every
-    // implementation (also in Foundation and Material3AdaptiveLayout); here all return VectorizedAnimationSpec.
+    override fun <V : AnimationVector> vectorize(
+        converter: TwoWayConverter<T, V>
+    ): VectorizedFiniteAnimationSpec<V>
 }
 
 /**
@@ -99,9 +100,10 @@ public class TweenSpec<T>(
     public val easing: Easing = FastOutSlowInEasing,
 ) : DurationBasedAnimationSpec<T> {
 
+    // DOTKT-BUG(covariant-generic-override): upstream returns VectorizedTweenSpec<V>.
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> = VectorizedTweenSpec<V>(durationMillis, delay, easing)
+    ): VectorizedDurationBasedAnimationSpec<V> = VectorizedTweenSpec<V>(durationMillis, delay, easing)
 
     override fun equals(other: Any?): Boolean =
         if (other is TweenSpec<*>) {
@@ -122,7 +124,11 @@ public class TweenSpec<T>(
  * [TweenSpec], and [SnapSpec]. These duration based specs can repeated when put into a
  * [RepeatableSpec].
  */
-public interface DurationBasedAnimationSpec<T> : FiniteAnimationSpec<T>
+public interface DurationBasedAnimationSpec<T> : FiniteAnimationSpec<T> {
+    override fun <V : AnimationVector> vectorize(
+        converter: TwoWayConverter<T, V>
+    ): VectorizedDurationBasedAnimationSpec<V>
+}
 
 /**
  * Creates a [SpringSpec] that uses the given spring constants (i.e. [dampingRatio] and [stiffness].
@@ -141,9 +147,10 @@ public class SpringSpec<T>(
     public val visibilityThreshold: T? = null,
 ) : FiniteAnimationSpec<T> {
 
+    // DOTKT-BUG(covariant-generic-override): upstream returns VectorizedSpringSpec<V>.
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> =
+    ): VectorizedFiniteAnimationSpec<V> =
         VectorizedSpringSpec(dampingRatio, stiffness, converter.convert(visibilityThreshold))
 
     override fun equals(other: Any?): Boolean =
@@ -205,7 +212,7 @@ public class ArcAnimationSpec<T>(
 ) : DurationBasedAnimationSpec<T> {
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> =
+    ): VectorizedDurationBasedAnimationSpec<V> =
         VectorizedKeyframesSpec(
             timestamps = intListOf(0, durationMillis),
             keyframes = emptyIntObjectMap(),
@@ -334,10 +341,10 @@ public class RepeatableSpec<T>(
 
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> {
+    ): VectorizedFiniteAnimationSpec<V> {
         return VectorizedRepeatableSpec(
             iterations,
-            animation.vectorize(converter) as VectorizedDurationBasedAnimationSpec<V>,
+            animation.vectorize(converter),
             repeatMode,
             initialStartOffset,
         )
@@ -417,7 +424,7 @@ public class InfiniteRepeatableSpec<T>(
         converter: TwoWayConverter<T, V>
     ): VectorizedAnimationSpec<V> {
         return VectorizedInfiniteRepeatableSpec(
-            animation.vectorize(converter) as VectorizedDurationBasedAnimationSpec<V>,
+            animation.vectorize(converter),
             repeatMode,
             initialStartOffset,
         )
@@ -458,7 +465,7 @@ public enum class RepeatMode {
 public class SnapSpec<T>(public val delay: Int = 0) : DurationBasedAnimationSpec<T> {
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> = VectorizedSnapSpec(delay)
+    ): VectorizedDurationBasedAnimationSpec<V> = VectorizedSnapSpec(delay)
 
     override fun equals(other: Any?): Boolean =
         if (other is SnapSpec<*>) {
@@ -654,9 +661,10 @@ public class KeyframesSpec<T>(public val config: KeyframesSpecConfig<T>) :
         }
     }
 
+    // DOTKT-BUG(covariant-generic-override): upstream returns VectorizedKeyframesSpec<V>.
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> {
+    ): VectorizedDurationBasedAnimationSpec<V> {
         // Max capacity is +2 to account for when the start/end timestamps are not included
         val timestamps = MutableIntList(config.keyframes.size + 2)
         val timeToInfoMap =
@@ -776,7 +784,7 @@ public class KeyframesWithSplineSpec<T>(public val config: KeyframesWithSplineSp
 
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<T, V>
-    ): VectorizedAnimationSpec<V> {
+    ): VectorizedDurationBasedAnimationSpec<V> {
         // Allocate so that we don't resize the list even if the initial/last timestamps are missing
         val keyframes = config.keyframes
         val timestamps = MutableIntList(keyframes.size + 2)

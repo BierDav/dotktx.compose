@@ -25,9 +25,8 @@
     <ProjectReference Include="../Runtime/Runtime.ktproj" />
     <ProjectReference Include="../Compiler/Compiler.proj" />
     <ProjectReference Include="../Ui/Ui.ktproj" />
-    <!-- Sibling modules owned by other workstreams: wildcards match nothing until a module lands. -->
-    <ProjectReference Include="../UiGeometry/*.ktproj;../UiUtil/*.ktproj;../UiUnit/*.ktproj;../UiGraphics/*.ktproj" />
-    <ProjectReference Include="../UiText/*.ktproj;../AnimationCore/*.ktproj" />
+    <ProjectReference Include="../UiGeometry/UiGeometry.ktproj;../UiUtil/UiUtil.ktproj;../UiUnit/UiUnit.ktproj;../UiGraphics/UiGraphics.ktproj" />
+    <ProjectReference Include="../UiText/UiText.ktproj;../AnimationCore/AnimationCore.ktproj" />
     <ProjectReference Include="../FoundationLayout/FoundationLayout.ktproj" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />

@@ -33,5 +33,5 @@ internal actual fun InspectorInfo.tryPopulateReflectively(
 ) {
 }
 
-internal actual val PostDelayedDispatcher: CoroutineContext
+internal val PostDelayedDispatcher: CoroutineContext
     get() = Dispatchers.Main

@@ -895,7 +895,7 @@ internal constructor(
             id: Int,
         ): Boolean {
             if (id == 0) return true
-            if (!compare(primaries, ColorSpaces.SrgbPrimaries)) {
+            if (!compare(primaries, ColorSpacesInit.SrgbPrimaries)) {
                 return false
             }
             if (!compare(whitePoint, Illuminant.D65)) {
@@ -907,7 +907,7 @@ internal constructor(
 
             // We would have already returned true if this was SRGB itself, so
             // it is safe to reference it here.
-            val srgb = ColorSpaces.Srgb
+            val srgb = ColorSpacesInit.srgb ?: ColorSpaces.Srgb
 
             var x = 0.0
             while (x <= 1.0) {
@@ -940,8 +940,8 @@ internal constructor(
          * @see area
          */
         private fun isWideGamut(primaries: FloatArray, min: Float, max: Float): Boolean {
-            return (((area(primaries) / area(ColorSpaces.Ntsc1953Primaries) > 0.9f &&
-                contains(primaries, ColorSpaces.SrgbPrimaries))) || (min < 0.0f && max > 1.0f))
+            return (((area(primaries) / area(ColorSpacesInit.Ntsc1953Primaries) > 0.9f &&
+                contains(primaries, ColorSpacesInit.SrgbPrimaries))) || (min < 0.0f && max > 1.0f))
         }
 
         /**

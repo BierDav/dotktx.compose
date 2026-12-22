@@ -195,7 +195,8 @@ class FrameRecomposer(
      * [performTrampolineDispatch].
      */
     internal fun dispatch(block: () -> Unit) {
-        trampolineDispatcher.dispatch(job, Runnable(block))
+        // DOTKT-BUG(sam-reference): upstream is `Runnable(block)`.
+        trampolineDispatcher.dispatch(job, Runnable { block() })
     }
 
     /**

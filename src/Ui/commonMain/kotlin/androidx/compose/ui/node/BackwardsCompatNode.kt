@@ -415,11 +415,11 @@ internal class BackwardsCompatNode(element: Modifier.Element) :
     override fun toString(): String = element.toString()
 }
 
-private val DetachedModifierLocalReadScope =
-    object : ModifierLocalReadScope {
-        override val <T> ModifierLocal<T>.current: T
-            get() = defaultFactory()
-    }
+// DOTKT-BUG(anonymous-generic-member): upstream is `private val … = object : ModifierLocalReadScope { … }`.
+private object DetachedModifierLocalReadScope : ModifierLocalReadScope {
+    override val <T> ModifierLocal<T>.current: T
+        get() = defaultFactory()
+}
 
 private val onDrawCacheReadsChanged = { it: BackwardsCompatNode -> it.onDrawCacheReadsChanged() }
 

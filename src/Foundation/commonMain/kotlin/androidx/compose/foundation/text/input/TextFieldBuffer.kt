@@ -61,7 +61,7 @@ internal constructor(
     initialChanges: ChangeTracker? = null,
     internal val originalValue: TextFieldCharSequence = initialValue,
     private val offsetMappingCalculator: OffsetMappingCalculator? = null,
-) : Appendable {
+) { // CLR: upstream is `: Appendable`, which is System.Text.StringBuilder and can't be implemented
 
     private val buffer = PartialGapBuffer(initialValue)
 
@@ -368,7 +368,7 @@ internal constructor(
     // Doc inherited from Appendable.
     // This append overload should be first so it ends up being the target of links to this method.
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
-    override fun append(text: CharSequence?): Appendable = apply {
+    fun append(text: CharSequence?): TextFieldBuffer = apply {
         if (text != null) {
             onTextWillChange(length, length, text.length, false)
             buffer.replace(buffer.length, buffer.length, text)
@@ -377,7 +377,7 @@ internal constructor(
 
     // Doc inherited from Appendable.
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
-    override fun append(text: CharSequence?, start: Int, end: Int): Appendable = apply {
+    fun append(text: CharSequence?, start: Int, end: Int): TextFieldBuffer = apply {
         if (text != null) {
             onTextWillChange(length, length, end - start, false)
             buffer.replace(buffer.length, buffer.length, text.subSequence(start, end))
@@ -386,7 +386,7 @@ internal constructor(
 
     // Doc inherited from Appendable.
     @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
-    override fun append(char: Char): Appendable = apply {
+    fun append(char: Char): TextFieldBuffer = apply {
         onTextWillChange(length, length, 1, false)
         buffer.replace(buffer.length, buffer.length, char.toString())
     }

@@ -25,7 +25,6 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.TwoWayConverter
-import androidx.compose.animation.core.VectorizedAnimationSpec
 import androidx.compose.animation.core.VectorizedFiniteAnimationSpec
 import androidx.compose.runtime.CompositionLocal
 import androidx.compose.ui.graphics.Brush
@@ -850,5 +849,5 @@ internal class ResolvedStyle internal constructor() : StyleScope, InspectableVal
 internal object UnspecifiedSpec : FiniteAnimationSpec<Float> {
     override fun <V : AnimationVector> vectorize(
         converter: TwoWayConverter<Float, V>
-    ): VectorizedAnimationSpec<V> = error("UnspecifiedSpec should never be used as a spec")
+    ): VectorizedFiniteAnimationSpec<V> = error("UnspecifiedSpec should never be used as a spec")
 }

@@ -28,4 +28,4 @@ internal class ClrUriHandler : UriHandler {
     }
 }
 
-internal actual fun createPlatformUriHandler(): UriHandler = ClrUriHandler()
+internal fun createPlatformUriHandler(): UriHandler = ClrUriHandler()

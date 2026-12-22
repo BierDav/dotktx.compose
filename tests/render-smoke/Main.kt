@@ -1,5 +1,6 @@
 // First pixels: a ComposeScene with Box, BasicText and a clickable, drawn into a Skia raster surface.
-// Checks background, box and text pixels, then that Enter on the focused clickable recomposes and repaints.
+// Checks background, box and text pixels, then that each of two Enter presses on the focused clickable, three mouse
+// clicks and two taps recompose and repaint. Repeated, because a gesture or frame loop may work only once.
 // Usage: render-smoke <font.ttf> [<out.png>]
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.host.ClrComposeHost
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +37,7 @@ const val H = 200
 val queue = ArrayDeque<() -> Unit>()
 var frameTime = 0L
 var failures = 0
+val colors = listOf(Color.Red, Color.Green, Color.Blue)
 
 fun hex(argb: Int) = argb.toUInt().toString(16).padStart(8, '0')
 
@@ -79,7 +83,7 @@ fun main(args: Array<String>) {
         Box(Modifier.fillMaxSize().background(Color.White)) {
             Box(
                 Modifier.offset(20.dp, 20.dp).size(80.dp, 60.dp)
-                    .background(if (clicks == 0) Color.Red else Color.Green)
+                    .background(colors[clicks % colors.size])
                     .focusRequester(button)
                     .clickable(interactionSource = null, indication = null) { clicks++ }
             )
@@ -100,14 +104,33 @@ fun main(args: Array<String>) {
     check("text is drawn", before in 200..6000, "$before inked pixels")
     check("nothing right of the text", inked(bitmap, 250..319, 120..170, Color.White) == 0)
 
-    val consumed = host.sendKey(Key.Enter.keyCode, down = true) or host.sendKey(Key.Enter.keyCode, down = false)
-    check("Enter is consumed by the clickable", consumed)
-    val textBefore = bitmap
+    var clicks = 0
+    fun expectClick(name: String, input: () -> Unit) {
+        val textBefore = bitmap
+        input()
+        clicks++
+        bitmap = draw(host, surface)
+        checkPixel("$name: box", bitmap, 60, 50, colors[clicks % colors.size])
+        var changed = 0
+        for (y in 120..170) for (x in 20..200) if (bitmap.getColor(x, y) != textBefore.getColor(x, y)) changed++
+        check("$name: text repaints", changed > 20, "$changed pixels changed")
+    }
+    for (n in 1..2) expectClick("Enter $n") {
+        val down = host.sendKey(Key.Enter.keyCode, down = true)
+        val up = host.sendKey(Key.Enter.keyCode, down = false)
+        check("Enter $n is consumed", down || up)
+    }
+    fun press(type: PointerType, x: Float, y: Float) {
+        val t = frameTime / 1_000_000L
+        if (type == PointerType.Mouse) host.sendPointer(PointerEventType.Move, x, y, t, type)
+        host.sendPointer(PointerEventType.Press, x, y, t + 10, type)
+        host.sendPointer(PointerEventType.Release, x, y, t + 60, type)
+    }
+    for (n in 1..3) expectClick("mouse click $n") { press(PointerType.Mouse, 60f, 50f) }
+    for (n in 1..2) expectClick("tap $n") { press(PointerType.Touch, 60f, 50f) }
+    press(PointerType.Mouse, 200f, 50f)
     bitmap = draw(host, surface)
-    checkPixel("box after Enter", bitmap, 60, 50, Color.Green)
-    var changed = 0
-    for (y in 120..170) for (x in 20..200) if (bitmap.getColor(x, y) != textBefore.getColor(x, y)) changed++
-    check("text repaints after Enter", changed > 20, "$changed pixels changed")
+    checkPixel("click outside does nothing", bitmap, 60, 50, colors[clicks % colors.size])
 
     if (args.size > 1) {
         val png = surface.makeImageSnapshot().encodeToData()!!.bytes

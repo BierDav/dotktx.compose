@@ -14,24 +14,19 @@
     <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
   </ItemGroup>
   <Import Project="../../eng/ComposeCompilerPlugin.targets" />
-  <!-- Sibling modules on clr/compose-ui owned by other workstreams (compose-ui, compose-foundation*, androidx-lifecycle).
-       Names are what those workstreams are expected to use; each is referenced only once it exists.
-       UNVERIFIED until all of them land: see docs/clr-notes-androidx-navigation.md. -->
   <ItemGroup>
-    <ProjectReference Include="../Annotation/Annotation.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../Annotation/Annotation.ktproj')" />
-    <ProjectReference Include="../Collection/Collection.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../Collection/Collection.ktproj')" />
-    <ProjectReference Include="../Runtime/Runtime.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../Runtime/Runtime.ktproj')" />
-    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../RuntimeSaveable/RuntimeSaveable.ktproj')" />
-    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleCommon/LifecycleCommon.ktproj')" />
-    <ProjectReference Include="../LifecycleRuntime/LifecycleRuntime.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleRuntime/LifecycleRuntime.ktproj')" />
-    <ProjectReference Include="../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj')" />
-    <ProjectReference Include="../LifecycleViewModel/LifecycleViewModel.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleViewModel/LifecycleViewModel.ktproj')" />
-    <ProjectReference Include="../LifecycleViewModelCompose/LifecycleViewModelCompose.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../LifecycleViewModelCompose/LifecycleViewModelCompose.ktproj')" />
-    <ProjectReference Include="../SavedState/SavedState.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../SavedState/SavedState.ktproj')" />
-    <ProjectReference Include="../SavedStateCompose/SavedStateCompose.ktproj" Condition="Exists('$(MSBuildThisFileDirectory)../SavedStateCompose/SavedStateCompose.ktproj')" />
-    <!-- TODO kotlinx.serialization: NavBackStack is @Serializable(with = ...), so this also needs the CLR port of
-         kotlinx-serialization-core (BierDav/kotlinx.serialization, ci-* release) and the serialization compiler plugin
-         as a DotKtCompilerPlugin item. Not wired yet. -->
+    <ProjectReference Include="../Annotation/Annotation.ktproj" />
+    <ProjectReference Include="../Collection/Collection.ktproj" />
+    <ProjectReference Include="../Runtime/Runtime.ktproj" />
+    <ProjectReference Include="../RuntimeSaveable/RuntimeSaveable.ktproj" />
+    <ProjectReference Include="../LifecycleCommon/LifecycleCommon.ktproj" />
+    <ProjectReference Include="../LifecycleRuntime/LifecycleRuntime.ktproj" />
+    <ProjectReference Include="../LifecycleRuntimeCompose/LifecycleRuntimeCompose.ktproj" />
+    <ProjectReference Include="../LifecycleViewModel/LifecycleViewModel.ktproj" />
+    <ProjectReference Include="../LifecycleViewModelCompose/LifecycleViewModelCompose.ktproj" />
+    <ProjectReference Include="../SavedState/SavedState.ktproj" />
+    <ProjectReference Include="../SavedStateCompose/SavedStateCompose.ktproj" />
+    <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />

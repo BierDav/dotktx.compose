@@ -199,8 +199,7 @@ internal abstract class InteropViewHolder(
     /**
      * Returns the actual interop view instance.
      */
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("interopView")
+    // CLR: no @get:JvmName, DotKt rejects it on overridable members.
     abstract val interopView: InteropView
 
     // ===== InteropViewFactoryHolder implementation =====

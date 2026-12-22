@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.LayoutDirection
  * A `Placeable` should never be stored between measure calls.
  */
 public abstract class Placeable : Measured {
+    // DOTKT-BUG(inherited-operator-flag): not in upstream; without it other modules can't write `placeable[line]`.
+    abstract override operator fun get(alignmentLine: AlignmentLine): Int
+
     /**
      * The width, in pixels, of the measured layout, as seen by the parent. This will usually
      * coincide with the measured width of the layout (aka the `width` value passed into
