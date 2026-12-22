@@ -19,6 +19,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.util.fastAny
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
@@ -43,22 +44,29 @@ public class GestureCancellationException(message: String? = null) : Cancellatio
 )
 public suspend fun PointerInputScope.forEachGesture(block: suspend PointerInputScope.() -> Unit) {
     val currentContext = currentCoroutineContext()
-    while (currentContext.isActive) {
-        try {
-            block()
+    while (currentContext.isActive) handleGesture(currentContext, block)
+}
 
-            // Wait for all pointers to be up. Gestures start when a finger goes down.
+// DOTKT-BUG(try-loop): upstream has this `try` directly in the loops of forEachGesture and awaitEachGesture. After the
+// first gesture they would then never end.
+private suspend fun PointerInputScope.handleGesture(
+    currentContext: CoroutineContext,
+    block: suspend PointerInputScope.() -> Unit,
+) {
+    try {
+        block()
+
+        // Wait for all pointers to be up. Gestures start when a finger goes down.
+        awaitAllPointersUp()
+    } catch (e: CancellationException) {
+        if (currentContext.isActive) {
+            // The current gesture was canceled. Wait for all fingers to be "up" before looping
+            // again.
             awaitAllPointersUp()
-        } catch (e: CancellationException) {
-            if (currentContext.isActive) {
-                // The current gesture was canceled. Wait for all fingers to be "up" before looping
-                // again.
-                awaitAllPointersUp()
-            } else {
-                // forEachGesture was cancelled externally. Rethrow the cancellation exception to
-                // propagate it upwards.
-                throw e
-            }
+        } else {
+            // forEachGesture was cancelled externally. Rethrow the cancellation exception to
+            // propagate it upwards.
+            throw e
         }
     }
 }
@@ -99,23 +107,28 @@ public suspend fun PointerInputScope.awaitEachGesture(
 ) {
     val currentContext = currentCoroutineContext()
     awaitPointerEventScope {
-        while (currentContext.isActive) {
-            try {
-                block()
+        while (currentContext.isActive) handleGesture(currentContext, block)
+    }
+}
 
-                // Wait for all pointers to be up. Gestures start when a finger goes down.
-                awaitAllPointersUp()
-            } catch (e: CancellationException) {
-                if (currentContext.isActive) {
-                    // The current gesture was canceled. Wait for all fingers to be "up" before
-                    // looping again.
-                    awaitAllPointersUp()
-                } else {
-                    // detectGesture was cancelled externally. Rethrow the cancellation exception to
-                    // propagate it upwards.
-                    throw e
-                }
-            }
+private suspend fun AwaitPointerEventScope.handleGesture(
+    currentContext: CoroutineContext,
+    block: suspend AwaitPointerEventScope.() -> Unit,
+) {
+    try {
+        block()
+
+        // Wait for all pointers to be up. Gestures start when a finger goes down.
+        awaitAllPointersUp()
+    } catch (e: CancellationException) {
+        if (currentContext.isActive) {
+            // The current gesture was canceled. Wait for all fingers to be "up" before
+            // looping again.
+            awaitAllPointersUp()
+        } else {
+            // detectGesture was cancelled externally. Rethrow the cancellation exception to
+            // propagate it upwards.
+            throw e
         }
     }
 }

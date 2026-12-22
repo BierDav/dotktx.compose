@@ -31,7 +31,6 @@ UiText, Ui, AnimationCore, Animation, FoundationLayout, GraphicsShapes.
 
 ## Tests
 
-`tests/foundation-smoke` (LazyColumn, scrolling, Enter on a clickable) and `tests/render-smoke` (pixels, a clickable with
-key events, 3000 frames without a leak, `close()`). Changes for DotKt bugs are marked in the sources and listed in
-clr-notes-dotkt-bugs.md. Known and not patched: the `try-loop` places in Draggable, ForEachGesture and Transformable,
-which no test has hit.
+`tests/foundation-smoke` (LazyColumn, scrolling, Enter on a clickable), `tests/gestures-smoke` (taps, drags, zoom and
+scrolling, each several times) and `tests/render-smoke` (pixels, a clickable with key events, 3000 frames without a leak,
+`close()`). Changes for DotKt bugs are marked in the sources and listed in clr-notes-dotkt-bugs.md.

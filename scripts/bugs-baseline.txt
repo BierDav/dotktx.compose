@@ -1,0 +1,10 @@
+# Findings of scripts/find-dotkt-bugs.py that were reviewed and do no harm, as `ci.sh il` prints them.
+# Each round of these loops first calls receive(), which makes the runtime forget where the last `try` stopped.
+# tests/gestures-smoke does each gesture four times.
+BAD src/Foundation/commonMain/kotlin/androidx/compose/foundation/gestures/Draggable.kt try-loop loop=loop try=try drag
+BAD src/Foundation/commonMain/kotlin/androidx/compose/foundation/gestures/Draggable.kt try-loop loop=loop try=try processDragCancel
+BAD src/Foundation/commonMain/kotlin/androidx/compose/foundation/gestures/Draggable.kt try-loop loop=loop try=try processDragStop
+BAD src/Foundation/commonMain/kotlin/androidx/compose/foundation/gestures/Transformable.kt try-loop loop=loop try=try transform
+# Hidden overloads that only programs compiled against old versions of Compose call.
+BAD src/Foundation/commonMain/kotlin/androidx/compose/foundation/lazy/layout/LazyLayout.kt sam LazyLayout androidx.compose.foundation.lazy.layout.LazyLayoutMeasurePolicy
+BAD src/Ui/commonMain/kotlin/androidx/compose/ui/input/pointer/SuspendingPointerInputFilter.kt sam inlined androidx.compose.ui.input.pointer.PointerInputEventHandler

@@ -50,10 +50,15 @@ and more arguments than fit in registers throws `TypeLoadException: Could not lo
 fine; run such tests there instead of patching). `return` out of `try` in an inline function that is inlined into a
 suspend lambda can throw `InvalidCastException`: write `return try { block() } finally { }`.
 
-`dotnet run scripts/load-types.cs -- artifacts/bin` (`ci.sh types`) loads every type and JIT-compiles every non-generic
-method of the built modules without running them. It fails on a type that doesn't load and lists methods that don't
-compile. NativeAOT gives no warning for either.
+CI looks for such code in three ways. All of them fail on something new:
 
-`scripts/find-dotkt-bugs.py` lists the sites (CI puts the counts in its summary): mixed-width comparisons, suspend calls
-in `try` in a loop, `?:` on nullable primitives, `substring(n)` as a `CharSequence`. Policy: record them, and patch only
-those that a test hits. The three hidden `pointerInput` overloads it lists can't be called from source. `x ?: error(…)` is fine (measured), so the script does not count it.
+- `ci.sh types` (`scripts/load-types.cs`) loads every type, JIT-compiles every non-generic method and runs every static
+  initializer of the built modules. It lists methods that don't compile, and fails on a type that doesn't load or
+  initialize. NativeAOT gives no warning for any of these.
+- `ci.sh il` runs `scripts/find-dotkt-bugs.py`, which knows the patterns in the compiler's input, and
+  `scripts/check-il.py` (ILVerify). Findings that do no harm are in `scripts/bugs-baseline.txt` and
+  `scripts/il-baseline.txt`, with the reason. Both scripts are copies, the shared ones are in BierDav/ktor, `clr/scripts`.
+
+`try-loop`: a suspend call in `try` in a loop is skipped in later rounds, unless another suspend call comes before the
+`try` in each round. `awaitEachGesture` had this: after the first gesture the UI thread never came back
+(`tests/gestures-smoke`). Move the `try` into a suspend function.

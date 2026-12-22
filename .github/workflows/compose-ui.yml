@@ -100,7 +100,7 @@ jobs:
         env:
           LIBSKIKO: artifacts/native/libskiko.so
         run: bash scripts/ci.sh types
-      - name: No new findings from ILVerify
+      - name: No new code that DotKt compiles wrongly
         if: ${{ !cancelled() }}
         run: bash scripts/ci.sh il
       - name: Tests
