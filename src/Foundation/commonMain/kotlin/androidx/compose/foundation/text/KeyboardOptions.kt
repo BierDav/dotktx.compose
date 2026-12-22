@@ -405,7 +405,8 @@ public class KeyboardOptions(
             imeAction =
                 this.imeAction.takeUnless { it == ImeAction.Unspecified } ?: other.imeAction,
             platformImeOptions = this.platformImeOptions ?: other.platformImeOptions,
-            showKeyboardOnFocus = this.showKeyboardOnFocus ?: other.showKeyboardOnFocus,
+            // DOTKT-BUG(elvis-nullable-primitive): upstream is `this.showKeyboardOnFocus ?: other.showKeyboardOnFocus`.
+            showKeyboardOnFocus = if (this.showKeyboardOnFocus != null) this.showKeyboardOnFocus else other.showKeyboardOnFocus,
             hintLocales = this.hintLocales ?: other.hintLocales,
         )
     }

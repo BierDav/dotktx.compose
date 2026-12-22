@@ -51,17 +51,3 @@ Tizen host, since the TV has no fontconfig set the Skia `FontMgr` can rely on.
 - `tests/ui-text-smoke/paragraph`: registers the Skiko backend, loads a TTF from bytes (`Font(identity, ByteArray)`),
   lays out a paragraph unconstrained and wrapped at 150 px and prints line count/width/height/offsets. Needs
   `libskiko.so` from a `BierDav/skiko` CI release; the workflow skips the run (with a warning) when there is none.
-
-## Status / dependencies
-
-`UiText.ktproj` compiles upstream `Saver.kt` itself only while `src/RuntimeSaveable` is absent (it has since landed,
-so the reference takes over). It references `RuntimeSaveable`, `UiUtil`, `UiGeometry`, `UiUnit`, `UiGraphics` projects owned by
-other workstreams on `clr/compose-ui`; the CI workflow `.github/workflows/compose-ui-text.yml` warns about the
-missing ones and builds once they land.
-
-## CI state (14:45)
-
-Run 17 (https://github.com/BierDav/dotktx.compose/actions/runs/50064020228): `ci-module.sh build UiText` failed in a
-referenced project, `src/Skiko/Skiko.ktproj` (8 error lines), before UiText's own Kotlin sources were reported, so
-UiText compile status is still unknown. Next: rerun once skiko-kotlin is green; the step now prints module-prefixed
-errors as a public annotation (the Actions API was rate-limited for this account during the session).

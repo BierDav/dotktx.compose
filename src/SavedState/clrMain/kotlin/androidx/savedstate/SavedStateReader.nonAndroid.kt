@@ -45,11 +45,13 @@ internal actual constructor(private actual val source: SavedState) {
     }
 
     public actual fun getCharSequence(key: String): CharSequence {
-        return source.map[key] as? CharSequence ?: keyOrValueNotFoundError(key)
+        // DOTKT-BUG(charsequence-check): upstream is `as? CharSequence`, which a stored string fails.
+        return source.map[key] as? String ?: keyOrValueNotFoundError(key)
     }
 
     public actual fun getCharSequenceOrNull(key: String): CharSequence? {
-        return source.map[key] as? CharSequence
+        // DOTKT-BUG(charsequence-check): upstream is `as? CharSequence`, which a stored string fails.
+        return source.map[key] as? String
     }
 
     public actual fun getDouble(key: String): Double {
@@ -142,12 +144,14 @@ internal actual constructor(private actual val source: SavedState) {
 
     public actual fun getCharSequenceArray(key: String): Array<CharSequence> {
         @Suppress("UNCHECKED_CAST")
-        return source.map[key] as? Array<CharSequence> ?: keyOrValueNotFoundError(key)
+        // DOTKT-BUG(charsequence-check): upstream is `as? Array<CharSequence>`, which a stored string fails.
+        return (source.map[key] as? Array<String> ?: keyOrValueNotFoundError(key)) as Array<CharSequence>
     }
 
     public actual fun getCharSequenceArrayOrNull(key: String): Array<CharSequence>? {
         @Suppress("UNCHECKED_CAST")
-        return source.map[key] as? Array<CharSequence>
+        // DOTKT-BUG(charsequence-check): upstream is `as? Array<CharSequence>`, which a stored string fails.
+        return (source.map[key] as? Array<String>) as Array<CharSequence>?
     }
 
     public actual fun getBooleanArray(key: String): BooleanArray {

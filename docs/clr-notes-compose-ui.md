@@ -114,8 +114,8 @@ translates EFL key names once:
 D-pad focus traversal: skiko's `RootNodeOwner.getFocusDirection` maps only Tab, DirectionCenter
 (→ `FocusDirection.Enter`) and Back (→ `Exit`); arrow keys are left to components (desktop behaviour).
 Android TV gets arrow traversal from ViewRootImpl. `ClrComposeHost.sendKey` does the same: an arrow
-`KeyDown` that no node consumed calls `LocalFocusManager.moveFocus(Up/Down/Left/Right)` (the stock
-two-dimensional focus search). Turn it off with `dpadFocusNavigation = false`. The initial input mode of
+`KeyDown` that no node consumed moves the focus with the stock two-dimensional focus search, inside the topmost dialog or
+focusable popup if one is open. Turn it off with `dpadFocusNavigation = false`. The initial input mode of
 `PlatformContext.Empty` is `InputMode.Keyboard`, which is what TVs want.
 
 ## Dependencies
@@ -149,22 +149,14 @@ resolve to Skia; a host that builds scenes itself must call it once.
 - DotKt globs project-directory `*.kt` into `KotlinCompile` by default, so conditional source files
   (stubs, fallbacks) need `<KotlinCompile Remove=…/>` first.
 
-## Status (2026-12-17 14:35)
+## Tests
 
-- Pushed: sources and CLR actuals of Ui, UiSkiko, RuntimeRetain and UiBackhandler, ClrComposeHost,
-  tests/ui-smoke, tests/ui-compile and the compose-ui-core workflow.
-- CI run https://github.com/BierDav/dotktx.compose/actions/runs/50063885723 (head 24b8566):
-  **RuntimeRetain and UiBackhandler build** (`Build succeeded`). UiSkiko, ui-compile and Ui did not reach
-  their own sources: their dependency `src/Skiko` (skiko-kotlin) fails with
-  `clrMain/kotlin/org/jetbrains/skia/Actuals.clr.kt(7,5): unresolved reference 'synchronized'` and
-  `org/jetbrains/skiko/Actuals.clr.kt(7,103): cannot inline 'block'… add crossinline`
-  (`kotlin.synchronized` is JVM-only; on the CLR it needs AtomicFU's `synchronized` or `System.Threading.Monitor`).
-  Rerun compose-ui-core once Skiko builds.
-- Still missing on the branch for `src/Ui` itself: LifecycleCommon, LifecycleRuntime,
-  LifecycleRuntimeCompose, LifecycleViewModel, LifecycleViewModelCompose, LifecycleViewModelSavedState,
-  SavedState and SavedStateCompose (owned by androidx-lifecycle). `tests/ui-compile` stubs exactly that
-  surface, so the ui sources can be checked before those modules land.
+`tests/ui-smoke` (headless focus and keys), `tests/host-smoke` (which layer the D-pad moves the focus in while dialogs
+and popups are open, Back, `Dispatchers.Main`), `tests/render-smoke` (pixels). On macOS: put `libskiko.dylib` next to the
+test's dll and give it a font.
 
-Next steps: read the ui-compile digest and fix CLR or DotKt issues in the 68k lines of ui; run
-ui-smoke (headless focus and keys); then add a render smoke that draws a scene into a skia raster
-surface (needs the skiko native library from skiko-native-desktop's release).
+## Threads and native memory
+
+`ClrComposeHost` must be created, rendered and closed on the thread that owns the GPU context. Skia objects that the
+garbage collector finds are freed inside `render()` and `close()`, not on the finalizer thread, see
+clr-notes-skiko-kotlin.md.

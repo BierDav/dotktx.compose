@@ -29,18 +29,9 @@ until `src/GraphicsShapes` (compose-material3 workstream) is on the branch, then
 Referenced by wildcard (picked up when they land): RuntimeSaveable, UiUtil, UiGeometry, UiUnit, UiGraphics,
 UiText, Ui, AnimationCore, Animation, FoundationLayout, GraphicsShapes.
 
-## Status (2026-12-17 14:30)
+## Tests
 
-- Sources, project, `tests/foundation-smoke` and `.github/workflows/compose-foundation.yml` are on the branch.
-- **Not compiled yet**: the first compose-foundation run (run 2) was still queued behind the branch's other
-  workflows at the time box, so nothing here is verified by DotKt. Unverified points:
-  - `skikoMain/v2/Scrollbar.skiko.kt` as a common source: it imports `kotlin.js.JsName`/`kotlin.jvm.JvmName`
-    (both optional-expectation annotations in the common stdlib; should resolve).
-  - macosMain chosen as the leaf for the text/selection/context-menu actuals (desktop-style, keyboard + mouse);
-    nativeMain's `runBlocking` for `runBlockingIfPossible` needs `kotlinx.coroutines.runBlocking` in DotKtX.Coroutines.
-  - foundation-smoke expectations (`visible 0..9`, `visible 50..59`, `clicked` on Enter) are computed by hand
-    for a 1920x1080 scene at density 1 (80 px clickable row + 1000 px LazyColumn of 100 px items).
-
-## DotKt compiler findings
-
-None yet (no compile has run). Add minimal repros here from the compose-foundation runs.
+`tests/foundation-smoke` (LazyColumn, scrolling, Enter on a clickable) and `tests/render-smoke` (pixels, a clickable with
+key events, 3000 frames without a leak, `close()`). Changes for DotKt bugs are marked in the sources and listed in
+clr-notes-dotkt-bugs.md. Known and not patched: the `try-loop` places in Draggable, ForEachGesture and Transformable,
+which no test has hit.

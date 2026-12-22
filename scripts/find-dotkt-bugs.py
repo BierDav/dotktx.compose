@@ -9,6 +9,9 @@ mixed      `int + long > x`: arithmetic whose left operand is narrower than its 
            gets the left operand's type (InvalidCastException). Put the wider operand first.
 try-loop   A suspend call inside `try` inside a loop runs once; later iterations reuse its first result. Move the
            whole try into a suspend function. A callee marked `?` is inlined and may contain a loop or a try.
+loop-jump  In a suspend function, a `for` over a range or array without a suspend call, whose body has return, break,
+           continue or throw inside a value (`val x = next() ?: return`): that value is computed once, before the
+           loop. Use while.
 elvis      `a ?: b` with a nullable primitive `a` and a `b` of another type: garbage or InvalidProgramException.
            Use `if (a != null) a else b`.
 substring  `s.substring(n)` passed directly to a CharSequence parameter, as in s.substring(n).split(' '):
@@ -178,9 +181,26 @@ def load(f):
     if not b.startswith(MAGIC): raise SystemExit(f"{f}: unknown BIR format {b[:32]!r}")
     return unpack(zlib.decompress(b[len(MAGIC) + 4:], -15))
 
+LAMBDAS={'newClosure','newSuspendLambda','newSam'}
+JUMPS={'returnExpr','breakExpr','continueExpr','throwExpr'}
+def has(o,test):
+    if isinstance(o,dict):
+        return bool(test(o)) or o.get('k') not in LAMBDAS and any(has(v,test) for a,v in o.items() if a!='fallback')
+    return isinstance(o,list) and any(has(v,test) for v in o)
+def loop_jumps(o,cur,suspends):
+    if isinstance(o,list):
+        for v in o: loop_jumps(v,cur,suspends)
+    elif isinstance(o,dict):
+        cur=span(o,cur); k=o.get('k'); call=lambda c:c.get('suspendCall'); jump=lambda c:c.get('k') in JUMPS
+        if k in LAMBDAS or k is None and 'body' in o and 'params' in o: suspends=has(list(o.values()),call)
+        if suspends and not has(o,call):
+            if k in('forIn','forArray') and has(o.get('body'),jump): bad.add((*cur,'loop-jump',k))
+            if k=='callInline' and has(o.get('args'),jump): look.add((*cur,'loop-jump','inlined call, if it loops over a range'))
+        for v in o.values(): loop_jumps(v,cur,suspends)
+
 def scan(f):
     f=pathlib.Path(f); hits.clear(); bad.clear(); look.clear(); substring_bindings.clear()
-    d=load(f); walk(d,(f.name,0),None,None); patterns(d,(f.name,0))
+    d=load(f); walk(d,(f.name,0),None,None); patterns(d,(f.name,0)); loop_jumps(d,(f.name,0),False)
     for h in hits: (bad if h[2]=='direct' or not any('?' in x for x in h[3:5]) and 'withLock' not in str(h) else look).add((*h[:2],'try-loop',*h[3:]))
     return f.relative_to(ROOT/'artifacts/obj').parts[0],[('BAD',*h) for h in bad]+[('look',*h) for h in look]
 
@@ -201,7 +221,7 @@ if __name__=='__main__':
     for m,g,f,l,kind,*rest in sorted(found,key=str):
         per[m][kind if g=='BAD' else 'look']+=1
         if not summary: print(g,m,f"{str(f).replace(str(ROOT)+'/','')}:{l}",kind,*rest)
-    cols=['mixed','try-loop','elvis','substring','sam','charsequence-property','look']
+    cols=['mixed','try-loop','loop-jump','elvis','substring','sam','charsequence-property','look']
     print('| Module | '+' | '.join(cols)+' |'); print('|---'*(len(cols)+1)+'|')
     for m in mods: print(f'| {m} | '+' | '.join(str(per[m][c]) for c in cols)+' |')
     print(f'| total ({len(files)} files) | '+' | '.join(str(sum(p[c] for p in per.values())) for c in cols)+' |')

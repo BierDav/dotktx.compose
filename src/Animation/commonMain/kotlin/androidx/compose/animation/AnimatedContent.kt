@@ -288,7 +288,9 @@ public infix fun EnterTransition.togetherWith(exit: ExitTransition): ContentTran
     ContentTransform(this, exit)
 
 /** Contains default values used throughout [AnimatedContent]. */
-internal object AnimatedContentDefaults {
+// DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
+// read it, and the runtime denies them access.
+public object AnimatedContentDefaults {
     /** Default animation spec used for size animation in [SizeTransform]. */
     internal val SizeAnimationSpec: FiniteAnimationSpec<IntSize> =
         spring(

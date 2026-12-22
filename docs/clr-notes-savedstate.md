@@ -21,4 +21,5 @@ Until 2026-12-22 this module used our own port (`DotKtX.Kotlinx.Serialization.*`
 
 - Builds with DotKt SDK 0.9.41 without changes to upstream's sources, and so do `src/SavedStateCompose` and
   `src/LifecycleViewModelSavedState`.
-- No smoke test of `encodeToSavedState`/`decodeFromSavedState` yet.
+- `tests/savedstate-smoke` checks the reader and writer. `encodeToSavedState`/`decodeFromSavedState` have no test yet.
+- `SavedStateReader.nonAndroid.kt` has a workaround for `charsequence-check`, see clr-notes-dotkt-bugs.md.

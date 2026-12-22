@@ -465,7 +465,8 @@ internal class LazyLayoutItemAnimator<T : LazyLayoutMeasuredItem> {
     private fun LazyLayoutMeasuredItem.crossAxisOffset(isVertical: Boolean) =
         getOffset(0).let { if (!isVertical) it.y else it.x }
 
-    private inner class ItemInfo {
+    // DOTKT-BUG(private-nested-access): upstream is private. A generated class outside the enclosing one uses it.
+    internal inner class ItemInfo {
         /**
          * This array will have the same amount of elements as there are placeables on the item. If
          * the element is not null this means there are specs associated with the given placeable.

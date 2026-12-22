@@ -18,7 +18,9 @@
 
 package androidx.compose.material3.tokens
 
-internal object ColorDarkTokens {
+// DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
+// read it, and the runtime denies them access.
+public object ColorDarkTokens {
     inline val Background: androidx.compose.ui.graphics.Color
         get() = PaletteTokens.Neutral6
 

@@ -23,7 +23,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.LineHeightStyle
 
-internal class TypographyTokens(val fontFamily: FontFamily? = null) {
+// DOTKT-BUG(default-internal-object): upstream is internal. Callers in other modules evaluate default arguments that
+// read it, and the runtime denies them access.
+public class TypographyTokens(val fontFamily: FontFamily? = null) {
     val BodyLarge: TextStyle
         inline get() =
             DefaultTextStyle.copy(

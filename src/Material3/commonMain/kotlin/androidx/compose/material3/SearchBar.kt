@@ -3773,7 +3773,8 @@ private fun BackEventProgress.InProgress?.transform(): Float =
 
 @Composable
 private fun DisableSoftKeyboard(content: @Composable () -> Unit) {
-    InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }, content = content)
+    // Upstream is `{ _, _ -> … }`: DotKt mixes up two parameters called `_`.
+    InterceptPlatformTextInput(interceptor = { request, session -> awaitCancellation() }, content = content)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
