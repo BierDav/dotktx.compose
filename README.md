@@ -51,7 +51,7 @@ package depends on it, so referencing `DotKtX.AndroidX.Compose.Runtime` is enoug
 Every package depends on the exact `DotKt.Stdlib`, `DotKtX.Coroutines` and `DotKtX.AtomicFU`
 (**0.9.14**) versions it was built with (DotKt 0.9.x has no stable ABI).
 
-## Status (2026-12-22, DotKt SDK 0.9.41 with the patches of 0.9.42-bierdav.5)
+## Status (2026-12-22, DotKt SDK 0.9.41 with the patches of 0.9.42-bierdav.6)
 
 | Step | State |
 |---|---|
