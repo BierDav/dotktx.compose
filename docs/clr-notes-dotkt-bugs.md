@@ -14,7 +14,7 @@ The goal is to build on plain upstream DotKt. Each workaround is small and marke
 | `object-init-cycle` | An object or companion whose initializer creates something that reads a property of that same object: `TypeInitializationException` (null instance) on first use. Kotlin sets the instance first. Functions and `const val` are fine | Hold the values in a second object | `docs/repros/object-init-cycle` |
 | `cross-module-serializer-call` | bir2cir "frontend declaration identity … selects … but neither its semantic parameter signature" for any call of `rememberSerializable(serializer = …)` from another module; explicit type arguments, inputs or a separate lambda don't help. Calls inside the same module work | The same saver from `encodeToSavedState` and `decodeFromSavedState` (`rememberNavBackStack`) | - |
 | `covariant-charsequence` | A class that implements `CharSequence` directly and narrows `subSequence`'s return type: `TypeLoadException` (`AnnotatedString`, so all text). Other interfaces are fine | Abstract base class that redeclares `subSequence` | `docs/repros/covariant-charsequence` |
-| `anonymous-generic-member` | Anonymous object in a top-level property with a generic extension property: bir2cir "Source generic index 0 does not belong to frame of arity 0" | Named private object | `docs/repros/anonymous-generic-member` |
+| `anonymous-generic-member` | Anonymous object that implements or delegates a generic member: bir2cir "Source generic index 0 does not belong to frame of arity 0" or "Invalid representation companion indices" (not in every case) | Named private object | `docs/repros/anonymous-generic-member` |
 | `suspend-nullable-generic-try` | Generic suspend member returning `T?` with `try { f(block) } catch { null }`: bir2cir "Unconsumed lowering fact on BirCallInstance" | Call `f<Any?>` and cast to `T?` | `docs/repros/suspend-nullable-generic-try` |
 | `elvis-nullable-primitive` | `a?.f() ?: b ?: c` with `Int?` operands: `InvalidProgramException` when the method runs | Early return | `docs/repros/elvis-nullable-primitive` |
 | `value-class-inline-bad-image` | `Recomposer.NestedContentMap.usedContainer` (generic inline function of a value class): `BadImageFormatException` when it is compiled at run time. A reduced version works, so there is no small repro yet | `get` and `forEach` instead of `forEachValue` | - |
@@ -22,6 +22,7 @@ The goal is to build on plain upstream DotKt. Each workaround is small and marke
 | `function-bound` | Type parameter bounded by `Function<R>`: `TypeLoadException`, a delegate violates the constraint (`AccessibilityAction`, so all semantics) | No bound | - |
 | `nullable-generic-override` | Generic method that returns `T?`, overridden as returning `T`: `TypeLoadException` | Same return type | - |
 | `mixed-width` | `int * long` with the narrower operand on the left, used directly in a comparison: `InvalidCastException` | Swap the operands | retest 01c |
+| `generic-value-class-composable` | Composable with a parameter of a generic value class: bir2cir "Source generic index 0 does not belong to frame of arity 0" (the compose compiler unboxes it as `T`) | Non-generic value class | - |
 
 "retest" is `tests/retest` in BierDav/dotkt, branch `clr/retest-0.9.41`.
 

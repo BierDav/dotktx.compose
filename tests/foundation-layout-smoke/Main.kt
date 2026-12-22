@@ -67,10 +67,10 @@ fun main() {
         if (actual != expected) failures.add("$name: expected $expected, got $actual")
     }
 
-    // Pure layout math, no scene.
+    // Pure layout math, no scene. Free space 40 in four gaps of 10.
     val out = IntArray(3)
     with(Arrangement.SpaceEvenly) { Density(1f).arrange(100, intArrayOf(10, 20, 30), LayoutDirection.Ltr, out) }
-    check("SpaceEvenly", out.toList(), listOf(10, 40, 70))
+    check("SpaceEvenly", out.toList(), listOf(10, 30, 60))
     with(Arrangement.End) { Density(2f).arrange(100, intArrayOf(10, 20, 30), LayoutDirection.Rtl, out) }
     check("End(Rtl)", out.toList(), listOf(50, 30, 0))
     val pv = PaddingValues(start = 1.dp, top = 2.dp, end = 3.dp, bottom = 4.dp)
