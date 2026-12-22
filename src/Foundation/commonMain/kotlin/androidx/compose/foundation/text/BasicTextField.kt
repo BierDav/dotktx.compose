@@ -661,7 +661,11 @@ internal fun TextFieldSelectionHandles(selectionState: TextFieldSelectionState) 
     }
 }
 
-private val DefaultTextFieldDecorator = TextFieldDecorator { it() }
+// DOTKT-BUG(composable-sam): upstream is `TextFieldDecorator { it() }`.
+private val DefaultTextFieldDecorator =
+    object : TextFieldDecorator {
+        @Composable override fun Decoration(innerTextField: @Composable () -> Unit) = innerTextField()
+    }
 
 /**
  * Defines a minimum touch target area size for Selection and Cursor handles.

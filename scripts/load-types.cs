@@ -1,7 +1,8 @@
-// Loads every type of every module in artifacts/bin and JIT-compiles every non-generic method, without running any of
-// it. The runtime rejects a type or method DotKt emitted wrongly (TypeLoadException, MissingMethodException,
+// Loads every type of every module in artifacts/bin, JIT-compiles every non-generic method, and then runs the static
+// initializers: an object that reads itself while it is created throws (object-init-cycle). The runtime rejects a type or method DotKt emitted wrongly (TypeLoadException, MissingMethodException,
 // InvalidProgramException); NativeAOT gives no warning for such a type and aborts when it is used.
-//   dotnet run scripts/load-types.cs -- <artifacts/bin> [<Module>...]        exit 1 if a type doesn't load
+//   dotnet run scripts/load-types.cs -- <artifacts/bin> [<Module>...]        exit 1 if a type doesn't load or initialize
+// LIBSKIKO: the native library that some initializers need. Without it they are not checked.
 // Methods that don't compile are listed and counted, but don't fail the check.
 #:property PublishAot=false
 #:property Nullable=enable
@@ -35,7 +36,12 @@ var context = new AssemblyLoadContext("modules");
 context.Resolving += (c, n) =>
     modules.TryGetValue(n.Name!, out var p) || libs.TryGetValue(n.Name!, out p) ? c.LoadFromAssemblyPath(p) : null;
 
-int badTypes = 0, badMethods = 0;
+var skiko = Environment.GetEnvironmentVariable("LIBSKIKO");
+context.ResolvingUnmanagedDll += (_, n) =>
+    n == "skiko" && !string.IsNullOrEmpty(skiko) ? System.Runtime.InteropServices.NativeLibrary.Load(Path.GetFullPath(skiko)) : 0;
+
+int badTypes = 0, badMethods = 0, badInits = 0, skipped = 0;
+var loaded = new List<(string, Type)>();
 Console.WriteLine("| Assembly | Types | Don't load | Methods | Don't compile |\n|---|--:|--:|--:|--:|");
 var details = new List<string>();
 foreach (var (name, path) in modules)
@@ -47,6 +53,7 @@ foreach (var (name, path) in modules)
     catch (ReflectionTypeLoadException e) { types = e.Types; errors = e.LoaderExceptions; }
     int tn = types.Count(t => t == null), mn = 0, me = 0;
     foreach (var m in errors.Select(e => e!.Message).Distinct().Order()) details.Add($"TYPE   {name}: {m}");
+    loaded.AddRange(types.OfType<Type>().Where(t => !t.ContainsGenericParameters && t.TypeInitializer != null).Select(t => (name, t)));
     foreach (var type in types.OfType<Type>().Where(t => !t.ContainsGenericParameters))
         foreach (var method in type.GetMembers(BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static).OfType<MethodBase>())
         {
@@ -58,7 +65,23 @@ foreach (var (name, path) in modules)
     badTypes += tn; badMethods += me;
     Console.WriteLine($"| {name} | {types.Length} | {tn} | {mn} | {me} |");
 }
+// What ClrComposeHost does first; some initializers create a Paint or a Path.
+if (!string.IsNullOrEmpty(skiko) && modules.TryGetValue("DotKtX.AndroidX.Compose.Ui.Skiko", out var backend))
+    foreach (var type in context.LoadFromAssemblyPath(backend).GetExportedTypes())
+        type.GetMethod("registerSkikoComposeImplementation", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+foreach (var (name, type) in loaded)
+{
+    try { RuntimeHelpers.RunClassConstructor(type.TypeHandle); }
+    catch (Exception e)
+    {
+        var cause = e;
+        while (cause.InnerException != null) cause = cause.InnerException;
+        if (cause is DllNotFoundException) { skipped++; continue; }
+        badInits++;
+        details.Add($"INIT   {name}: {type.FullName}: {cause.GetType().Name}: {cause.Message.ReplaceLineEndings(" ")} {cause.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}");
+    }
+}
 Console.WriteLine();
 foreach (var d in details) Console.WriteLine(d);
-Console.WriteLine($"{badTypes} types don't load, {badMethods} methods don't compile");
-return badTypes == 0 && modules.Count > 0 ? 0 : 1;
+Console.WriteLine($"{badTypes} types don't load, {badMethods} methods don't compile, {badInits} of {loaded.Count} initializers fail ({skipped} not checked without libskiko)");
+return badTypes == 0 && badInits == 0 && modules.Count > 0 ? 0 : 1;

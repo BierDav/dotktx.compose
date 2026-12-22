@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- NavDisplay: pushes and pops entries and checks the pixels and the saved state. Needs libskiko, like render-smoke. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <KotlinCompile Include="../_shared/UiQueue.kt" />
+    <ProjectReference Include="../../src/Navigation3Ui/Navigation3Ui.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

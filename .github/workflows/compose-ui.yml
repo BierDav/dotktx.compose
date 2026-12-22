@@ -79,12 +79,14 @@ jobs:
           name: packages
           path: artifacts/packages/*.nupkg
           compression-level: 0
-      - name: Every type loads
+      - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
-        run: bash scripts/ci.sh types
-      - name: No new findings from ILVerify
-        if: ${{ !cancelled() }}
-        run: bash scripts/ci.sh il
+        with:
+          name: aot-tests
+          path: |
+            artifacts/bin/render-smoke/Release/net10.0/*.dll
+            artifacts/bin/material3-render-smoke/Release/net10.0/*.dll
+            artifacts/bin/navigation3-smoke/Release/net10.0/*.dll
       - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
         if: ${{ !cancelled() }}
         env:
@@ -93,6 +95,14 @@ jobs:
           sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core
           mkdir -p artifacts/native
           gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O artifacts/native/libskiko.so --clobber
+      - name: Every type loads and initializes
+        if: ${{ !cancelled() }}
+        env:
+          LIBSKIKO: artifacts/native/libskiko.so
+        run: bash scripts/ci.sh types
+      - name: No new findings from ILVerify
+        if: ${{ !cancelled() }}
+        run: bash scripts/ci.sh il
       - name: Tests
         if: ${{ !cancelled() }}
         env:
@@ -107,6 +117,47 @@ jobs:
           name: logs
           path: artifacts/ci/
           if-no-files-found: ignore
+
+  aot:
+    # The tests that draw, compiled by NativeAOT like the app on the TV.
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [render-smoke, material3-render-smoke, navigation3-smoke]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: b0194eae172d53802caf4da105785733f2cef568
+          path: tizen
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: aot-tests
+          path: programs
+      - name: Compile
+        run: |
+          d="$PWD/programs/${{ matrix.test }}/Release/net10.0"
+          mv tizen "$RUNNER_TEMP/tizen"
+          dotnet run --project "$RUNNER_TEMP/tizen/samples/kotlin-hello/AotRoots" -- "$d" "$PWD/roots.rd.xml" | tail -3
+          dotnet publish tests/aot -c Release -r linux-x64 -o out -p:KotlinDir="$d" -p:KotlinRoots="$PWD/roots.rd.xml" >publish.txt || { grep -v 'warning IL' publish.txt; exit 1; }
+          ls -l out
+      - name: Run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core >/dev/null
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O out/libskiko.so --clobber
+          timeout 300 out/aot-test /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 
   skiko-generated:
     # src/Skiko's P/Invoke layer is generated; fail if the committed output is stale.

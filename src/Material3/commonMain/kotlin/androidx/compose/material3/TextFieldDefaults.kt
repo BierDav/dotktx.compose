@@ -179,7 +179,8 @@ public object TextFieldDefaults {
                 unfocusedIndicatorLineThickness = UnfocusedIndicatorThickness,
             )
         },
-    ): TextFieldDecorator = TextFieldDecorator { innerTextField ->
+    // DOTKT-BUG(composable-sam): upstream is `TextFieldDecorator { innerTextField ->`.
+    ): TextFieldDecorator = object : TextFieldDecorator { @Composable override fun Decoration(innerTextField: @Composable () -> Unit) {
         val visualText =
             if (outputTransformation == null) {
                 state.text
@@ -208,7 +209,7 @@ public object TextFieldDefaults {
             contentPadding = contentPadding,
             container = container,
         )
-    }
+    } }
 
     /**
      * Composable that draws a default container for a [TextField] with an indicator line at the
@@ -1099,7 +1100,8 @@ public object OutlinedTextFieldDefaults {
                 unfocusedBorderThickness = UnfocusedBorderThickness,
             )
         },
-    ): TextFieldDecorator = TextFieldDecorator { innerTextField ->
+    // DOTKT-BUG(composable-sam): upstream is `TextFieldDecorator { innerTextField ->`.
+    ): TextFieldDecorator = object : TextFieldDecorator { @Composable override fun Decoration(innerTextField: @Composable () -> Unit) {
         val visualText =
             if (outputTransformation == null) state.text
             else {
@@ -1127,7 +1129,7 @@ public object OutlinedTextFieldDefaults {
             contentPadding = contentPadding,
             container = container,
         )
-    }
+    } }
 
     /**
      * Composable that draws a default container for an [OutlinedTextField] with a border stroke.
