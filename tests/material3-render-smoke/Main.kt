@@ -142,6 +142,9 @@ fun dark(xs: IntRange, ys: IntRange): Int {
     return n
 }
 
+/** How many pixels of each column belong to dark text. Label, cursor and underline are blue and don't count. */
+fun inkPerColumn(xs: IntRange, ys: IntRange): List<Int> = xs.map { x -> ys.count { y -> (shot.getColor(x, y) and 255) < 180 } }
+
 fun main(args: Array<String>) {
     val raw = System.IO.File.ReadAllBytes(args[0])
     val family = FontFamily(Font("smoke-font", ByteArray(raw.size) { raw[it].toByte() }, FontWeight.Normal))
@@ -189,12 +192,18 @@ fun main(args: Array<String>) {
     check("slider follows a drag", seen.distinct().size >= 6 && seen == seen.sorted() && level > 0.8f, "$seen, then $level")
 
     click(150f, 300f)
-    val empty = dark(30..300, 290..325)
-    for (c in "tv 4k") type(c)
+    val shown = ArrayList<List<Int>>()
+    for (c in "tv 4k") {
+        type(c)
+        shown.add(inkPerColumn(30..300, 290..325))
+    }
     check("typing in the text field", typed == "tv 4k", "'$typed'")
-    check("typed text is drawn", dark(30..300, 290..325) > empty + 40, "$empty -> ${dark(30..300, 290..325)}")
+    // Whatever the font is, each character adds to the right of the others, and the space adds nothing.
+    val ends = shown.map { columns -> columns.indexOfLast { it > 0 } }
+    check("typed text is drawn", ends[0] in 0 until ends[1] && ends[1] == ends[2] && ends[2] < ends[3] && ends[3] < ends[4], "the text ends at $ends")
     repeat(2) { host.sendKey(Key.Backspace.keyCode, down = true); host.sendKey(Key.Backspace.keyCode, down = false); draw(5) }
     check("Backspace twice", typed == "tv ", "'$typed'")
+    check("Backspace twice: text", inkPerColumn(30..300, 290..325) == shown[2], "ends at ${inkPerColumn(30..300, 290..325).indexOfLast { it > 0 }}, expected ${ends[2]}")
 
     // Indeterminate indicators: several rounds of their animation (at most 1.75 s, or 6 s for the circular one).
     val places = listOf("linear" to (355..370), "wavy" to (395..415), "circular" to (440..480), "loading" to (440..488))
@@ -216,12 +225,12 @@ fun main(args: Array<String>) {
         draw()
         check("dialog $n dims the screen", !near(460, 600, Color.White))
         check("dialog $n shows its text", dark(80..400, 250..400) > 100, "${dark(80..400, 250..400)}")
-        val shown = clicks
+        val clicked = clicks
         click(120f, 124f) // outside: closes the dialog, does not reach the button
-        check("dialog $n: a click outside closes it", !dialog && clicks == shown, "open=$dialog clicks=$clicks")
+        check("dialog $n: a click outside closes it", !dialog && clicks == clicked, "open=$dialog clicks=$clicks")
         checkNear("dialog $n: the screen is back", 460, 600, Color.White)
         click(120f, 124f)
-        check("dialog $n: the button works again", clicks == shown + 1, "$clicks")
+        check("dialog $n: the button works again", clicks == clicked + 1, "$clicks")
     }
     host.close()
     println(if (failures == 0) "material3-render-smoke OK" else "material3-render-smoke: $failures FAILED")

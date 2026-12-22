@@ -21,8 +21,8 @@ MODULE_ORDER=(
   LifecycleViewModelCompose
   # foundation / material (compose-foundation*, compose-material3)
   GraphicsShapes FoundationLayout Animation Foundation MaterialRipple Material3Ripple MaterialIconsCore MaterialIconsExtended Material3
-  Navigation3Runtime Navigation3Ui Material3AdaptiveWindowCore Material3AdaptiveCore Material3Adaptive Material3AdaptiveLayout
-  Material3AdaptiveNavigation Material3AdaptiveNavigation3 Material3NavigationSuite
+  Navigation3Runtime Navigation3Ui Material3AdaptiveWindowCore Material3AdaptiveCore Material3Adaptive
+  Material3AdaptiveNavigation3 Material3NavigationSuite
   ComponentsResources
 )
 
@@ -45,6 +45,7 @@ present_modules() {
   for dir in "$repo"/src/*/; do
     m="$(basename "$dir")"
     case "$listed" in *" $m "*) continue ;; esac
+    grep -qxF "$m" "$repo/scripts/not-built.txt" && continue
     [ -n "$(module_project "$repo/src/$m")" ] && echo "$m"
   done
   return 0

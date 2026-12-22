@@ -13,7 +13,7 @@ Workstream `compose-adaptive-resources` on `clr/compose-ui`. Upstreams:
 
 The adaptive projects reference sibling modules by wildcard (`../Foundation/*.ktproj`, ...), as `src/Ui` does,
 so they pick each module up when it lands. `Material3AdaptiveLayout`, and with it `Material3AdaptiveNavigation`, does not
-build because of a DotKt bug, see `scripts/known-failures.txt`.
+build because of a DotKt bug. Both are left out of the build, see `scripts/not-built.txt`.
 
 ## Resources on the CLR
 

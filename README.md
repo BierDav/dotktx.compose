@@ -27,8 +27,8 @@ are set in `Directory.Build.props` (`DotKtX*Name`).
 | `src/ComponentsResources` | `components/resources/library` of JetBrains/compose-multiplatform v1.13.0 (no-UI stage until ui/foundation build; see `docs/clr-notes-compose-adaptive-resources.md`) | `DotKtX.JetBrains.Compose.Components.Resources` |
 | `src/Material3AdaptiveWindowCore` | `window/window-core` | `DotKtX.AndroidX.Window.Core` |
 | `src/Material3Adaptive` | `compose/material3/adaptive/adaptive` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive` |
-| `src/Material3AdaptiveLayout` | `compose/material3/adaptive/adaptive-layout` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive.Layout` |
-| `src/Material3AdaptiveNavigation` | `compose/material3/adaptive/adaptive-navigation` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive.Navigation` |
+| `src/Material3AdaptiveLayout` | `compose/material3/adaptive/adaptive-layout` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive.Layout` (not built: `scripts/not-built.txt`) |
+| `src/Material3AdaptiveNavigation` | `compose/material3/adaptive/adaptive-navigation` (1.3.0) | `DotKtX.AndroidX.Compose.Material3.Adaptive.Navigation` (not built: `scripts/not-built.txt`) |
 | `src/Material3NavigationSuite` | `compose/material3/material3-adaptive-navigation-suite` | `DotKtX.AndroidX.Compose.Material3.Adaptive.NavigationSuite` |
 | `src/Foundation` | `compose/foundation/foundation` (commonMain + skiko/nonJvm/native/macos actuals; see `docs/clr-notes-foundation.md`) | `DotKtX.AndroidX.Compose.Foundation` |
 | `src/GraphicsShapes` | `graphics/graphics-shapes` | `DotKtX.AndroidX.Graphics.Shapes` |
