@@ -262,7 +262,8 @@ fun main(args: Array<String>) {
         draw()
         checkNear("lists $n: the list item's leading box", 36, 28, Color.Red)
         checkNear("lists $n: no trailing box", 444, 28, Color.White)
-        check("lists $n: the headline", dark(72..300, 10..46) > 50, "${dark(72..300, 10..46)}")
+        val inked = inkPerColumn(72..300, 10..46).count { it > 0 }
+        check("lists $n: the headline", inked > 20, "$inked columns")
         checkNear("lists $n: third box of the FlowRow", 170, 215, bar)
         checkNear("lists $n: one row", 50, 245, Color.White)
         trailing = true; boxes = 5
