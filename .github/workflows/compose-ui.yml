@@ -140,7 +140,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: BierDav/dotktx.compose.tizen
-          ref: b0194eae172d53802caf4da105785733f2cef568
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0
           path: tizen
       - uses: actions/setup-dotnet@v4
         with:

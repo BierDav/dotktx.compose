@@ -58,7 +58,8 @@ others in the table were not tried again.
 A constructor of a generic class that gets a value of a star-projected or `out` type (`KClass<out K>`, `Applier<*>`)
 becomes a call of `starProjectionConstruct`, which closes the type at run time. NativeAOT then throws
 NotSupportedException "'…`1[…]' is missing native code or metadata", unless the roots that AotRoots writes contain the
-type. In build 91: `EntryClassProvider` (`entry<T>`), `OffsetApplier` (movable content that moves behind other nodes),
+type. AotRoots finds these calls itself since 9c15b8bb (BierDav/dotktx.compose.tizen#12); an app whose `entry<K>` uses its
+own enum or value class as `K` has to name its assembly. In build 91: `EntryClassProvider` (`entry<T>`), `OffsetApplier` (movable content that moves behind other nodes),
 `MutableStateFlowSerializer`, and in the libraries `SelectInstanceWithOwner` (`Mutex.onLock`) and `PolymorphicSerializer`.
 `tests/navigation3-smoke` and `tests/paused-composition-smoke` cover the first two.
 
