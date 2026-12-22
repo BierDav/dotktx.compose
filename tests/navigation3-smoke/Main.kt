@@ -1,6 +1,7 @@
 // NavDisplay on ClrComposeHost: push, Back and replace, three rounds, with fades. Checks what is on
 // the screen, and that rememberSaveable state survives below another entry and is gone after a pop. Then
-// rememberNavBackStack: saved when the UI goes away, restored in the next one.
+// rememberNavBackStack: saved when the UI goes away, restored in the next one. And pages declared with
+// `entryProvider { entry<T> { … } }`, which crashed with DotKt 0.9.41.
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -26,6 +28,7 @@ import androidx.compose.ui.platform.PlatformContext
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.serialization.NavBackStackSerializer
 import androidx.navigation3.ui.NavDisplay
@@ -95,6 +98,43 @@ fun saveTests() {
     check("rememberNavBackStack is restored", seen, listOf(listOf(Home), listOf(Home, Details(1, "round 1")), listOf(Home, Details(1, "round 1"), Details(2, "round 2"))))
 }
 
+/** Pages by key type, with arguments, a content key and metadata, as an app declares them. */
+fun entryTests() {
+    val stack = mutableStateListOf<NavKey>(Home)
+    val shown = ArrayList<String>()
+    val host = ClrComposeHost(post = { queue.post(it) }, widthPx = W, heightPx = H)
+    val prefix = "page"
+    val provider = entryProvider<NavKey> {
+        entry<Home>(metadata = mapOf("kind" to "start")) { Page("$prefix home", shown) }
+        entry<Details>(clazzContentKey = { "details ${it.id}" }) { route -> Page("$prefix ${route.id} ${route.title}", shown) }
+    }
+    check("entry<T>: metadata", provider(Home).metadata["kind"], "start")
+    check("entry<T>: content key", provider(Details(3, "x")).contentKey, "details 3")
+    host.setContent {
+        NavDisplay(backStack = stack, entryProvider = entryProvider {
+            entry<Home> { Page("$prefix home", shown) }
+            entry<Details> { route -> Page("$prefix ${route.id} ${route.title}", shown) }
+        })
+    }
+    fun settle(): List<String> {
+        repeat(60) { queue.drain(); frameTime += 16_000_000L; host.frame(frameTime) }
+        return shown.distinct().also { shown.clear() }
+    }
+    check("entry<T>: start", settle(), listOf("page home"))
+    for (n in 1..3) {
+        stack.add(Details(n, "title $n"))
+        check("entry<T> $n: push", settle().last(), "page $n title $n")
+        stack.removeAt(1)
+        check("entry<T> $n: pop", settle().last(), "page home")
+    }
+    host.close()
+}
+
+@Composable fun Page(text: String, shown: MutableList<String>) {
+    shown.add(text)
+    Box(Modifier.fillMaxSize())
+}
+
 fun fade() = fadeIn(tween(300)) togetherWith fadeOut(tween(300))
 
 fun main() {
@@ -159,6 +199,7 @@ fun main() {
     }
     host.close()
     saveTests()
+    entryTests()
     println(if (failures == 0) "navigation3-smoke OK" else "navigation3-smoke: $failures FAILED")
     if (failures != 0) throw IllegalStateException("navigation3-smoke failed")
 }
