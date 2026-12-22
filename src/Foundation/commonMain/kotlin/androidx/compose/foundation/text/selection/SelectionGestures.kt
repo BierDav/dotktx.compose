@@ -19,6 +19,7 @@ package androidx.compose.foundation.text.selection
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.consumeUpChanges
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.pointerSlop
 import androidx.compose.foundation.text.TextDragObserver
@@ -153,7 +154,7 @@ internal suspend fun AwaitPointerEventScope.touchSelectionFirstPress(
                 }
             if (dragCompletedWithUp) {
                 // consume up if we quit drag gracefully with the up
-                currentEvent.changes.fastForEach { if (it.changedToUp()) it.consume() }
+                currentEvent.consumeUpChanges()
                 observer.onStop()
             } else {
                 observer.onCancel()
@@ -241,11 +242,7 @@ private suspend fun AwaitPointerEventScope.touchSelectionSubsequentPress(
 
         if (dragCompletedWithUp) {
             // consume up if we quit drag gracefully with the up
-            currentEvent.changes.fastForEach {
-                if (it.changedToUp()) {
-                    it.consume()
-                }
-            }
+            currentEvent.consumeUpChanges()
             observer.onStop()
         } else {
             observer.onCancel()
@@ -276,7 +273,7 @@ internal suspend fun AwaitPointerEventScope.mouseSelection(
                     }
 
                 if (shouldConsumeUp) {
-                    currentEvent.changes.fastForEach { if (it.changedToUp()) it.consume() }
+                    currentEvent.consumeUpChanges()
                 }
             } finally {
                 observer.onDragDone()
@@ -304,7 +301,7 @@ internal suspend fun AwaitPointerEventScope.mouseSelection(
                     }
 
                 if (shouldConsumeUp && dragConsumed) {
-                    currentEvent.changes.fastForEach { if (it.changedToUp()) it.consume() }
+                    currentEvent.consumeUpChanges()
                 }
             } finally {
                 observer.onDragDone()

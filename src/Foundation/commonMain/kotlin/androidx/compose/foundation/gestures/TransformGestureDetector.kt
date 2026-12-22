@@ -92,11 +92,7 @@ public suspend fun PointerInputScope.detectTransformGestures(
                     if (effectiveRotation != 0f || zoomChange != 1f || panChange != Offset.Zero) {
                         onGesture(centroid, panChange, zoomChange, effectiveRotation)
                     }
-                    event.changes.fastForEach {
-                        if (it.positionChanged()) {
-                            it.consume()
-                        }
-                    }
+                    event.consumePositionChanges()
                 }
             }
         } while (!canceled && event.changes.fastAny { it.pressed })

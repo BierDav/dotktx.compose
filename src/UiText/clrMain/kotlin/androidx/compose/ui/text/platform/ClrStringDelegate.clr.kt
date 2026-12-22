@@ -21,7 +21,8 @@ import androidx.compose.ui.text.intl.Locale
 
 internal class ClrStringDelegate : PlatformStringDelegate {
     override fun toUpperCase(string: String, locale: Locale): String =
-        locale.platformLocale.TextInfo.ToUpper(string)
+        // .NET maps one char to one char and leaves ß alone; every other Compose target writes SS.
+        locale.platformLocale.TextInfo.ToUpper(string.replace("ß", "SS"))
 
     override fun toLowerCase(string: String, locale: Locale): String =
         locale.platformLocale.TextInfo.ToLower(string)

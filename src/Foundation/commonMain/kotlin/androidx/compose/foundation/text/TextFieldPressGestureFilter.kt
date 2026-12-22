@@ -20,6 +20,7 @@ import androidx.compose.foundation.gestures.detectTapAndPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,11 +44,7 @@ internal fun Modifier.tapPressTextFieldModifier(
             val onTapState = rememberUpdatedState(onTap)
             DisposableEffect(interactionSource) {
                 onDispose {
-                    pressedInteraction.value?.let { oldValue ->
-                        val interaction = PressInteraction.Cancel(oldValue)
-                        interactionSource?.tryEmit(interaction)
-                        pressedInteraction.value = null
-                    }
+                    cancelPress(pressedInteraction, interactionSource)
                 }
             }
             Modifier.pointerInput(interactionSource) {
@@ -83,3 +80,16 @@ internal fun Modifier.tapPressTextFieldModifier(
             }
         }
     else this
+
+// DOTKT-BUG(closure-generic-member): using a member of a generic class (`MutableState.value`) directly in `onDispose`
+// doesn't compile, so this is upstream's `onDispose` block as a function.
+private fun cancelPress(
+    pressedInteraction: MutableState<PressInteraction.Press?>,
+    interactionSource: MutableInteractionSource?,
+) {
+    pressedInteraction.value?.let { oldValue ->
+        val interaction = PressInteraction.Cancel(oldValue)
+        interactionSource?.tryEmit(interaction)
+        pressedInteraction.value = null
+    }
+}

@@ -496,11 +496,7 @@ private suspend fun AwaitPointerEventScope.detectZoom(
                         TransformDelta(centroid, zoomChange, panChange, effectiveRotation)
                     )
                 }
-                event.changes.fastForEach {
-                    if (it.positionChanged()) {
-                        it.consume()
-                    }
-                }
+                event.consumePositionChanges()
             }
         } else {
             channel.trySend(TransformStopped)

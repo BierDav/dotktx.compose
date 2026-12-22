@@ -54,14 +54,16 @@ public interface TextAutoSize {
      *
      * @return true if both AutoSize instances are identical.
      */
-    override fun equals(other: Any?): Boolean
+    // DOTKT-BUG(interface-equals): with this in an interface, an implementation in another module doesn't compile.
+    // override fun equals(other: Any?): Boolean
 
     /**
      * This type is used in performance-sensitive paths and requires providing identity guarantees.
      *
      * @return a unique hashcode for this AutoSize instance.
      */
-    override fun hashCode(): Int
+    // DOTKT-BUG(interface-equals): with this in an interface, an implementation in another module doesn't compile.
+    // override fun hashCode(): Int
 
     public companion object {
         /**

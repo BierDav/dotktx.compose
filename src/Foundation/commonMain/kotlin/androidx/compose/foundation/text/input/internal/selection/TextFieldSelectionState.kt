@@ -1916,10 +1916,11 @@ internal enum class TextToolbarState {
  * @receiver The [TextFieldSelectionState] representing the current selection state of a text field
  *   for which the menu item is being created.
  */
-internal inline fun TextFieldSelectionState.menuItem(
+// DOTKT-BUG(inline-nested-lambda): upstream is `inline` with a `crossinline operation`.
+internal fun TextFieldSelectionState.menuItem(
     enabled: Boolean,
     desiredState: TextToolbarState,
-    crossinline operation: () -> Unit,
+    operation: () -> Unit,
 ): (() -> Unit)? =
     if (!enabled) null
     else {
