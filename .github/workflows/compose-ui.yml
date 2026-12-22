@@ -93,6 +93,7 @@ jobs:
             artifacts/bin/navigation3-smoke/Release/net10.0/*.dll
             artifacts/bin/gestures-smoke/Release/net10.0/*.dll
             artifacts/bin/paused-composition-smoke/Release/net10.0/*.dll
+            artifacts/bin/prefetch-smoke/Release/net10.0/*.dll
       - name: Fetch libskiko (BierDav/skiko release ci-clr-native-desktop)
         if: ${{ !cancelled() }}
         env:
@@ -133,7 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [render-smoke, material3-render-smoke, navigation3-smoke, gestures-smoke, paused-composition-smoke]
+        test: [render-smoke, material3-render-smoke, navigation3-smoke, gestures-smoke, paused-composition-smoke, prefetch-smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
