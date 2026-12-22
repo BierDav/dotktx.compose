@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Unchanged copy of tests/retest/tools/check-il.py in BierDav/dotkt at b4282ef58. Change it there.
+# Unchanged copy of clr/scripts/check-il.py in BierDav/ktor at dcfa35bbc. Change it there.
 """Verify assemblies compiled by DotKt with ILVerify and list the methods whose code is wrong.
 
   check-il.py <directory | dll>...      e.g. check-il.py artifacts/bin
@@ -19,7 +19,7 @@ Output, one line per method: assembly, method, what is on the stack and what the
   NOT LOADABLE  a class lacks a method of its interface: TypeLoadException when it is first used.
   OTHER         anything else ILVerify reports. Not known to be harmless.
 Nothing is filtered out. A clean result does not prove that the code is right: arithmetic compared at the wrong width,
-suspend calls that run once in a loop and some missing interface methods are valid IL.
+suspend calls or `?: return` expressions that run once in a loop and some missing interface methods are valid IL.
 
 Exit status: 0 everything checked and clean, 1 findings, 2 an assembly could not be checked (with or without findings).
 """

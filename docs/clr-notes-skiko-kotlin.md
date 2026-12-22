@@ -25,9 +25,9 @@ DotKt only accepts `DllImportAttribute` on top-level `external fun` and we keep 
   marshals Boolean as `Byte` and converts in the actual (`!= 0`, `if (b) 1 else 0`).
 - `NativePointer`/`InteropPointer` are `System.IntPtr` (Kotlin/JVM uses `Long`): pointer width must be native for
   the 32-bit ARM Tizen target.
-- Not done yet: native→managed callbacks (`skiko_initCallbacks`, used by Drawable, PaintFilterCanvas,
-  ManagedRunIterator/Shaper run handlers, skottie Logger) need function pointers to managed code
-  (`Marshal.GetFunctionPointerForDelegate` / `UnmanagedCallersOnly`); `callback(...)` throws for non-null callbacks.
+- Not done: native→managed callbacks (`skiko_initCallbacks`). `callback(...)` throws `NotImplementedError` for non-null
+  callbacks, so a subclass of `Drawable` or `PaintFilterCanvas`, own shaper run iterators and handlers, and
+  `Picture.playback` with `abort` don't work. Compose uses none of them.
 - InteropScope pins Kotlin primitive arrays with `GCHandle.Alloc(..., Pinned)`; this assumes DotKt lowers
   `ByteArray`/`IntArray`/... to CLR primitive arrays.
 
