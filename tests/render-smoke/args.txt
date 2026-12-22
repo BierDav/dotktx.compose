@@ -1,0 +1,2 @@
+/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+ artifacts/ci/render-smoke.png

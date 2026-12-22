@@ -83,7 +83,7 @@ internal expect fun CodePoint.isNeutralDirection(): Boolean
  * Only considers the characters outside isolate pairs.
  */
 internal fun CharSequence.firstStrongDirectionType(): StrongDirectionType {
-    for (codePoint in codePointsOutsideDirectionalIsolate) {
+    for (codePoint in codePointsOutsideDirectionalIsolate()) {
         return when (val strongDirectionType = codePoint.strongDirectionType()) {
             StrongDirectionType.None -> continue
             else -> strongDirectionType
@@ -104,9 +104,10 @@ private val PUSH_DIRECTIONAL_ISOLATE_RANGE: IntRange = 0x2066..0x2068
  */
 private const val POP_DIRECTIONAL_ISOLATE_CODE_POINT: Int = 0x2069
 
-private val CharSequence.codePointsOutsideDirectionalIsolate get() = sequence {
+// CLR: functions, not properties: DotKt miscompiles extension properties on CharSequence (garbage at run time).
+private fun CharSequence.codePointsOutsideDirectionalIsolate() = sequence {
     var openIsolateCount = 0
-    for (codePoint in codePoints) {
+    for (codePoint in codePoints()) {
         if (codePoint in PUSH_DIRECTIONAL_ISOLATE_RANGE) {
             openIsolateCount++
         } else if (codePoint == POP_DIRECTIONAL_ISOLATE_CODE_POINT) {
@@ -119,7 +120,7 @@ private val CharSequence.codePointsOutsideDirectionalIsolate get() = sequence {
     }
 }
 
-internal val CharSequence.codePoints get() = sequence {
+internal fun CharSequence.codePoints() = sequence {
     var index = 0
     while (index < length) {
         val codePoint = codePointAt(index)

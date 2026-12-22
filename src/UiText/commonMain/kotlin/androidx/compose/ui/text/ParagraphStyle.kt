@@ -97,34 +97,8 @@ public class ParagraphStyle(
     public val deprecated_boxing_lineBreak: LineBreak?
         get() = this.lineBreak
 
-    @Deprecated(
-        "ParagraphStyle constructors that take nullable TextAlign, " +
-            "TextDirection, LineBreak, and Hyphens are deprecated. Please use a new constructor " +
-            "where these parameters are non-nullable. Null value has been replaced by a special " +
-            "Unspecified object for performance reason.",
-        level = DeprecationLevel.HIDDEN,
-    )
-    public constructor(
-        textAlign: TextAlign? = null,
-        textDirection: TextDirection? = null,
-        lineHeight: TextUnit = TextUnit.Unspecified,
-        textIndent: TextIndent? = null,
-        platformStyle: PlatformParagraphStyle? = null,
-        lineHeightStyle: LineHeightStyle? = null,
-        lineBreak: LineBreak? = null,
-        hyphens: Hyphens? = null,
-        textMotion: TextMotion? = null,
-    ) : this(
-        textAlign = textAlign ?: TextAlign.Unspecified,
-        textDirection = textDirection ?: TextDirection.Unspecified,
-        lineHeight = lineHeight,
-        textIndent = textIndent,
-        platformStyle = platformStyle,
-        lineHeightStyle = lineHeightStyle,
-        lineBreak = lineBreak ?: LineBreak.Unspecified,
-        hyphens = hyphens ?: Hyphens.Unspecified,
-        textMotion = textMotion,
-    )
+    // CLR: the HIDDEN constructors taking nullable TextAlign, TextDirection, LineBreak and Hyphens are left out.
+    // They exist for old binaries only, and nullability is not part of a CLR signature, so they collide.
 
     @Deprecated(
         "ParagraphStyle constructors that do not take new stable parameters " +

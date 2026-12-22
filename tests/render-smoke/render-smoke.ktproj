@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Draws a ComposeScene (Box, BasicText, clickable) into a Skia raster surface and checks pixels.
+       Running needs libskiko next to the program (scripts/ci.sh smoke copies $LIBSKIKO there). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/Foundation/Foundation.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
