@@ -71,6 +71,10 @@ public object ListItemDefaults {
     )
     public val Elevation: Dp = ListTokens.ItemContainerElevation
 
+    // DOTKT-BUG(default-internal-object): upstream's defaults of elevation() read the internal ListTokens. Callers in
+    // other modules evaluate them, and the runtime denies them access.
+    internal val DraggedElevation: Dp = ListTokens.ItemDraggedContainerElevation
+
     /** The default shape of a list item */
     @Deprecated(
         "Use `ListItemDefaults.shapes` instead",
@@ -528,8 +532,8 @@ public object ListItemDefaults {
      * @param draggedElevation the elevation of the list item when dragged.
      */
     public fun elevation(
-        elevation: Dp = ListTokens.ItemContainerElevation,
-        draggedElevation: Dp = ListTokens.ItemDraggedContainerElevation,
+        elevation: Dp = Elevation,
+        draggedElevation: Dp = DraggedElevation,
     ): ListItemElevation =
         ListItemElevation(elevation = elevation, draggedElevation = draggedElevation)
 
