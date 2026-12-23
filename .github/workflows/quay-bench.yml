@@ -1,7 +1,7 @@
 name: Quay's database, Room and SQLDelight
 on:
   push:
-    branches: [clr/room]
+    branches: [clr/trial-4b9d5b8e0-room]
     paths: ["tests/quay-bench/**", scripts/quay-bench.sh, .github/workflows/quay-bench.yml]
 permissions:
   contents: read

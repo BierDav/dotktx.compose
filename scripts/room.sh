@@ -6,7 +6,7 @@ case "${1:-}" in
   fetch)
     scripts/use-dotkt.sh
     for name in Annotation Collection Compose.Runtime Compose.Runtime.Annotation; do
-      gh release download ci-clr-compose-ui-94 -R BierDav/dotktx.compose -D patched-feed \
+      gh release download trial-4b9d5b8e0 -R BierDav/dotktx.compose -D patched-feed \
         -p "DotKtX.AndroidX.$name.0.2.0-bierdav.94.nupkg" --clobber
     done ;;
   build)
