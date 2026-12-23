@@ -29,9 +29,8 @@ import kotlin.jvm.JvmSuppressWildcards
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 /**
@@ -368,17 +367,18 @@ internal constructor(
         var offsetIndex = index
 
         // awaits for the item to be loaded
-        return generations
-            .map { generation ->
-                // reset callbackState to null so it doesn't get applied on the next load
-                val callbackState = generation.callbackState.getAndSet(null)
-                // offsetIndex accounts for items prepended when placeholders are disabled. This
-                // is necessary because the new items shift the position of existing items, and
-                // the index no longer tracks the correct item.
-                offsetIndex += callbackState?.computeIndexOffset() ?: 0
-                presenter.peek(offsetIndex)
+        // DotKt: not generations.map { }.filterNotNull(), see docs/clr-notes-room.md.
+        return flow<Value> {
+                generations.collect { generation ->
+                    // reset callbackState to null so it doesn't get applied on the next load
+                    val callbackState = generation.callbackState.getAndSet(null)
+                    // offsetIndex accounts for items prepended when placeholders are disabled. This
+                    // is necessary because the new items shift the position of existing items, and
+                    // the index no longer tracks the correct item.
+                    offsetIndex += callbackState?.computeIndexOffset() ?: 0
+                    presenter.peek(offsetIndex)?.let { emit(it) }
+                }
             }
-            .filterNotNull()
             .first() to offsetIndex
     }
 

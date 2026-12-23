@@ -64,17 +64,19 @@ internal constructor(
      * PagingData to the presenter so that if the PagingData contains cached data, the presenter can
      * be initialized with the data prior to collection on pager.
      */
-    private val pagingDataPresenter =
-        object :
-            PagingDataPresenter<T>(
-                mainContext = mainDispatcher,
-                cachedPagingData =
-                    if (flow is SharedFlow<PagingData<T>>) flow.replayCache.firstOrNull() else null,
-            ) {
-            override suspend fun presentPagingDataEvent(event: PagingDataEvent<T>) {
-                updateItemSnapshotList()
-            }
+    // DotKt: a named class, see docs/clr-notes-room.md.
+    private inner class Presenter :
+        PagingDataPresenter<T>(
+            mainContext = mainDispatcher,
+            cachedPagingData =
+                if (flow is SharedFlow<PagingData<T>>) flow.replayCache.firstOrNull() else null,
+        ) {
+        override suspend fun presentPagingDataEvent(event: PagingDataEvent<T>) {
+            updateItemSnapshotList()
         }
+    }
+
+    private val pagingDataPresenter = Presenter()
 
     /**
      * Contains the immutable [ItemSnapshotList] of currently presented items, including any
