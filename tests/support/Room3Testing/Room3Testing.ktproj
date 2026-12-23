@@ -10,7 +10,7 @@
     <ProjectReference Include="../../../src/Room3Runtime/Room3Runtime.ktproj" />
     <ProjectReference Include="../../../src/Sqlite/Sqlite.ktproj" />
     <ProjectReference Include="../../../src/SqliteAsync/SqliteAsync.ktproj" />
-    <PackageReference Include="DotKtX.AndroidX.Annotation" Version="[0.2.0-bierdav.94]" />
+    <PackageReference Include="DotKtX.AndroidX.Annotation" Version="$(DotKtXComposePackageVersion)" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
     <PackageReference Include="DotKtX.Serialization.Json" Version="$(DotKtXSerializationVersion)" />

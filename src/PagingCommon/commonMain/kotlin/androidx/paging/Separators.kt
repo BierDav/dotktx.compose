@@ -613,6 +613,7 @@ internal fun <T : R, R : Any> Flow<PageEvent<T>>.insertEventSeparators(
     generator: suspend (T?, T?) -> R?,
 ): Flow<PageEvent<R>> {
     val separatorState =
-        SeparatorState(terminalSeparatorType) { before: T?, after: T? -> generator(before, after) }
+        // DotKt: forwarding a nullable generic result through a suspend lambda hits bug 54.
+        SeparatorState<R, T>(terminalSeparatorType, generator)
     return map { separatorState.onEvent(it) }
 }

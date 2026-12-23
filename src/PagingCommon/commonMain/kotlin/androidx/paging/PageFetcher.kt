@@ -51,6 +51,10 @@ internal class PageFetcher<Key : Any, Value : Any>(
 
     private val retryEvents = ConflatedEventBus<Unit>()
 
+    // DotKt: two bound references to the same method do not compare equal. Retain the
+    // registered callback so invalidating the old source cannot trigger another refresh.
+    private val invalidateCallback: () -> Unit = { invalidate() }
+
     // The object built by paging builder can maintain the scope so that on rotation we don't stop
     // the paging.
     val flow: Flow<PagingData<Value>> = simpleChannelFlow {
@@ -334,8 +338,8 @@ internal class PageFetcher<Key : Any, Value : Any>(
         }
 
         // Hook up refresh signals from PagingSource.
-        newPagingSource.registerInvalidatedCallback(::invalidate)
-        currentPagingSource?.unregisterInvalidatedCallback(::invalidate)
+        newPagingSource.registerInvalidatedCallback(invalidateCallback)
+        currentPagingSource?.unregisterInvalidatedCallback(invalidateCallback)
         currentPagingSource?.invalidate() // Note: Invalidate is idempotent.
         log(DEBUG) { "Generated new PagingSource $newPagingSource" }
 

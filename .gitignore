@@ -9,6 +9,8 @@ dist/
 
 # Optional reference checkout; never required by build, test, or pack
 upstream/
+!tests/room-tests/upstream/
+!tests/paging-tests/upstream/
 __pycache__/
 
 # scripts/use-dotkt.sh fills it; NuGet needs the folder

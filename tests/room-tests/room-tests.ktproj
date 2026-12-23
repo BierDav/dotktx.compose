@@ -6,7 +6,11 @@
     <SuiteFunction>roomTests</SuiteFunction>
     <Suites>upstream clr</Suites>
   </PropertyGroup>
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
   <ItemGroup>
+    <ProjectReference Include="../../src/PagingCompose/PagingCompose.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposePackageVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime.Annotation" Version="$(DotKtXComposePackageVersion)" />
     <DotKtCommon Include="upstream/**/*.kt;features/**/*.kt" />
     <KotlinCompile Include="../../artifacts/room-tests-ksp/generated/ksp/linuxX64/linuxX64Main/kotlin/**/*.kt" />
     <None Include="schemas/**/*.json" LinkBase="schemas" CopyToOutputDirectory="PreserveNewest" />

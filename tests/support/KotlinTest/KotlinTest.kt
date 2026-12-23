@@ -125,9 +125,9 @@ inline fun <reified T : Throwable> assertFailsWith(message: String? = null, bloc
     if (caught is T) return caught
     unexpected(message, T::class.toString(), caught)
 }
-fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, block: () -> Unit): T = assertFailsWith(exceptionClass, null, block)
+inline fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, block: () -> Unit): T = assertFailsWith(exceptionClass, null, block)
 @Suppress("UNCHECKED_CAST")
-fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, message: String?, block: () -> Unit): T {
+inline fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, message: String?, block: () -> Unit): T {
     val caught = assertFails(message, block)
     if (exceptionClass.isInstance(caught)) return caught as T
     unexpected(message, exceptionClass.toString(), caught)

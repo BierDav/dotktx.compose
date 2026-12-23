@@ -1,0 +1,1 @@
+global::MainKt.Main(args);
