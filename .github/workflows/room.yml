@@ -78,7 +78,7 @@ jobs:
         with: {name: "${{ matrix.rid }}-logs", path: artifacts/*.log}
 
   publish:
-    needs: [managed, native]
+    needs: managed
     if: github.ref == 'refs/heads/clr/room'
     runs-on: ubuntu-latest
     permissions: {contents: write}

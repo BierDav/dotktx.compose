@@ -13,6 +13,7 @@ if [[ "$rid" == linux-armel ]]; then
   chmod +x artifacts/qemu-arm
   "$host/tools/tizen9-armel/fetch.sh" /tmp/tizen9
 fi
+status=0
 for suite in room-tests paging-tests; do
   d="$PWD/artifacts/bin/$suite/Release/net10.0"
   out="$PWD/artifacts/native/$suite"
@@ -30,8 +31,9 @@ for suite in room-tests paging-tests; do
   ls -l "$out"
   if [[ "$rid" == linux-armel ]]; then
     bash "$host/eng/check-armel.sh" "$out/room-aot" 2.30
-    timeout 2400 artifacts/qemu-arm -L /tmp/tizen9 "$out/room-aot" --timeout 120
+    timeout 2400 artifacts/qemu-arm -L /tmp/tizen9 "$out/room-aot" --timeout 120 || status=1
   else
-    timeout 600 "$out/room-aot"
+    timeout 600 "$out/room-aot" || status=1
   fi
 done
+exit $status
