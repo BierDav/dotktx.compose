@@ -40,15 +40,15 @@
     <DotKtXFoundationName>DotKtX.AndroidX.Compose.Foundation</DotKtXFoundationName>
     <DotKtXSkikoName>DotKtX.JetBrains.Skiko</DotKtXSkikoName>
 
-    <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=bierdav.<run number>
+    <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=main.4b9d5b8e0.<run number>
          (rolling prerelease ci-clr-compose-ui); local builds have no suffix. -->
     <DotKtXComposeVersionPrefix>0.2.0</DotKtXComposeVersionPrefix>
     <DotKtXComposeVersion>$(DotKtXComposeVersionPrefix)</DotKtXComposeVersion>
     <DotKtXComposeVersion Condition="'$(DotKtXVersionSuffix)' != ''">$(DotKtXComposeVersionPrefix)-$(DotKtXVersionSuffix)</DotKtXComposeVersion>
     <!-- compose-multiplatform-core tag the sources come from; modules use Version=$(DotKtXComposeVersion)+cmp-$(ComposeUpstreamVersion). -->
     <ComposeUpstreamVersion>1.13.0</ComposeUpstreamVersion>
-    <DotKtXAtomicFUVersion>[0.9.22-bierdav.6]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.20-bierdav.6]</DotKtXCoroutinesVersion>
-    <DotKtXSerializationVersion>[0.1.1-bierdav.6]</DotKtXSerializationVersion>
+    <DotKtXAtomicFUVersion>[0.9.22-main.4b9d5b8e0.1]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.20-main.4b9d5b8e0.1]</DotKtXCoroutinesVersion>
+    <DotKtXSerializationVersion>[0.1.1-main.4b9d5b8e0.1]</DotKtXSerializationVersion>
   </PropertyGroup>
 </Project>
