@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The measuring program compiled ahead of time; ../../../clrLib/tests/Aot explains the choices. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <KotlinProgram>Bench</KotlinProgram>
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bench.ktproj" />
+  </ItemGroup>
+  <!-- Every Kotlin assembly, whatever the ports' packages bring along. -->
+  <Target Name="RootKotlin" AfterTargets="ComputeResolvedFilesToPublishList" BeforeTargets="PrepareForILLink">
+    <ItemGroup>
+      <_KotlinAssembly Include="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.dll'" />
+      <TrimmerRootAssembly Include="@(_KotlinAssembly->'%(Filename)')" Condition="$([System.String]::Copy('%(Filename)').StartsWith('DotKt')) or $([System.String]::Copy('%(Filename)').StartsWith('Quay.'))" />
+      <TrimmerRootAssembly Include="Bench" />
+    </ItemGroup>
+  </Target>
+  <Import Project="../../../eng/NativeAot.targets" />
+  <Import Project="../../../artifacts/tizen-host/samples/kotlin-hello/HelloAot/NativeAotArmel.targets" Condition="'$(Armel)' == 'true'" />
+  <Import Project="../../../eng/Sqlite.targets" />
+  <Import Project="../../../eng/AotRoots.targets" />
+</Project>
