@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <AssemblyName>DotKtX.AndroidX.Paging.Common</AssemblyName>
+    <PortOf>androidx.paging:paging-common</PortOf>
+    <PortVersion>3.5.3</PortVersion>
+  </PropertyGroup>
+  <Import Project="../../eng/AndroidXPort.props" />
+  <ItemGroup>
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

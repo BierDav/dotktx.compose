@@ -1,0 +1,26 @@
+# Room 3, SQLite and Paging on .NET
+
+Modules: `Sqlite`, `SqliteAsync`, `SqliteBundled` (androidx.sqlite 2.7.1), `Room3Common`, `Room3Runtime`, `Room3Paging`
+(androidx.room3 3.0.3), `PagingCommon`, `PagingCompose`, `PagingTesting` (androidx.paging 3.5.3). `commonMain/` is upstream's
+published source; every change to it has a comment that starts with `DotKt:`. `clrMain/` has upstream's shared platform files
+(`*.jvmNativeWeb.kt`, `*.nonWeb.kt`, `*.nonJvm.kt`, `*.web.kt`), unchanged, and ours (`*.clr.kt`).
+
+## What is different on .NET
+
+- The builder can't find the generated database by itself, because .NET has no associated objects:
+  `Room.databaseBuilder<MyDatabase>(path, factory = MyDatabaseConstructor::initialize)`.
+- The `expect object` of the constructor must declare `override fun initialize(): MyDatabase`, as Android's documentation shows it.
+- `BundledSQLiteDriver` uses SQLitePCLRaw.
+- Room's code generator doesn't know .NET. Its output for Kotlin/Native and for wasmJs is the same and has no reflection; compile that.
+
+## DotKt bugs worked around (build 6)
+
+| Code | Error | Instead |
+|---|---|---|
+| `flow.collect(::send)`, `send` a suspend member of the receiver | `SAM conversion has no projected CLR delegate target or operand` | `collect { send(it) }` |
+| `Array(n) { suspendCall() }`, also `LongArray` | `Unconsumed lowering fact on BirCallStatic` | `List(n) { }.toTypedArray()` |
+| An inline flow operator (`map`, `mapNotNull`) on values with a `T?` in a generic class | `Source generic index 3 does not belong to frame of arity 2` | `flow { source.collect { } }` |
+| `class A<T> : AbstractList<T?>()` | `external base MethodImpl 'kotlin.collections.AbstractList`2.get' disagrees with its selected CLR name 'get_Item'` | a base class `B<E> : AbstractList<E>()` and `A<T> : B<T?>` |
+| `e.printStackTrace()`, `e` of an exception class of another library | `frontend declaration identity … selects 'kotlin.Throwable …' outside the selected owner` | `(e as Throwable).printStackTrace()` |
+| `RoomDatabase.internalPerform`, a suspend inline function with a `crossinline` suspend lambda | `ilemit: unresolved CIR type generic parameter at index 3` | not inline |
+| A generic suspend override that builds a `List<R>` (bug 56) | `Unconsumed executable lowering node` | not virtual (`PageEvent.map`) |

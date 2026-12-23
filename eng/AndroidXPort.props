@@ -1,0 +1,25 @@
+<Project>
+  <!-- What Room, SQLite and Paging have in common: libraries published on Google's Maven, whose sources are in commonMain/ unchanged.
+       A project sets PortOf (the Maven artifact) and PortVersion before it imports this. Their references to modules that this
+       branch doesn't build come from clr/compose-ui's packages. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <PackageId>$(AssemblyName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(PortVersion)-dotkt.$(DotKtXComposeVersion)</Version>
+    <Authors>The Android Open Source Project</Authors>
+    <Description>CLR port of $(PortOf) $(PortVersion) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=kotlin.ExperimentalUnsignedTypes</DotKtKotcOptions>
+    <SqliteKtVersion>2.7.1</SqliteKtVersion>
+    <Room3Version>3.0.3</Room3Version>
+    <PagingVersion>3.5.3</PagingVersion>
+    <DotKtXComposePackageVersion>[0.2.0-bierdav.94]</DotKtXComposePackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="DotKtX.AndroidX.Annotation" Version="$(DotKtXComposePackageVersion)" />
+  </ItemGroup>
+</Project>

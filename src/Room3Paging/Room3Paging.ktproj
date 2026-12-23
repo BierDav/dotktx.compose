@@ -1,0 +1,17 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <AssemblyName>DotKtX.AndroidX.Room3.Paging</AssemblyName>
+    <PortOf>androidx.room3:room3-paging</PortOf>
+    <PortVersion>3.0.3</PortVersion>
+  </PropertyGroup>
+  <Import Project="../../eng/AndroidXPort.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Room3Common/Room3Common.ktproj" />
+    <ProjectReference Include="../Room3Runtime/Room3Runtime.ktproj" />
+    <ProjectReference Include="../Sqlite/Sqlite.ktproj" />
+    <ProjectReference Include="../SqliteAsync/SqliteAsync.ktproj" />
+    <ProjectReference Include="../PagingCommon/PagingCommon.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
