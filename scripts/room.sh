@@ -14,6 +14,17 @@ case "${1:-}" in
     for suite in room-tests paging-tests; do
       dotnet build "tests/$suite/$suite.ktproj" -c Release -m:3
     done ;;
+  quay)
+    # Quay's database and its tests: core/data of $QUAY_DATA, and the PowerSync port of the TV app, both in artifacts/.
+    python3 -I artifacts/quay/client/app/tizen/eng/fetch-ports.py
+    cp artifacts/quay/client/app/tizen/artifacts/feed/DotKtX.{Io.Ktor,Kotlinx.Io}*.nupkg patched-feed/
+    (cd tests/quay-data/ksp && ./gradlew kspKotlinLinuxX64)
+    mkdir -p artifacts/snapshot/wasm-generated
+    cp -R artifacts/quay-ksp/generated/ksp/linuxX64/linuxX64Main/kotlin/. artifacts/snapshot/wasm-generated/
+    python3 -I scripts/prepare-quay-room.py
+    python3 -I scripts/prepare-quay-data-tests.py
+    dotnet build tests/quay-data/quay-data.ktproj -c Release -m:3
+    timeout 600 dotnet artifacts/bin/quay-data/Release/net10.0/quay-data.dll ;;
   test)
     for suite in room-tests paging-tests; do
       timeout 600 dotnet "artifacts/bin/$suite/Release/net10.0/$suite.dll"
@@ -41,5 +52,5 @@ for path in files:
         print(path.name)
 PY
     ;;
-  *) echo "usage: $0 fetch|build|test|pack <suffix>" >&2; exit 2 ;;
+  *) echo "usage: $0 fetch|build|quay|test|pack <suffix>" >&2; exit 2 ;;
 esac

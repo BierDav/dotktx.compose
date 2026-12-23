@@ -1,0 +1,28 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.uuid.ExperimentalUuidApi -opt-in=com.powersync.PowerSyncInternal</DotKtKotcOptions>
+    <Tv>$(MSBuildProjectDirectory)/../../artifacts/quay/client/app/tizen</Tv>
+    <Snapshot>$(MSBuildProjectDirectory)/../../artifacts/snapshot</Snapshot>
+    <Data>$(Snapshot)/client/core/data/src/commonMain/kotlin/quay/data</Data>
+  </PropertyGroup>
+  <ItemGroup>
+    <QuayMavenSources Include="integration-room" Version="1.16.3" Actuals="commonNonWeb" Patch="$(MSBuildProjectDirectory)/integration-room.patch"
+      Url="https://repo1.maven.org/maven2/com/powersync/integration-room/1.16.3/integration-room-1.16.3-sources.jar"
+      Sha256="3CBE5464506E59E476A2F4238D6067656307C13E734F790D9D460B82C6E80129" />
+    <_QuayCommon Include="$(Data)/db/*.kt;$(Data)/repository/*.kt;$(Data)/model/*.kt;$(Data)/sync/QuayConnectionFactory.kt"
+                 Exclude="$(Data)/model/VideoProcessing.kt" />
+    <DotKtCommon Include="@(_QuayCommon)" />
+    <KotlinCompile Include="@(_QuayCommon);$(Snapshot)/wasm-generated/**/*.kt;$(Snapshot)/client/core/data/src/nonWebMain/**/*.kt" />
+    <ProjectReference Include="$(Tv)/clrLib/PowerSync/PowerSync.ktproj" />
+    <ProjectReference Include="$(Tv)/clrLib/tests/FakeSync/FakeSync.csproj" />
+    <ProjectReference Include="../../src/Room3Paging/Room3Paging.ktproj" />
+    <ProjectReference Include="../../src/Room3Runtime/Room3Runtime.ktproj" />
+    <ProjectReference Include="../../src/SqliteBundled/SqliteBundled.ktproj" />
+    <ProjectReference Include="../../src/PagingTesting/PagingTesting.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.Serialization.Json" Version="$(DotKtXSerializationVersion)" />
+  </ItemGroup>
+  <Import Project="$(Tv)/eng/MavenSources.targets" />
+  <Import Project="$(Tv)/eng/PowerSyncCore.targets" />
+</Project>
