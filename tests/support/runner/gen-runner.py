@@ -62,7 +62,7 @@ for file in files:
             depth -= 1
         elif m.group(1):
             pending = m.group(1); ignored_class = "Ignore" in marks; marks = set()
-            classes.setdefault(pending, {"Test": [], "BeforeTest": [], "AfterTest": [], "ignored": ignored_class,
+            classes.setdefault(pending, {"path": ".".join([c[0] for c in current] + [pending]), "Test": [], "BeforeTest": [], "AfterTest": [], "ignored": ignored_class,
                 "super": (h.group(1).split(".")[-1] if (h := HEAD.match(code, m.end())) else None),
                 "abstract": re.search(r"\b(abstract|sealed|annotation|enum)\b[^\n;{}]*$", code[:m.start()]) is not None})
         elif m.group(2): marks.add(m.group(2))
@@ -83,7 +83,7 @@ def chain(name, key):
     return found
 for name, (package, info) in every.items():
     if info["abstract"]: continue
-    q = f"{package}.{name}" if package else name
+    q = f"{package}.{info['path']}" if package else info["path"]
     for test in chain(name, "Test"):
         before = "".join(f"t.{b}(); " for b in chain(name, "BeforeTest"))
         call, after = f"t.{test}()", chain(name, "AfterTest")

@@ -11,8 +11,8 @@
     <ProjectReference Include="$(_Support)KotlinTest/KotlinTest.ktproj" />
     <ProjectReference Include="$(_Support)CoroutinesTest/CoroutinesTest.ktproj" />
     <ProjectReference Include="$(_Support)Kruth/Kruth.ktproj" />
-    <PackageReference Include="DotKtX.AndroidX.Annotation" Version="[0.2.0-bierdav.94]" />
-    <PackageReference Include="DotKtX.AndroidX.Collection" Version="[0.2.0-bierdav.94]" />
+    <PackageReference Include="DotKtX.AndroidX.Annotation" Version="$(DotKtXComposePackageVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Collection" Version="$(DotKtXComposePackageVersion)" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
   </ItemGroup>

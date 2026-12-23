@@ -126,7 +126,7 @@ public fun <T : Any> PagingData<T>.insertHeaderItem(
     terminalSeparatorType: TerminalSeparatorType = FULLY_COMPLETE,
     item: T,
 ): PagingData<T> =
-    insertSeparators(terminalSeparatorType) { before, _ -> if (before == null) item else null }
+    insertSeparators(terminalSeparatorType, TerminalSeparator(item, header = true).generator)
 
 /**
  * Returns a [PagingData] containing each original element, with the passed footer [item] added to
@@ -152,4 +152,13 @@ public fun <T : Any> PagingData<T>.insertFooterItem(
     terminalSeparatorType: TerminalSeparatorType = FULLY_COMPLETE,
     item: T,
 ): PagingData<T> =
-    insertSeparators(terminalSeparatorType) { _, after -> if (after == null) item else null }
+    insertSeparators(terminalSeparatorType, TerminalSeparator(item, header = false).generator)
+
+// DotKt: create the suspend lambda outside a function returning PagingData. Otherwise
+// the compiler casts a non-null result of type T? to PagingData (bug 54).
+private class TerminalSeparator<T : Any>(item: T, header: Boolean) {
+    val generator: suspend (T?, T?) -> T? = { before, after ->
+        val adjacent = if (header) before else after
+        if (adjacent == null) item else null
+    }
+}

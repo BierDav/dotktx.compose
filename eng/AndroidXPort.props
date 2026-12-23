@@ -14,7 +14,6 @@
     <SqliteKtVersion>2.7.1</SqliteKtVersion>
     <Room3Version>3.0.3</Room3Version>
     <PagingVersion>3.5.3</PagingVersion>
-    <DotKtXComposePackageVersion>[0.2.0-bierdav.94]</DotKtXComposePackageVersion>
   </PropertyGroup>
   <ItemGroup>
     <DotKtCommon Include="commonMain/kotlin/**/*.kt" />

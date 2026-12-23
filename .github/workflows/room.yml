@@ -1,0 +1,97 @@
+name: Room and Paging
+on:
+  push:
+    branches: [clr/room]
+    paths-ignore: ["docs/**", "*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  managed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: "10.0.x"}
+      - run: scripts/room.sh fetch
+      - run: scripts/room.sh build
+      - run: scripts/room.sh test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: managed
+          path: |
+            artifacts/bin/room-tests/Release/net10.0/*.dll
+            artifacts/bin/room-tests/Release/net10.0/schemas
+            artifacts/bin/paging-tests/Release/net10.0/*.dll
+      - run: scripts/room.sh pack bierdav.${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with: {name: packages, path: artifacts/packages/*.nupkg, if-no-files-found: error}
+
+  native:
+    needs: managed
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-x64, linux-armel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/quay
+          ref: 4b776308f7373bc91b2a628710056f14c018be9c
+          path: artifacts/quay
+          sparse-checkout: client/app/tizen
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: "10.0.x\n11.0.x"}
+      - uses: actions/download-artifact@v4
+        with: {name: managed, path: artifacts/bin}
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq lld llvm clang libarchive-tools ninja-build pkg-config libglib2.0-dev python3-venv flex bison >/dev/null
+          python3 -I artifacts/quay/client/app/tizen/eng/fetch-ports.py --tizen-host
+      - uses: actions/cache@v4
+        id: tools
+        if: matrix.rid == 'linux-armel'
+        with:
+          path: |
+            artifacts/qemu-arm
+            artifacts/sysroot
+          key: room-armel-10.2.1-thumb-pc-1-${{ hashFiles('scripts/room-armel.sh') }}
+      - if: matrix.rid == 'linux-armel' && steps.tools.outputs.cache-hit != 'true'
+        run: scripts/room-armel.sh
+      - run: scripts/room-aot.sh ${{ matrix.rid }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.rid }}-logs", path: artifacts/*.log}
+
+  publish:
+    needs: [managed, native]
+    if: github.ref == 'refs/heads/clr/room'
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    concurrency: ci-clr-room
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: packages, path: packages}
+      - env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=ci-clr-room
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" --prerelease --target "${{ github.sha }}" --title "CI: Room 3 and Paging on .NET" \
+              --notes "Packages from clr/room. The suffix bierdav.N identifies run N of the Room and Paging workflow."
+          fi
+          gh release upload "$tag" packages/*.nupkg --clobber

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- As in tests/aot, but link the TV app's SQLite and support its soft-float ABI. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>room-aot</AssemblyName>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <RuntimeFrameworkVersion>11.0.1</RuntimeFrameworkVersion>
+    <Tv>$(MSBuildThisFileDirectory)../../artifacts/quay/client/app/tizen</Tv>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(KotlinDir)/*.dll" Private="true" />
+    <TrimmerRootAssembly Include="DotKt.Stdlib" />
+    <RdXmlFile Include="$(KotlinDir)/roots.rd.xml" />
+  </ItemGroup>
+  <Import Project="$(Tv)/eng/NativeAot.targets" />
+  <Import Project="$(Tv)/artifacts/tizen-host/samples/kotlin-hello/HelloAot/NativeAotArmel.targets" Condition="'$(Armel)' == 'true'" />
+  <Import Project="$(Tv)/eng/Sqlite.targets" />
+</Project>
