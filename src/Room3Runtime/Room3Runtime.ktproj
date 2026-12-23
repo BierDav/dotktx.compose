@@ -1,0 +1,16 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <AssemblyName>DotKtX.AndroidX.Room3.Runtime</AssemblyName>
+    <PortOf>androidx.room3:room3-runtime</PortOf>
+    <PortVersion>3.0.3</PortVersion>
+  </PropertyGroup>
+  <Import Project="../../eng/AndroidXPort.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Room3Common/Room3Common.ktproj" />
+    <ProjectReference Include="../Sqlite/Sqlite.ktproj" />
+    <ProjectReference Include="../SqliteAsync/SqliteAsync.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Collection" Version="$(DotKtXComposePackageVersion)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

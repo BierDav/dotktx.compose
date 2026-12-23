@@ -1,0 +1,17 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <AssemblyName>DotKtX.AndroidX.Paging.Compose</AssemblyName>
+    <PortOf>androidx.paging:paging-compose</PortOf>
+    <PortVersion>3.5.3</PortVersion>
+  </PropertyGroup>
+  <Import Project="../../eng/AndroidXPort.props" />
+  <Import Project="../../eng/ComposeCompilerPlugin.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../PagingCommon/PagingCommon.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Collection" Version="$(DotKtXComposePackageVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposePackageVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime.Annotation" Version="$(DotKtXComposePackageVersion)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

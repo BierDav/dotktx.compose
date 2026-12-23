@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <AssemblyName>DotKtX.AndroidX.Sqlite.Bundled</AssemblyName>
+    <PortOf>androidx.sqlite:sqlite-bundled</PortOf>
+    <PortVersion>2.7.1</PortVersion>
+  </PropertyGroup>
+  <Import Project="../../eng/AndroidXPort.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Sqlite/Sqlite.ktproj" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+  </ItemGroup>
+</Project>
