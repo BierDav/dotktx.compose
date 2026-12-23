@@ -1,0 +1,44 @@
+name: Quay's database, Room and SQLDelight
+on:
+  push:
+    branches: [clr/room]
+    paths: ["tests/quay-bench/**", scripts/quay-bench.sh, .github/workflows/quay-bench.yml]
+permissions:
+  contents: read
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  bench:
+    name: "${{ matrix.variant }} (${{ matrix.rid }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-x64, linux-armel]
+        variant: [room, sqldelight]
+        include:
+          # The TV app before and after Room.
+          - { variant: sqldelight, quay: 4b776308f7373bc91b2a628710056f14c018be9c }
+          - { variant: room, quay: 9f051e3262d034d917f23765161288436eaf1280 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: BierDav/quay, ref: "${{ matrix.quay }}", path: quay }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x\n11.0.x" }
+      - run: sudo apt-get update -q && sudo apt-get install -yq lld llvm clang libarchive-tools >/dev/null
+      - uses: actions/cache/restore@v4
+        if: matrix.rid == 'linux-armel'
+        with:
+          path: |
+            artifacts/qemu-arm
+            artifacts/sysroot
+          key: room-armel-10.2.1-thumb-pc-1-${{ hashFiles('scripts/room-armel.sh') }}
+          fail-on-cache-miss: true
+      - run: scripts/quay-bench.sh quay ${{ matrix.variant }} ${{ matrix.rid }}

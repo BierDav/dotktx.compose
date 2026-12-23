@@ -1,0 +1,18 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Quay's local database with a first sync over a real socket. scripts/quay-bench.sh copies this into client/app/tizen/tests/Bench
+       of a Quay checkout and keeps one of room/ and sqldelight/. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Bench</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Remove="Aot/**" />
+    <ProjectReference Include="../../Quay.Tizen.ktproj" />
+    <ProjectReference Include="../../clrLib/tests/FakeSync/FakeSync.csproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
+    <PackageReference Include="DotKtX.Serialization.Json" Version="$(DotKtXSerializationVersion)" />
+  </ItemGroup>
+  <Import Project="../../eng/PowerSyncCore.targets" />
+</Project>
