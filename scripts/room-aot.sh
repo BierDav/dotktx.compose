@@ -12,6 +12,7 @@ if [[ "$rid" == linux-armel ]]; then
   options=(-r linux-arm -p:Armel=true -p:ArmelPackDir="$PWD/artifacts/pack" -p:SysRoot="$PWD/artifacts/sysroot")
   chmod +x artifacts/qemu-arm
   "$host/tools/tizen9-armel/fetch.sh" /tmp/tizen9
+  python3 "$host/eng/tizen-rootfs.py" 9.0 /tmp/tizen9 libopenssl3 # The TV app brings its own.
 fi
 status=0
 for suite in ${2:-room-tests paging-tests}; do
