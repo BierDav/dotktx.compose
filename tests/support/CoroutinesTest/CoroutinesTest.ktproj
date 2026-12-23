@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- kotlinx-coroutines-test 1.11.0, common sources unchanged. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform -opt-in=kotlinx.coroutines.InternalCoroutinesApi -opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi -opt-in=kotlinx.coroutines.DelicateCoroutinesApi -opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="common/**/*.kt" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

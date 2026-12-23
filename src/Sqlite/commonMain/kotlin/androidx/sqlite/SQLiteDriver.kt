@@ -16,7 +16,6 @@
 
 package androidx.sqlite
 
-import kotlin.jvm.JvmName
 
 /** An interface to open database connections. */
 public expect interface SQLiteDriver {
@@ -33,7 +32,6 @@ public expect interface SQLiteDriver {
      * The value returned should be used as a signal to higher abstractions in order to determine if
      * the driver and its connections should be managed by an external connection pool or not.
      */
-    @Suppress("INAPPLICABLE_JVM_NAME") // Due to KT-31420
-    @get:JvmName("hasConnectionPool")
+    // DotKt: no @JvmName, the compiler rejects it on `object : SQLiteDriver by driver`.
     public open val hasConnectionPool: Boolean
 }

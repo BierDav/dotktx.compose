@@ -1,0 +1,4 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- The parts of androidx.kruth that Room's, SQLite's and Paging's tests use, written for them: not upstream's code. -->
+  <PropertyGroup><OutputType>Library</OutputType></PropertyGroup>
+</Project>

@@ -1,0 +1,54 @@
+package kotlinx.coroutines.test
+
+import kotlinx.coroutines.*
+import kotlin.coroutines.*
+import kotlin.jvm.*
+import kotlin.time.*
+
+/**
+ * A test dispatcher that can interface with a [TestCoroutineScheduler].
+ *
+ * The available implementations are:
+ * - [StandardTestDispatcher] is a dispatcher that places new tasks into a queue.
+ * - [UnconfinedTestDispatcher] is a dispatcher that behaves like [Dispatchers.Unconfined] while allowing to control
+ *   the virtual time.
+ */
+// DotKt: without DelayWithTimeoutDiagnostics, an internal interface of another assembly; only the text of a timeout differs.
+public abstract class TestDispatcher internal constructor() : CoroutineDispatcher(), Delay {
+    /** The scheduler that this dispatcher is linked to. */
+    public abstract val scheduler: TestCoroutineScheduler
+
+    /** Notifies the dispatcher that it should process a single event marked with [marker]. */
+    internal fun processEvent(marker: Any) {
+        check(marker is Runnable)
+        marker.run()
+    }
+
+    /** @suppress */
+    override fun scheduleResumeAfterDelay(timeMillis: Long, continuation: CancellableContinuation<Unit>) {
+        val timedRunnable = CancellableContinuationRunnable(continuation, this)
+        val handle = scheduler.registerEvent(
+            this,
+            timeMillis,
+            timedRunnable,
+            continuation.context,
+        )
+        continuation.disposeOnCancellation(handle)
+    }
+
+    /** @suppress */
+    override fun invokeOnTimeout(timeMillis: Long, block: Runnable, context: CoroutineContext): DisposableHandle =
+        scheduler.registerEvent(this, timeMillis, block, context)
+}
+
+/**
+ * This class exists to allow cleanup code to avoid throwing for cancelled continuations scheduled
+ * in the future.
+ */
+private class CancellableContinuationRunnable(
+    @JvmField val continuation: CancellableContinuation<Unit>,
+    private val dispatcher: CoroutineDispatcher
+) : Runnable {
+    override fun run() = with(dispatcher) { with(continuation) { resumeUndispatched(Unit) } }
+}
+

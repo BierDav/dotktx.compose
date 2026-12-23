@@ -13,6 +13,23 @@ published source; every change to it has a comment that starts with `DotKt:`. `c
 - `BundledSQLiteDriver` uses SQLitePCLRaw.
 - Room's code generator doesn't know .NET. Its output for Kotlin/Native and for wasmJs is the same and has no reflection; compile that.
 
+## Room 3.0.3 itself, on every platform
+
+- `@Fts4` and `@Fts5` without a content table fail in the code generator for Kotlin/Native and wasmJs (`Cannot find external content
+  entity class`), only the JVM's works. Write `@Fts4(contentEntity = Any::class)`.
+- A `@Relation` whose key column has `COLLATE NOCASE` misses children that differ in case, and a query with `@Relation` and
+  `ORDER BY RANDOM() LIMIT n` fails with `Relationship item … was expected to be NON-NULL`. Run on the JVM with the same three errors.
+- `@DaoReturnTypeConverters` on a function doesn't win over the DAO's; a query that is cancelled while its connection opens leaves that
+  connection open until the process ends. Both are fixed in androidx-main.
+- `kotlin.uuid.Uuid` columns, `setOpenFailureHandler` and `allowDataLossOnRecovery` came later.
+
+## Tests
+
+`tests/room-tests`: Room's own common tests (`upstream/`, from androidx-main, without what is newer than 3.0.3) and `features/`, a database
+with the rest that apps use: FTS4 and FTS5, a view, embedded values with prefixes, foreign keys, converters, a `PagingSource`, transactions.
+`tests/support` has kotlin.test, coroutines-test, room3-testing and a small Kruth for them. Room's generator runs first:
+`cd tests/room-tests && ./gradlew kspKotlinLinuxX64`.
+
 ## DotKt bugs worked around (build 6)
 
 | Code | Error | Instead |
@@ -24,3 +41,6 @@ published source; every change to it has a comment that starts with `DotKt:`. `c
 | `e.printStackTrace()`, `e` of an exception class of another library | `frontend declaration identity … selects 'kotlin.Throwable …' outside the selected owner` | `(e as Throwable).printStackTrace()` |
 | `RoomDatabase.internalPerform`, a suspend inline function with a `crossinline` suspend lambda | `ilemit: unresolved CIR type generic parameter at index 3` | not inline |
 | A generic suspend override that builds a `List<R>` (bug 56) | `Unconsumed executable lowering node` | not virtual (`PageEvent.map`) |
+| `object : SQLiteDriver by driver`, with `@get:JvmName` on a property of the interface | `@ClrName on 'dotkt$obj…' cannot be applied independently` | no `@JvmName` in the interface |
+| An anonymous object with a superclass constructor argument in a generic class (`LazyPagingItems`) | `unscoped CIR type 'dotkt$obj…' names no TypeDef` | a named inner class |
+| `Outer.Inner::class.qualifiedName` | gives `Outer+Inner` | `replace('+', '.')` |

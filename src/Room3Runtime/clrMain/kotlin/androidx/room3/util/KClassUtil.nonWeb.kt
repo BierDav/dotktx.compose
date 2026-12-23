@@ -26,4 +26,5 @@ import kotlin.jvm.JvmName
 import kotlin.reflect.KClass
 
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-public actual fun KClass<*>.getQualifiedName(): String? = this.qualifiedName
+public actual fun KClass<*>.getQualifiedName(): String? =
+    this.qualifiedName?.replace('+', '.') // DotKt: a nested class has the name Outer+Inner
