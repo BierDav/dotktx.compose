@@ -1,7 +1,7 @@
 name: Room and Paging
 on:
   push:
-    branches: [clr/room]
+    branches: [clr/trial-4b9d5b8e0-room]
     paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
 
@@ -37,7 +37,7 @@ jobs:
             artifacts/bin/room-tests/Release/net10.0/*.dll
             artifacts/bin/room-tests/Release/net10.0/schemas
             artifacts/bin/paging-tests/Release/net10.0/*.dll
-      - run: scripts/room.sh pack bierdav.${{ github.run_number }}
+      - run: scripts/room.sh pack main.4b9d5b8e0.${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with: {name: packages, path: artifacts/packages/*.nupkg, if-no-files-found: error}
 
@@ -112,17 +112,17 @@ jobs:
 
   publish:
     needs: managed
-    if: github.ref == 'refs/heads/clr/room'
+    if: github.ref == 'refs/heads/clr/trial-4b9d5b8e0-room'
     runs-on: ubuntu-latest
     permissions: {contents: write}
-    concurrency: ci-clr-room
+    concurrency: trial-4b9d5b8e0
     steps:
       - uses: actions/download-artifact@v4
         with: {name: packages, path: packages}
       - env:
           GH_REPO: ${{ github.repository }}
         run: |
-          tag=ci-clr-room
+          tag=trial-4b9d5b8e0
           if ! gh release view "$tag" > /dev/null 2>&1; then
             gh release create "$tag" --prerelease --target "${{ github.sha }}" --title "CI: Room 3 and Paging on .NET" \
               --notes "Packages from clr/room. The suffix bierdav.N identifies run N of the Room and Paging workflow."
