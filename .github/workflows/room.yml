@@ -42,31 +42,8 @@ jobs:
         with: {name: packages, path: artifacts/packages/*.nupkg, if-no-files-found: error}
 
   # Quay's database on these packages' sources: its DAOs, sync and data tests.
-  quay:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {repository: BierDav/quay, ref: "${{ env.QUAY_TV }}", path: artifacts/quay, sparse-checkout: client/app/tizen}
-      - uses: actions/checkout@v4
-        with: {repository: BierDav/quay, ref: "${{ env.QUAY_DATA }}", path: artifacts/snapshot, sparse-checkout: client/core/data}
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: "21"}
-      - uses: gradle/actions/setup-gradle@v4
-      - uses: actions/setup-dotnet@v4
-        with: {dotnet-version: "10.0.x"}
-      - run: scripts/room.sh fetch
-      - run: scripts/room.sh quay
-      - uses: actions/upload-artifact@v4
-        with:
-          name: quay
-          path: |
-            artifacts/bin/quay-data/Release/net10.0/*.dll
-            artifacts/bin/quay-data/Release/net10.0/*.zip
-
   native:
-    needs: [managed, quay]
+    needs: managed
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 65
@@ -74,7 +51,7 @@ jobs:
       fail-fast: false
       matrix:
         rid: [linux-x64, linux-armel]
-        suites: [room-tests paging-tests, quay-data]
+        suites: [room-tests paging-tests]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

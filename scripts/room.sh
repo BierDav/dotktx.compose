@@ -7,7 +7,7 @@ case "${1:-}" in
     scripts/use-dotkt.sh
     for name in Annotation Collection Compose.Runtime Compose.Runtime.Annotation; do
       gh release download trial-4b9d5b8e0 -R BierDav/dotktx.compose -D patched-feed \
-        -p "DotKtX.AndroidX.$name.0.2.0-bierdav.94.nupkg" --clobber
+        -p "DotKtX.AndroidX.$name.0.2.0-main.4b9d5b8e0.@compose@.nupkg" --clobber
     done ;;
   build)
     (cd tests/room-tests && ./gradlew kspKotlinLinuxX64)
