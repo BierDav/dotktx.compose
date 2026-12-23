@@ -1,0 +1,24 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Room's own tests that are common code (upstream/, from androidx-main, adapted to 3.0.3) and tests of what else Quay may use (features/).
+       Room's code generator runs first, in Gradle: ./gradlew kspKotlinLinuxX64 -->
+  <PropertyGroup>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi</DotKtKotcOptions>
+    <SuiteFunction>roomTests</SuiteFunction>
+    <Suites>upstream clr</Suites>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="upstream/**/*.kt;features/**/*.kt" />
+    <KotlinCompile Include="../../artifacts/room-tests-ksp/generated/ksp/linuxX64/linuxX64Main/kotlin/**/*.kt" />
+    <None Include="schemas/**/*.json" LinkBase="schemas" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../src/Room3Common/Room3Common.ktproj" />
+    <ProjectReference Include="../../src/Room3Runtime/Room3Runtime.ktproj" />
+    <ProjectReference Include="../../src/Room3Paging/Room3Paging.ktproj" />
+    <ProjectReference Include="../../src/PagingCommon/PagingCommon.ktproj" />
+    <ProjectReference Include="../../src/PagingTesting/PagingTesting.ktproj" />
+    <ProjectReference Include="../../src/Sqlite/Sqlite.ktproj" />
+    <ProjectReference Include="../../src/SqliteAsync/SqliteAsync.ktproj" />
+    <ProjectReference Include="../../src/SqliteBundled/SqliteBundled.ktproj" />
+    <ProjectReference Include="../support/Room3Testing/Room3Testing.ktproj" />
+  </ItemGroup>
+  <Import Project="../support/UpstreamTests.targets" />
+</Project>

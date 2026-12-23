@@ -1,0 +1,23 @@
+<Project>
+  <!-- A program that runs the @Test functions of Suites (paths relative to the project), listed by support/runner/gen-runner.py. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <_Support>$(MSBuildThisFileDirectory)</_Support>
+    <_Runner>$(MSBuildThisFileDirectory)../../artifacts/runners/$(MSBuildProjectName).kt</_Runner>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(_Support)runner/*.kt" />
+    <ProjectReference Include="$(_Support)KotlinTest/KotlinTest.ktproj" />
+    <ProjectReference Include="$(_Support)CoroutinesTest/CoroutinesTest.ktproj" />
+    <ProjectReference Include="$(_Support)Kruth/Kruth.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Annotation" Version="[0.2.0-bierdav.94]" />
+    <PackageReference Include="DotKtX.AndroidX.Collection" Version="[0.2.0-bierdav.94]" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+  <Target Name="ListTests" BeforeTargets="DotKtComputeCompileOptions">
+    <Exec Command="python3 &quot;$(_Support)runner/gen-runner.py&quot; &quot;$(_Runner)&quot; $(SuiteFunction) $(Suites)" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <ItemGroup><KotlinCompile Include="$(_Runner)" /></ItemGroup>
+  </Target>
+</Project>
