@@ -13,6 +13,7 @@
   <ItemGroup>
     <Reference Include="$(KotlinDir)/*.dll" Private="true" />
     <TrimmerRootAssembly Include="DotKt.Stdlib" />
+    <TrimmerRootAssembly Condition="Exists('$(KotlinDir)/Quay.PowerSync.dll')" Include="Quay.PowerSync;DotKtX.Serialization.Core;DotKtX.Serialization.Json" />
     <RdXmlFile Include="$(KotlinDir)/roots.rd.xml" />
   </ItemGroup>
   <Import Project="$(Tv)/eng/NativeAot.targets" />

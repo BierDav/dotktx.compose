@@ -12,6 +12,9 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   GH_TOKEN: ${{ github.token }}
+  # BierDav/quay: the TV app with the PowerSync port, and core/data on Room.
+  QUAY_TV: 4b776308f7373bc91b2a628710056f14c018be9c
+  QUAY_DATA: be6ea2548a2881f66e646e696735fbe680399953
 
 jobs:
   managed:
@@ -38,26 +41,56 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: packages, path: artifacts/packages/*.nupkg, if-no-files-found: error}
 
+  # Quay's database on these packages' sources: its DAOs, sync and data tests.
+  quay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: BierDav/quay, ref: "${{ env.QUAY_TV }}", path: artifacts/quay, sparse-checkout: client/app/tizen}
+      - uses: actions/checkout@v4
+        with: {repository: BierDav/quay, ref: "${{ env.QUAY_DATA }}", path: artifacts/snapshot, sparse-checkout: client/core/data}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: "10.0.x"}
+      - run: scripts/room.sh fetch
+      - run: scripts/room.sh quay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quay
+          path: |
+            artifacts/bin/quay-data/Release/net10.0/*.dll
+            artifacts/bin/quay-data/Release/net10.0/*.zip
+
   native:
-    needs: managed
+    needs: [managed, quay]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
         rid: [linux-x64, linux-armel]
+        suites: [room-tests paging-tests, quay-data]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: BierDav/quay
-          ref: 4b776308f7373bc91b2a628710056f14c018be9c
+          ref: ${{ env.QUAY_TV }}
           path: artifacts/quay
           sparse-checkout: client/app/tizen
       - uses: actions/setup-dotnet@v4
         with: {dotnet-version: "10.0.x\n11.0.x"}
       - uses: actions/download-artifact@v4
-        with: {name: managed, path: artifacts/bin}
+        with: {name: "${{ matrix.suites == 'quay-data' && 'quay' || 'managed' }}", path: artifacts/bin/download}
+      - run: |
+          mkdir -p artifacts/bin/quay-data/Release/net10.0
+          if [ -d artifacts/bin/download/room-tests ]; then mv artifacts/bin/download/* artifacts/bin/
+          else mv artifacts/bin/download/* artifacts/bin/quay-data/Release/net10.0/; fi
       - run: |
           sudo apt-get update -q
           sudo apt-get install -yq lld llvm clang libarchive-tools ninja-build pkg-config libglib2.0-dev python3-venv flex bison >/dev/null
@@ -72,10 +105,10 @@ jobs:
           key: room-armel-10.2.1-thumb-pc-1-${{ hashFiles('scripts/room-armel.sh') }}
       - if: matrix.rid == 'linux-armel' && steps.tools.outputs.cache-hit != 'true'
         run: scripts/room-armel.sh
-      - run: scripts/room-aot.sh ${{ matrix.rid }}
+      - run: scripts/room-aot.sh ${{ matrix.rid }} "${{ matrix.suites }}"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "${{ matrix.rid }}-logs", path: artifacts/*.log}
+        with: {name: "${{ matrix.rid }}-${{ matrix.suites == 'quay-data' && 'quay' || 'room' }}-logs", path: artifacts/*.log}
 
   publish:
     needs: managed

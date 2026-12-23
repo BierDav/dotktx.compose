@@ -1,0 +1,34 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <SuiteFunction>quayDataTests</SuiteFunction>
+    <Suites>../../artifacts/quay-data clr</Suites>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.uuid.ExperimentalUuidApi -opt-in=com.powersync.PowerSyncInternal</DotKtKotcOptions>
+    <Tv>$(MSBuildProjectDirectory)/../../artifacts/quay/client/app/tizen</Tv>
+    <Snapshot>$(MSBuildProjectDirectory)/../../artifacts/snapshot</Snapshot>
+    <Data>$(Snapshot)/client/core/data/src/commonMain/kotlin/quay/data</Data>
+  </PropertyGroup>
+  <ItemGroup>
+    <QuayMavenSources Include="integration-room" Version="1.16.3" Actuals="commonNonWeb" Patch="$(MSBuildProjectDirectory)/../quay-room/integration-room.patch"
+      Url="https://repo1.maven.org/maven2/com/powersync/integration-room/1.16.3/integration-room-1.16.3-sources.jar"
+      Sha256="3CBE5464506E59E476A2F4238D6067656307C13E734F790D9D460B82C6E80129" />
+    <QuayMavenSources Include="ktor-client-mock" Version="3.6.2" Patch="$(MSBuildProjectDirectory)/ktor-client-mock.patch"
+      Url="https://repo1.maven.org/maven2/io/ktor/ktor-client-mock/3.6.2/ktor-client-mock-3.6.2-sources.jar"
+      Sha256="76C53F762CC51B0F33B7FD7A0F7B069718D8082AB079815E7D97E74DB291B3E0" />
+    <_QuayCommon Include="$(Data)/db/*.kt;$(Data)/repository/*.kt;$(Data)/model/*.kt;$(Data)/sync/*.kt;$(Data)/di/ProfileSession.kt;$(Data)/profiles/AutoplayNext.kt"
+                 Exclude="$(Data)/model/VideoProcessing.kt" />
+    <DotKtCommon Include="@(_QuayCommon);support/QuayApi*.kt" />
+    <KotlinCompile Include="@(_QuayCommon);$(Snapshot)/wasm-generated/**/*.kt;$(Snapshot)/client/core/data/src/nonWebMain/**/*.kt" />
+    <KotlinCompile Include="$(MSBuildProjectDirectory)/../../artifacts/quay-data/*.kt" />
+    <None Include="$(MSBuildProjectDirectory)/../../artifacts/quay-data/*.zip" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="$(Tv)/clrLib/PowerSync/PowerSync.ktproj" />
+    <ProjectReference Include="../../src/Room3Paging/Room3Paging.ktproj" />
+    <ProjectReference Include="../../src/Room3Runtime/Room3Runtime.ktproj" />
+    <ProjectReference Include="../../src/SqliteBundled/SqliteBundled.ktproj" />
+    <ProjectReference Include="../../src/PagingTesting/PagingTesting.ktproj" />
+    <PackageReference Include="DotKtX.Io.Ktor.Client" Version="*-*" />
+    <PackageReference Include="DotKtX.Serialization.Json" Version="$(DotKtXSerializationVersion)" />
+  </ItemGroup>
+  <Import Project="$(Tv)/eng/MavenSources.targets" />
+  <Import Project="$(Tv)/eng/PowerSyncCore.targets" />
+  <Import Project="../support/UpstreamTests.targets" />
+</Project>

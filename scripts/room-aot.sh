@@ -14,11 +14,14 @@ if [[ "$rid" == linux-armel ]]; then
   "$host/tools/tizen9-armel/fetch.sh" /tmp/tizen9
 fi
 status=0
-for suite in room-tests paging-tests; do
+for suite in ${2:-room-tests paging-tests}; do
   d="$PWD/artifacts/bin/$suite/Release/net10.0"
   out="$PWD/artifacts/native/$suite"
   names=("$suite")
-  for dll in "$d"/DotKtX.AndroidX.*.dll; do
+  pattern="$d/DotKtX.AndroidX.*.dll"
+  # Only what the TV app names (Quay's eng/AotRoots.targets), so that these tests find what else Room needs there.
+  if [[ "$suite" == quay-data ]]; then pattern="$d/{Quay.*,DotKtX.Serialization.*}.dll"; fi
+  for dll in $(eval echo "$pattern"); do
     names+=("$(basename "$dll" .dll)")
   done
   dotnet run --project "$tv/artifacts/aot-roots/samples/kotlin-hello/AotRoots" -- "$d" "$d/roots.rd.xml" "${names[@]}" | tail -3
@@ -28,12 +31,16 @@ for suite in room-tests paging-tests; do
     exit 1
   }
   if [[ -d "$d/schemas" ]]; then cp -R "$d/schemas" "$out/"; fi
+  if compgen -G "$d/*.zip" > /dev/null; then cp "$d"/*.zip "$out/"; fi
   ls -l "$out"
   if [[ "$rid" == linux-armel ]]; then
     bash "$host/eng/check-armel.sh" "$out/room-aot" 2.30
     timeout 2400 artifacts/qemu-arm -L /tmp/tizen9 "$out/room-aot" --timeout 120 || status=1
+    # QEMU's times are not a TV's; they only compare programs with each other.
+    if [[ "$suite" == quay-data ]]; then timeout 1500 artifacts/qemu-arm -L /tmp/tizen9 "$out/room-aot" --bench 300 20000 || status=1; fi
   else
     timeout 600 "$out/room-aot" || status=1
+    if [[ "$suite" == quay-data ]]; then timeout 300 "$out/room-aot" --bench 300 20000 || status=1; fi
   fi
 done
 exit $status
