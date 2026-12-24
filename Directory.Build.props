@@ -43,7 +43,7 @@
     <!-- Package version of every module on this branch. CI sets DotKtXVersionSuffix=main.4b9d5b8e0.<run number>
          (rolling prerelease ci-clr-compose-ui); local builds have no suffix. -->
     <!-- Room and Paging use the same pinned Compose packages as the TV app. -->
-    <DotKtXComposePackageVersion Condition="'$(DotKtXComposePackageVersion)' == ''">[0.2.0-main.4b9d5b8e0.@compose@]</DotKtXComposePackageVersion>
+    <DotKtXComposePackageVersion Condition="'$(DotKtXComposePackageVersion)' == ''">[0.2.0-main.4b9d5b8e0.97]</DotKtXComposePackageVersion>
     <DotKtXComposeVersionPrefix>0.2.0</DotKtXComposeVersionPrefix>
     <DotKtXComposeVersion>$(DotKtXComposeVersionPrefix)</DotKtXComposeVersion>
     <DotKtXComposeVersion Condition="'$(DotKtXVersionSuffix)' != ''">$(DotKtXComposeVersionPrefix)-$(DotKtXVersionSuffix)</DotKtXComposeVersion>
